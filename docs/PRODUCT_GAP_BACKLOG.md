@@ -41,3 +41,11 @@ Deep write-ups focus on **Release B / import** smoke. Release A gaps appear only
 ## Compliance note
 
 No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-only / UI-only slices. Follow-up work MUST remain vertical (constitution IV) and start from `ready` (or `implemented` for corrections) specs (constitution III). Feature 019 itself does not change product code under `src/**` (FR-006).
+
+## Atualização 2026-11-28
+
+| id | title | priority | note |
+|----|-------|----------|------|
+| GAP-008 | Limite de alerta por categoria | P3 | Fora do produto por enquanto (PM, 28 nov 2026). Conferir se o banco e o cálculo de alerta ainda usam o limite por categoria da 011. |
+| GAP-009 | Site fiel à identidade visual | P1 | O PM avaliou que o web não segue a identidade. Auditoria completa de tokens, componentes e telas antes da spec de correção. |
+| GAP-010 | Recuperação de senha completa | P1 | Envio do e-mail e página da nova senha não especificados. Reescrever a 026. |

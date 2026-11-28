@@ -1,0 +1,49 @@
+# Meu Orçamento
+
+App de orçamento pessoal: planejar por item e mês, lançar gastos (cartão e parcelas), acompanhar consumo e receber alertas. Web em produção: Next.js 15, React 19, TypeScript, Drizzle, PostgreSQL (Neon em produção, PGlite em dev), Better Auth, Vitest, Playwright. Mobile: React Native/Expo, a construir; o Android nativo em `android/` fica até ser substituído.
+
+O PM (Victor) não é desenvolvedor. Explique decisões técnicas em linguagem simples e recomende uma opção.
+
+## Ler conforme a tarefa (não leia tudo sempre)
+| Tarefa | Ler |
+|---|---|
+| Spec nova | `docs/RESUMO_PRD.md` e `docs/SPEC_INVENTORY.md`. PRD completo só na seção que faltar. |
+| Implementar ou corrigir | Só `specs/<n>/spec.md` da tarefa e o artboard citado nela. |
+| Tela | `packages/design-system/CLAUDE.md` (carrega sozinho em `src/app`, `src/components` e no design system). |
+| Regra de domínio | `src/domain/CLAUDE.md` (carrega sozinho em `src/domain`). |
+| Status e número de spec | `docs/SPEC_INVENTORY.md` é a única fonte. |
+
+Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer nelas.
+
+## Regras que valem em qualquer arquivo
+- Dinheiro sempre em centavos inteiros, nunca float, também em API, banco, importação e exportação. Formatar com `formatarBRL`, ler com `lerBRL`.
+- Recurso de outro usuário responde 404, não 403. Tudo filtrado pelo orçamento da sessão.
+- Cartão: competência pelo mês da fatura; compra no dia do fechamento vai para a fatura do mês seguinte.
+- Plano por mês com sobrescritas; alterar um mês não muda o histórico.
+- Regra de negócio nova: escreva o teste antes do código.
+- Alterou arquivo de tela (`.tsx`, `.css`)? Siga as regras de tela, mesmo que a tarefa não pareça visual.
+- Interface só com a identidade visual (`docs/identidade-visual`) e o design system, no web e no mobile. Material 3 proibido.
+- Proibido `any`, `console.log` e `TODO` no código entregue.
+
+## Processo
+- Uma spec por vez. Status: draft → ready → implemented → verified. **Só o PM marca verified.**
+- Fatia vertical: banco, domínio, API e tela da mesma spec juntos.
+- Ao mudar status de spec, atualize `docs/SPEC_INVENTORY.md`.
+- Arquivos do projeto ficam no repositório, nunca soltos em Downloads ou na pasta pessoal.
+- Snapshots visuais só são atualizados após aprovação do PM.
+- `/nova-spec` cria a spec; `/implementar-spec <n>` implementa; `/revisar-tela <nome>` audita.
+- Tarefa grande: mostre o plano antes de editar.
+
+## Comandos
+`npm test` · `npx tsc --noEmit` · `npm run lint`
+
+## Economia de contexto
+- Busca ampla: use subagente (Explore) e traga só a conclusão.
+- Não abra `node_modules`, `.next`, `prototype/` nem arquivos `.zip`.
+- Artboard `.dc.html`: abra só o da tela da tarefa; prefira captura de tela a ler o HTML.
+
+## Ao terminar
+Rode tipos e testes e diga o que não foi verificado.
+
+## Ao errar
+Quando o PM corrigir um erro seu, proponha uma linha para este arquivo evitar a repetição.

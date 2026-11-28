@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test:*)", "Bash(npm run lint:*)", "Bash(npx tsc --noEmit)",
+      "Bash(npx vitest:*)", "Bash(git status)", "Bash(git diff:*)", "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env*)", "Bash(rm -rf:*)", "Bash(git push --force:*)", "Bash(git reset --hard:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-tokens.mjs\"" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "timeout": 300, "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/checar-final.mjs\"" }] }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+# Regras do domínio (src/domain)
+
+- TypeScript puro: sem import de Next, React, Drizzle, banco ou I/O. Aplicação e tela chamam estas funções; não reimplementam a regra.
+- Teste antes do código: escreva o teste, veja falhar, depois implemente.
+- Centavos inteiros em toda conta. Conversão entre R$ e centavos só nas bordas (formulário, leitor de arquivo, formatador).
+- Parcelas: de 1 a 60; o resto vai para as primeiras. 10000 em 3 = 3334, 3333, 3333.
+- Competência:
+  - débito, PIX e dinheiro: mês da data;
+  - cartão: mês da fatura; fechamento de 1 a 28; compra no dia do fechamento vai para a fatura do mês seguinte;
+  - cartão sem fechamento: mês da compra;
+  - mudar o fechamento não recalcula lançamento já gravado.
+- Edição por escopo: "só esta" ou "esta e as próximas". Dia 31 em mês mais curto vai para o último dia do mês.
+- Plano: 12 valores por item e ano. Sobrescrever um mês não muda os outros nem o histórico.
+- Alertas: limite global inteiro de 1 a 100 (padrão 80). Preventivo ao chegar no limite; atingido em 100%.
+- Saldos: "Disponível neste mês" = planejado de despesas − gasto de despesas. "Sobra no ano" = receitas − despesas.
+- Duplicata na importação: mesma data, mesmo valor em centavos, mesma descrição normalizada (sem espaços nas pontas, minúsculas, sem acento) e mesmo meio de pagamento.
