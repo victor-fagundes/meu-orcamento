@@ -1,16 +1,16 @@
 package app.meuorcamento.ui.lancamentos
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Button
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -38,13 +38,14 @@ import androidx.compose.ui.unit.dp
 import app.meuorcamento.data.ApiClient
 import app.meuorcamento.data.ApiException
 import app.meuorcamento.domain.formatCentavos
-import app.meuorcamento.ui.BotaoCheio
 import app.meuorcamento.ui.CompetenciaPicker
-import app.meuorcamento.ui.LinhaValor
-import app.meuorcamento.ui.ListaCartao
 import app.meuorcamento.ui.OfflineBanner
-import app.meuorcamento.ui.corDivisor
-import app.meuorcamento.ui.theme.AzulAcao
+import app.meuorcamento.ui.components.BotaoPerigo
+import app.meuorcamento.ui.components.BotaoPrimario
+import app.meuorcamento.ui.components.BotaoTexto
+import app.meuorcamento.ui.components.EmptyState
+import app.meuorcamento.ui.components.FabEstendido
+import app.meuorcamento.ui.copy.Strings
 import app.meuorcamento.ui.reaisParaCentavos
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -83,12 +84,7 @@ data class ItemDto(val id: String, val nome: String, val tipo: String, val grupo
 data class CartoesResponse(val cartoes: List<CartaoDto> = emptyList())
 
 @Serializable
-data class CartaoDto(
-    val id: String,
-    val apelido: String,
-    val ativo: Boolean = true,
-    val diaFechamento: Int? = null,
-)
+data class CartaoDto(val id: String, val apelido: String, val ativo: Boolean = true)
 
 @Serializable
 data class CreateLancBody(
@@ -113,10 +109,10 @@ data class PatchLancBody(
 private data class PagamentoOpcao(val id: String, val rotulo: String)
 
 private fun rotuloMeio(row: LancDto): String = when (row.meio) {
-    "deb" -> "Débito"
-    "pix" -> "PIX"
-    "din" -> "Dinheiro"
-    "cartao" -> row.cartaoApelido ?: "Cartão"
+    "deb" -> Strings.debito
+    "pix" -> Strings.pix
+    "din" -> Strings.dinheiro
+    "cartao" -> row.cartaoApelido ?: Strings.cartao
     else -> row.meio
 }
 
@@ -145,6 +141,7 @@ fun LancamentosScreen(
     var pendingDelete by remember { mutableStateOf<LancDto?>(null) }
     var scopeChoice by remember { mutableStateOf("one") }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     fun reload() {
         scope.launch {
@@ -170,90 +167,99 @@ fun LancamentosScreen(
 
     LaunchedEffect(competencia) { reload() }
 
-    Column(Modifier.fillMaxSize()) {
-        CompetenciaPicker(competencia, onCompetencia)
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            OfflineBanner(offline || error != null, error)
-        }
-
-        if (showForm) {
+    Box(Modifier.fillMaxSize()) {
+        SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
+        Column(Modifier.fillMaxSize()) {
+            CompetenciaPicker(competencia, onCompetencia)
             Column(Modifier.padding(horizontal = 16.dp)) {
-            LancamentoForm(
-                itens = itens,
-                cartoes = cartoes,
-                editing = editing,
-                competencia = competencia,
-                onCancel = { showForm = false; editing = null },
-                onSave = { item, valorTexto, dataISO, descricao, pagamento, parcelas, editScope ->
-                    val cents = reaisParaCentavos(valorTexto)
-                    if (cents == null) {
-                        error = "Informe um valor maior que zero, como 10,50."
-                        return@LancamentoForm
-                    }
-                    scope.launch {
-                        try {
-                            val atual = editing
-                            if (atual == null) {
-                                api.postJson(
-                                    "/api/v1/lancamentos",
-                                    api.json.encodeToString(
-                                        CreateLancBody(
-                                            itemId = item.id,
-                                            descricao = descricao.ifBlank { null },
-                                            valorCentavos = cents,
-                                            dataISO = dataISO,
-                                            pagamento = pagamento,
-                                            parcelas = parcelas,
-                                        ),
-                                    ),
-                                )
-                            } else {
-                                api.patchJson(
-                                    "/api/v1/lancamentos/${atual.id}",
-                                    api.json.encodeToString(
-                                        PatchLancBody(
-                                            itemId = item.id,
-                                            descricao = descricao.ifBlank { null },
-                                            valorCentavos = cents,
-                                            dataISO = dataISO,
-                                            pagamento = pagamento,
-                                            scope = editScope,
-                                        ),
-                                    ),
-                                )
-                            }
-                            showForm = false
-                            editing = null
-                            reload()
-                        } catch (e: ApiException) {
-                            if (e.status == 401) onUnauthorized() else error = e.message
-                        } catch (e: Exception) {
-                            error = e.message
-                            offline = e is IOException
-                        }
-                    }
-                },
-            )
+                OfflineBanner(offline || error != null, error)
             }
-        }
 
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-        ) {
-            if (loaded && rows.isEmpty() && error == null && !showForm) {
-                Text("Não há lançamentos neste mês.", modifier = Modifier.padding(top = 16.dp))
+            if (showForm) {
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                LancamentoForm(
+                    itens = itens,
+                    cartoes = cartoes,
+                    editing = editing,
+                    competencia = competencia,
+                    onCancel = { showForm = false; editing = null },
+                    onSave = { item, valorTexto, dataISO, descricao, pagamento, parcelas, editScope ->
+                        val cents = reaisParaCentavos(valorTexto)
+                        if (cents == null) {
+                            error = Strings.informeValorMaiorZero
+                            return@LancamentoForm
+                        }
+                        scope.launch {
+                            try {
+                                val atual = editing
+                                if (atual == null) {
+                                    api.postJson(
+                                        "/api/v1/lancamentos",
+                                        api.json.encodeToString(
+                                            CreateLancBody(
+                                                itemId = item.id,
+                                                descricao = descricao.ifBlank { null },
+                                                valorCentavos = cents,
+                                                dataISO = dataISO,
+                                                pagamento = pagamento,
+                                                parcelas = parcelas,
+                                            ),
+                                        ),
+                                    )
+                                } else {
+                                    api.patchJson(
+                                        "/api/v1/lancamentos/${atual.id}",
+                                        api.json.encodeToString(
+                                            PatchLancBody(
+                                                itemId = item.id,
+                                                descricao = descricao.ifBlank { null },
+                                                valorCentavos = cents,
+                                                dataISO = dataISO,
+                                                pagamento = pagamento,
+                                                scope = editScope,
+                                            ),
+                                        ),
+                                    )
+                                }
+                                showForm = false
+                                editing = null
+                                reload()
+                            } catch (e: ApiException) {
+                                if (e.status == 401) onUnauthorized() else error = e.message
+                            } catch (e: Exception) {
+                                error = e.message
+                                offline = e is IOException
+                            }
+                        }
+                    },
+                )
+                }
             }
-            if (rows.isNotEmpty()) {
-                ListaCartao {
-                    rows.forEachIndexed { index, row ->
-                        val titulo = row.descricao?.takeIf { it.isNotBlank() } ?: (row.itemNome ?: "Lançamento")
-                        LinhaValor(
-                            nome = titulo,
-                            valor = formatCentavos(row.valorCentavos),
-                            detalhe = "${dataVisivel(row.dataTransacao)} · ${row.itemNome ?: "item"} · ${rotuloMeio(row)}",
+
+            if (loaded && rows.isEmpty() && error == null && !showForm) {
+                EmptyState(
+                    titulo = "Nenhum lançamento",
+                    frase = "Registre o primeiro gasto ou receita deste mês.",
+                )
+            }
+
+            LazyColumn(Modifier.weight(1f).padding(bottom = 96.dp)) {
+                items(rows, key = { it.id }) { row ->
+                    val titulo = row.descricao?.takeIf { it.isNotBlank() } ?: (row.itemNome ?: "Lançamento")
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                titulo,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(formatCentavos(row.valorCentavos), maxLines = 1, softWrap = false)
+                        }
+                        Text(
+                            "${dataVisivel(row.dataTransacao)} · ${row.itemNome ?: Strings.item} · ${rotuloMeio(row)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         RowActions(
                             onEdit = {
@@ -265,32 +271,31 @@ fun LancamentosScreen(
                                 scopeChoice = "one"
                             },
                         )
-                        if (index < rows.lastIndex) {
-                            HorizontalDivider(color = corDivisor())
-                        }
                     }
                 }
             }
-            if (loaded && !showForm && error == null) {
-                BotaoCheio(
-                    "Registrar",
-                    onClick = { editing = null; showForm = true },
-                    modifier = Modifier.padding(top = 20.dp, bottom = 16.dp),
-                )
-            }
+        }
+        if (!showForm) {
+            FabEstendido(
+                text = "+ ${Strings.registrar}",
+                onClick = { editing = null; showForm = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = 88.dp),
+            )
         }
     }
 
     pendingDelete?.let { row ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Excluir lançamento") },
+            title = { Text(Strings.excluirLancamento) },
             text = {
                 Column {
-                    Text("Excluir ${formatCentavos(row.valorCentavos)} de ${row.itemNome ?: "item"}? Não há como desfazer.")
+                    Text("Excluir ${formatCentavos(row.valorCentavos)} de ${row.itemNome ?: Strings.item}? Não há como desfazer.")
                     if (row.grupoParcelaId != null) {
                         Text("Este lançamento faz parte de um parcelamento.", modifier = Modifier.padding(top = 8.dp))
-                        listOf("one" to "Só esta parcela", "future" to "Esta e as próximas", "all" to "Todas do grupo").forEach { (id, rotulo) ->
+                        listOf("one" to Strings.soEstaParcela, "future" to Strings.estaEAsProximas, "all" to "Todas do grupo").forEach { (id, rotulo) ->
                             TextButton(onClick = { scopeChoice = id }) {
                                 Text(if (scopeChoice == id) "● $rotulo" else rotulo)
                             }
@@ -299,23 +304,27 @@ fun LancamentosScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val alvo = row
-                    val chosen = scopeChoice
-                    pendingDelete = null
-                    scope.launch {
-                        try {
-                            val escopo = if (alvo.grupoParcelaId != null) chosen else "one"
-                            api.delete("/api/v1/lancamentos/${alvo.id}?scope=$escopo")
-                            reload()
-                        } catch (e: Exception) {
-                            error = e.message
+                BotaoPerigo(
+                    text = Strings.excluir,
+                    onClick = {
+                        val alvo = row
+                        val chosen = scopeChoice
+                        pendingDelete = null
+                        scope.launch {
+                            try {
+                                val escopo = if (alvo.grupoParcelaId != null) chosen else "one"
+                                api.delete("/api/v1/lancamentos/${alvo.id}?scope=$escopo")
+                                reload()
+                                snackbarHostState.showSnackbar("Lançamento excluído")
+                            } catch (e: Exception) {
+                                error = e.message
+                            }
                         }
-                    }
-                }) { Text("Excluir") }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Cancelar") }
+                TextButton(onClick = { pendingDelete = null }) { Text(Strings.cancelar) }
             },
         )
     }
@@ -323,9 +332,9 @@ fun LancamentosScreen(
 
 @Composable
 private fun RowActions(onEdit: () -> Unit, onDelete: () -> Unit) {
-    Row(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)) {
-        Text("Corrigir", color = AzulAcao, modifier = Modifier.clickable(onClick = onEdit))
-        Text("Excluir", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 16.dp).clickable(onClick = onDelete))
+    Row {
+        BotaoTexto(text = Strings.corrigir, onClick = onEdit)
+        BotaoTexto(text = Strings.excluir, onClick = onDelete, perigoso = true)
     }
 }
 
@@ -362,21 +371,21 @@ private fun LancamentoForm(
     val dateState = rememberDatePickerState()
     val focus = remember { FocusRequester() }
     val opcoes = buildList {
-        add(PagamentoOpcao("deb", "Débito"))
-        add(PagamentoOpcao("pix", "PIX"))
-        add(PagamentoOpcao("din", "Dinheiro"))
+        add(PagamentoOpcao("deb", Strings.debito))
+        add(PagamentoOpcao("pix", Strings.pix))
+        add(PagamentoOpcao("din", Strings.dinheiro))
         cartoes.forEach { add(PagamentoOpcao(it.id, it.apelido)) }
     }
-    val rotuloPagamento = opcoes.find { it.id == pagamento }?.rotulo ?: "PIX"
+    val rotuloPagamento = opcoes.find { it.id == pagamento }?.rotulo ?: Strings.pix
 
     LaunchedEffect(editing?.id) { focus.requestFocus() }
 
     ExposedDropdownMenuBox(expanded = itemExpanded, onExpandedChange = { itemExpanded = it }) {
         OutlinedTextField(
-            value = selectedItem?.nome ?: "Item",
+            value = selectedItem?.nome ?: Strings.item,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Item") },
+            label = { Text(Strings.item) },
             modifier = Modifier.menuAnchor().fillMaxWidth().padding(vertical = 4.dp),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(itemExpanded) },
         )
@@ -392,14 +401,14 @@ private fun LancamentoForm(
     OutlinedTextField(
         value = valorTexto,
         onValueChange = { valorTexto = it },
-        label = { Text("Valor (R$)") },
+        label = { Text(Strings.valorReais) },
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
-    TextButton(onClick = { showDate = true }) { Text("Data ${dataVisivel(dataISO)}") }
+    TextButton(onClick = { showDate = true }) { Text("${Strings.data} ${dataVisivel(dataISO)}") }
     OutlinedTextField(
         value = descricao,
         onValueChange = { descricao = it },
-        label = { Text("Descrição") },
+        label = { Text(Strings.descricao) },
         modifier = Modifier.fillMaxWidth(),
     )
     ExposedDropdownMenuBox(expanded = payExpanded, onExpandedChange = { payExpanded = it }) {
@@ -407,7 +416,7 @@ private fun LancamentoForm(
             value = rotuloPagamento,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Pagamento") },
+            label = { Text(Strings.pagamento) },
             modifier = Modifier.menuAnchor().fillMaxWidth().padding(vertical = 4.dp),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(payExpanded) },
         )
@@ -424,28 +433,29 @@ private fun LancamentoForm(
         OutlinedTextField(
             value = parcelasTexto,
             onValueChange = { parcelasTexto = it.filter(Char::isDigit) },
-            label = { Text("Parcelas (opcional)") },
+            label = { Text(Strings.parcelasOpcional) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
     if (editing?.grupoParcelaId != null) {
-        Text("Escopo da correção", modifier = Modifier.padding(top = 8.dp))
-        listOf("one" to "Só esta parcela", "future" to "Esta e as próximas").forEach { (id, rotulo) ->
+        Text(Strings.escopoCorrecao, modifier = Modifier.padding(top = 8.dp))
+        listOf("one" to Strings.soEstaParcela, "future" to Strings.estaEAsProximas).forEach { (id, rotulo) ->
             TextButton(onClick = { editScope = id }) {
                 Text(if (editScope == id) "● $rotulo" else rotulo)
             }
         }
     }
-    androidx.compose.foundation.layout.Row {
-        TextButton(onClick = onCancel) { Text("Cancelar") }
-        Button(
+    Row {
+        BotaoTexto(text = Strings.cancelar, onClick = onCancel)
+        BotaoPrimario(
+            text = Strings.salvar,
             onClick = {
-                val item = selectedItem ?: return@Button
+                val item = selectedItem ?: return@BotaoPrimario
                 val parcelas = parcelasTexto.toIntOrNull()?.takeIf { it >= 2 }
                 onSave(item, valorTexto, dataISO, descricao, pagamento, parcelas, editScope)
             },
             modifier = Modifier.padding(top = 8.dp),
-        ) { Text("Salvar") }
+        )
     }
 
     if (showDate) {
@@ -464,9 +474,11 @@ private fun LancamentoForm(
                         )
                     }
                     showDate = false
-                }) { Text("Ok") }
+                }) { Text(Strings.confirmar) }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Cancelar") } },
-        ) { DatePicker(state = dateState) }
+            dismissButton = { TextButton(onClick = { showDate = false }) { Text(Strings.cancelar) } },
+        ) {
+            DatePicker(state = dateState)
+        }
     }
 }

@@ -61,11 +61,11 @@ fun AppNav(
     var competencia by rememberSaveable { mutableStateOf(currentCompetencia()) }
     var tipo by rememberSaveable { mutableStateOf("F") }
     val tabs = listOf(
-        Tab("resumo", R.string.nav_resumo, Icons.Default.Home),
-        Tab("orcamento", R.string.nav_orcamento, Icons.Default.Assessment),
-        Tab("lancamentos", R.string.nav_lancamentos, Icons.Default.List),
-        Tab("ano", R.string.nav_ano, Icons.Default.CalendarMonth),
-        Tab("ajustes", R.string.nav_ajustes, Icons.Default.Settings),
+        Tab("resumo", R.string.nav_resumo, Icons.Filled.Home),
+        Tab("orcamento", R.string.nav_orcamento, Icons.Filled.Assessment),
+        Tab("lancamentos", R.string.nav_lancamentos, Icons.Filled.List),
+        Tab("ano", R.string.nav_ano, Icons.Filled.CalendarMonth),
+        Tab("ajustes", R.string.nav_ajustes, Icons.Filled.Settings),
     )
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route

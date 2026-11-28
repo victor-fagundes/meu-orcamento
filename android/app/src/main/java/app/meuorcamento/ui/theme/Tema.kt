@@ -1,19 +1,17 @@
 package app.meuorcamento.ui.theme
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -114,7 +112,6 @@ fun MeuOrcamentoTheme(content: @Composable () -> Unit) {
     )
 }
 
-/** Dentro do plano, abaixo de 80%: azul. De 80% até 100%, inclusive chegou: aviso. Acima de 100%: erro. Plano zero: aviso. */
 fun corMedidor(plano: Long, realizado: Long, escuro: Boolean): Color {
     if (plano <= 0) return aviso(escuro)
     val pct = realizado.toDouble() / plano.toDouble()
@@ -125,24 +122,18 @@ fun corMedidor(plano: Long, realizado: Long, escuro: Boolean): Color {
     }
 }
 
-/** Marca amarela com a inicial. Não colore barra, chip, pílula nem aviso. */
+/**
+ * Marca: carteira em quadrado amarelo (DS: DECISOES_identidade_visual.md).
+ * Usa o VectorDrawable ic_marca_carteira.
+ */
 @Composable
 fun Marca(modifier: Modifier = Modifier, tamanho: Dp = 32.dp) {
-    val letra = if (tamanho >= 48.dp) 28.sp else 16.sp
     val canto = if (tamanho >= 48.dp) 16.dp else 10.dp
-    Box(
-        modifier
+    Image(
+        painter = painterResource(R.drawable.ic_marca_carteira),
+        contentDescription = "Marca Meu Orçamento",
+        modifier = modifier
             .size(tamanho)
-            .clip(RoundedCornerShape(canto))
-            .background(MarcaAmarela),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            "M",
-            color = Color(0xFF221B00),
-            fontFamily = Manrope,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = letra,
-        )
-    }
+            .clip(RoundedCornerShape(canto)),
+    )
 }

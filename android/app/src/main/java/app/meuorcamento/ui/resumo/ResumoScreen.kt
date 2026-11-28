@@ -1,27 +1,34 @@
 package app.meuorcamento.ui.resumo
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.meuorcamento.ui.theme.ValorDisplay
 import app.meuorcamento.ui.theme.corMedidor
@@ -29,10 +36,12 @@ import app.meuorcamento.data.ApiClient
 import app.meuorcamento.data.ApiException
 import app.meuorcamento.domain.formatCentavos
 import app.meuorcamento.ui.CompetenciaPicker
-import app.meuorcamento.ui.LinhaValor
 import app.meuorcamento.ui.OfflineBanner
-import app.meuorcamento.ui.Rotulo
-import app.meuorcamento.ui.corTrilha
+import app.meuorcamento.ui.Preferencias
+import app.meuorcamento.ui.components.BotaoOlho
+import app.meuorcamento.ui.copy.Strings
+import androidx.compose.foundation.isSystemInDarkTheme
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.util.Calendar
@@ -94,7 +103,6 @@ data class ResumoLancDto(
     val itemGrupo: String = "",
 )
 
-/** Dias civis que restam no mês corrente, incluindo hoje. Fora do mês corrente, null. */
 fun diasRestantesNoMes(competencia: String, hoje: Calendar = Calendar.getInstance()): Int? {
     val parts = competencia.split("-")
     if (parts.size != 2) return null
@@ -114,6 +122,11 @@ fun ResumoScreen(
     onOpenTipo: (String) -> Unit,
     onUnauthorized: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val prefs = remember { Preferencias(context) }
+    val valoresOcultos by prefs.valoresOcultos.collectAsState(initial = false)
+    val scope = rememberCoroutineScope()
+
     var data by remember { mutableStateOf<ResumoResponse?>(null) }
     var loading by remember { mutableStateOf(true) }
     var offline by remember { mutableStateOf(false) }
@@ -140,6 +153,8 @@ fun ResumoScreen(
         }
     }
 
+    fun formatar(valor: Long): String = if (valoresOcultos) "••••" else formatCentavos(valor)
+
     val totais = data?.totais
     Column(Modifier.fillMaxSize()) {
         CompetenciaPicker(competencia, onCompetencia)
@@ -152,26 +167,39 @@ fun ResumoScreen(
             OfflineBanner(offline || error != null, error)
             when {
                 loading && totais == null -> CircularProgressIndicator(Modifier.padding(24.dp))
-                totais == null -> Text("Não foi possível carregar o orçamento.")
+                totais == null -> Text(Strings.erroCarregarOrcamento)
                 else -> {
                     val ainda = totais.aindaPodeGastarCentavos
                     val orcado = totais.totalOrcadoDespesasCentavos
                     val gasto = totais.totalGastoDespesasCentavos
                     val dias = diasRestantesNoMes(competencia)
                     val estourou = ainda < 0
-                    Rotulo(
-                        if (estourou) "Passou do orçado" else "Ainda pode gastar",
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (estourou) Strings.passouDoOrcado else Strings.disponivelNesteMes,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        BotaoOlho(
+                            oculto = valoresOcultos,
+                            onToggle = {
+                                scope.launch { prefs.setValoresOcultos(!valoresOcultos) }
+                            },
+                        )
+                    }
                     Text(
-                        formatCentavos(ainda),
+                        formatar(ainda),
                         style = ValorDisplay,
                         color = if (estourou) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     )
                     if (orcado > 0) {
                         val frase = buildString {
-                            append("Gastou ${formatCentavos(gasto)} de ${formatCentavos(orcado)}")
-                            if (dias != null) append(". Faltam $dias dias neste mês, incluindo hoje")
+                            append("${Strings.gastou} ${formatar(gasto)} de ${formatar(orcado)}")
+                            if (dias != null) append(". ${Strings.faltam} $dias ${Strings.diasNesteMes}")
                         }
                         Text(
                             frase,
@@ -183,17 +211,36 @@ fun ResumoScreen(
                             progress = { frac },
                             modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(99.dp)),
                             color = corMedidor(orcado, gasto, isSystemInDarkTheme()),
-                            trackColor = corTrilha(),
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         )
                     } else if (dias != null) {
                         Text(
-                            "Faltam $dias dias neste mês, incluindo hoje",
+                            "${Strings.faltam} $dias ${Strings.diasNesteMes}",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Column(Modifier.padding(top = 18.dp)) {
-                        totais.porTipo.forEach { tipo ->
-                            LinhaTipo(tipo, onClick = { onOpenTipo(tipo.tipo) }, modifier = Modifier.padding(bottom = 8.dp))
+                    Column(
+                        Modifier.padding(top = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        val tipos = totais.porTipo
+                        tipos.chunked(2).forEach { par ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                par.forEach { tipo ->
+                                    CartaoTipo(
+                                        tipo = tipo,
+                                        valoresOcultos = valoresOcultos,
+                                        onClick = { onOpenTipo(tipo.tipo) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                if (par.size == 1) {
+                                    Column(Modifier.weight(1f)) {}
+                                }
+                            }
                         }
                     }
                 }
@@ -203,29 +250,58 @@ fun ResumoScreen(
 }
 
 @Composable
-private fun LinhaTipo(tipo: TotalTipoDto, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    LinhaValor(
-        nome = labelTipo(tipo.tipo),
-        valor = formatCentavos(tipo.realizadoCentavos),
-        detalhe = "planejado ${formatCentavos(tipo.planoCentavos)}",
+private fun CartaoTipo(
+    tipo: TotalTipoDto,
+    valoresOcultos: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    fun formatar(v: Long) = if (valoresOcultos) "••••" else formatCentavos(v)
+    Card(
         onClick = onClick,
-        cartao = true,
         modifier = modifier,
-    )
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                labelTipo(tipo.tipo),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                formatar(tipo.realizadoCentavos),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(top = 4.dp),
+                maxLines = 1,
+            )
+            Text(
+                "de ${formatar(tipo.planoCentavos)} planejados",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 fun labelChip(tipo: String): String = when (tipo) {
-    "R" -> "Receitas"
-    "F" -> "Fixas"
-    "V" -> "Variáveis"
-    "E" -> "Anuais"
+    "R" -> Strings.receitas
+    "F" -> Strings.fixas
+    "V" -> Strings.variaveis
+    "E" -> Strings.anuais
     else -> tipo
 }
 
 fun labelTipo(tipo: String): String = when (tipo) {
-    "R" -> "Receitas"
-    "F" -> "Despesas fixas"
-    "V" -> "Despesas variáveis"
-    "E" -> "Anuais / eventuais"
+    "R" -> Strings.receitas
+    "F" -> Strings.despesasFixas
+    "V" -> Strings.despesasVariaveis
+    "E" -> Strings.anuaisEventuais
     else -> tipo
 }
