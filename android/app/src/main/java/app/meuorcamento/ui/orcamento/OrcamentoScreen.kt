@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -186,7 +187,7 @@ fun OrcamentoScreen(
                             color = if (cabe < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp, bottom = 96.dp)) {
+                    LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp).padding(bottom = 96.dp)) {
                         items(comMovimento, key = { "${it.tipo}-${it.grupo}" }) { grupo ->
                             GrupoBloco(
                                 grupo = grupo,

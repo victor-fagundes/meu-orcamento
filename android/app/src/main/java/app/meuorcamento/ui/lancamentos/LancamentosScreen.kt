@@ -84,7 +84,12 @@ data class ItemDto(val id: String, val nome: String, val tipo: String, val grupo
 data class CartoesResponse(val cartoes: List<CartaoDto> = emptyList())
 
 @Serializable
-data class CartaoDto(val id: String, val apelido: String, val ativo: Boolean = true)
+data class CartaoDto(
+    val id: String,
+    val apelido: String,
+    val ativo: Boolean = true,
+    val diaFechamento: Int? = null,
+)
 
 @Serializable
 data class CreateLancBody(
