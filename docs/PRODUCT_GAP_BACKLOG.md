@@ -49,3 +49,9 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-008 | Limite de alerta por categoria | P3 | Fora do produto por enquanto (PM, 28 nov 2026). Conferir se o banco e o cálculo de alerta ainda usam o limite por categoria da 011. |
 | GAP-009 | Site fiel à identidade visual | P1 | O PM avaliou que o web não segue a identidade. Auditoria completa de tokens, componentes e telas antes da spec de correção. |
 | GAP-010 | Recuperação de senha completa | P1 | Envio do e-mail e página da nova senha não especificados. Reescrever a 026. |
+
+## Atualização 2026-11-29
+
+| id | title | priority | note |
+|----|-------|----------|------|
+| GAP-011 | Prévia da Vercel sem banco | P2 | Prévia da Vercel falha sem DATABASE_URL: a página /cadastro abre o banco durante a montagem do site. Corrigir para a página não depender do banco na montagem e avaliar um banco de teste para as prévias. Evidência: prévias da `rebuild-web` (23 nov) e do PR #2 (29 nov) com "DATABASE_URL ausente em produção." ao montar `/cadastro`. |
