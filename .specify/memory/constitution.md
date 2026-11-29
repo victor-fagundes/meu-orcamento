@@ -49,8 +49,8 @@ Rationale: solo PM-dev velocity and safe multi-tenant defaults.
 - Stack baseline: Next.js App Router, TypeScript, Drizzle + PostgreSQL/PGlite, Better Auth,
   Vitest for domain, Playwright for critical E2E when required by the story.
 - Sources of truth: PRD (`docs/PRD_*`), Architecture (`docs/ARCHITECTURE_*`), SDD
-  (`docs/SDD_*`), decisions (`docs/DECISOES_*`), UX (`prototype/*.html`), agent rules
-  (`AGENTS.md`).
+  (`docs/SDD_*`), decisions (`docs/DECISOES_*`), UX (`docs/identidade-visual/`), agent rules
+  (`CLAUDE.md`; `AGENTS.md` only points to it). Current product summary: `docs/RESUMO_PRD.md`.
 - Import parsers (planilha/PDF) MUST run server-side in memory; MUST NOT persist uploaded
   files after import unless an explicit product opt-in exists.
 - Telemetry MUST exclude PII (no email, names, or raw description content in event props).
@@ -72,7 +72,7 @@ principle removal/redefinition; MINOR for new/expanded principles; PATCH for
 clarifications), set **Last Amended** to the amendment date, and keep **Ratified** as the
 original adoption date.
 
-Agents and humans MUST treat `AGENTS.md` as runtime operating guidance consistent with
+Agents and humans MUST treat `CLAUDE.md` as runtime operating guidance consistent with
 this constitution. PRs and agent sessions MUST verify: domain purity, integer money, active
 spec readiness, and vertical-slice DoD before claiming a story done. Unjustified complexity
 MUST be rejected or deferred to a new spec.

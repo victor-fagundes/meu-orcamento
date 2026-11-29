@@ -33,3 +33,6 @@ android/.idea/
 *.keystore
 !android/app/debug.keystore
 .vercel
+
+# Auditoria visual: capturas, scripts e cópias do banco ficam só no disco (relatórios em docs/auditoria-visual-2026-11/)
+auditoria-visual/

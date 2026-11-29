@@ -113,3 +113,22 @@ Status lido em `specs/*/spec.md`. A tabela de 001–022 acima não muda.
 | 049 | 049-remocao-front-antigo | ready | 048 está `verified`. Esta história pode começar |
 
 Contagem desta atualização: `verified` 8 (041–048), `implemented` 17, `ready` 1, `draft` 1, `Cancelled` 1.
+
+## Atualização 2026-11-28
+
+Este arquivo passa a ser a **única fonte de status e numeração** das specs. O `AGENTS.md` só aponta para cá. Ao mudar o status de uma spec, atualize a linha aqui.
+
+| id | slug | status | nota |
+|----|------|--------|------|
+| 049 | 049-remocao-front-antigo | implemented | O `AGENTS.md` antigo dizia `ready`; vale o status da spec. O PM avaliou que o site não está fiel à identidade visual. Não marcar `verified` antes da auditoria visual completa |
+| 026 | 026-reset-por-email | draft | Será reescrita cobrindo o envio do e-mail (Brevo gratuito) e a página de escolher a nova senha. Link vale 30 minutos (como na 048), uso único |
+
+Substituições (as specs antigas ficam como histórico, sem reescrita):
+
+- 021: rótulos do Ano substituídos pela 046 ("Sobra no ano").
+- 023: casca e aparência Material substituídas pela 042 e pela identidade visual. Material 3 proibido no web e no mobile (PM, 28 nov 2026).
+- 042: o Sair sem diálogo na casca foi substituído pela 047 (Sair só com confirmação, em Ajustes).
+- 027–039: Android nativo continua como histórico. O mobile novo será em React Native/Expo (PM, 28 nov 2026).
+- Fase mobile: sem número definido. As citações a 051, 056 e 057 nas specs 047–049 estão obsoletas; o número sai quando a primeira spec mobile for criada.
+
+Branches: o rebuild do web está em `rebuild-web`; `legacy-front` marca o commit anterior ao rebuild.
