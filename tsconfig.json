@@ -22,6 +22,7 @@
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": [
     "node_modules",
+    "auditoria-visual",
     "packages/design-system/src/native",
     "packages/design-system/src/native.ts",
     "packages/design-system/src/index.web.ts",
