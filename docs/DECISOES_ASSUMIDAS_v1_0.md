@@ -149,3 +149,12 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Parcela k/N importada sozinha no mês errado (GAP-022): spec 055, depois da 054 e antes da 051.
 
 *30/11/2026*
+
+### D-17 · Mês da parcela na fatura em PDF
+- O período da fatura sai das compras à vista e 1/N. Data no período não muda; anterior avança, sem passar do mês da fatura.
+- Sem essas compras, a prévia pede o "Mês desta fatura", e o mês das parcelas sai dele. Sem confirmar, não importa.
+- A parcela também é duplicata com outra data, se descrição, k/N, cartão e mês são iguais e o valor está no limite (amplia a D-16).
+- Parcela de "próximas faturas" marcada pela pessoa vai para o mês futuro dela.
+- Editar um lançamento só recalcula o mês quando a data muda (GAP-026): spec 057, entre a 055 e a 056.
+
+*30/11/2026*

@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052 e a 054, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-16) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052 e a 054, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-17) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto
@@ -59,6 +59,6 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052 e a
 
 ## Pendências conhecidas
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
-- Parcela k/N importada sozinha entra no mês errado (GAP-022): spec 055. Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
-- Ordem: 055, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
+- Parcela k/N importada sozinha entra no mês errado (GAP-022): spec 055. Editar recalcula o mês sem a data mudar (GAP-026): spec 057, logo depois da 055. Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
+- Ordem: 055, 057, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).
