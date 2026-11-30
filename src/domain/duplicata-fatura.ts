@@ -4,6 +4,8 @@ import { splitParcelas } from "./money";
 
 /** Duplicata na importação de fatura (054, D-05 e D-16). Sem I/O. Valores em centavos. */
 
+export const ERRO_COMPARACAO = "Não foi possível comparar com os lançamentos já gravados. Tente de novo.";
+
 export type LancamentoExistente = {
   id: string;
   data: string;
@@ -188,4 +190,34 @@ export function outroCartaoComTudo(
     ).every((casada) => casada !== null);
   if (temTudo(cartaoId)) return null;
   return cartoesEmOrdem.find((id) => id !== cartaoId && temTudo(id)) ?? null;
+}
+
+/** Aplica o resultado da comparação. Quem deixa de ser duplicata perde também o pedido de importar. */
+export function marcarDuplicatas(rows: readonly PdfPreviewRow[], numeros: readonly number[]): PdfPreviewRow[] {
+  const duplicadas = new Set(numeros);
+  return rows.map((row) => (duplicadas.has(row.n) ? { ...row, duplicata: true } : semMarca(row)));
+}
+
+/** Linha editada ou cartão trocado: a marca e o pedido deixam de valer até a nova comparação (R6). */
+export function semMarca(row: PdfPreviewRow): PdfPreviewRow {
+  const limpa = { ...row };
+  delete limpa.duplicata;
+  delete limpa.importarDuplicata;
+  return limpa;
+}
+
+export function linhaMarcada(row: PdfPreviewRow): boolean {
+  return row.ok && !row.ignore && (!row.duplicata || row.importarDuplicata === true);
+}
+
+/** Marcar uma duplicata é "importar mesmo assim"; desmarcar volta a "Duplicata" (R6). */
+export function alternarLinha(row: PdfPreviewRow, marcada: boolean): PdfPreviewRow {
+  if (!row.duplicata) return { ...row, ignore: !marcada };
+  return { ...row, ignore: marcada ? false : row.ignore, importarDuplicata: marcada };
+}
+
+export function resumoDuplicatas(total: number): string {
+  return total === 1
+    ? "1 compra desta fatura já está neste cartão e veio desmarcada."
+    : `${total} compras desta fatura já estão neste cartão e vieram desmarcadas.`;
 }

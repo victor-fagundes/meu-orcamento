@@ -8,6 +8,7 @@ import {
   type ComparacaoFatura,
   type RelatorioImportacao,
 } from "@/application/import-pdf";
+import { ERRO_COMPARACAO } from "@/domain/duplicata-fatura";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { MAX_PDF_BYTES } from "@/lib/parse-pdf";
 import { requireSessionOrcamento } from "@/lib/session";
@@ -58,8 +59,6 @@ export async function parsePdfFaturaAction(formData: FormData): Promise<ParsePdf
     return { ok: false, error: e instanceof Error ? e.message : "Falha ao ler PDF" };
   }
 }
-
-const ERRO_COMPARACAO = "Não foi possível comparar com os lançamentos já gravados. Tente de novo.";
 
 export async function compararFaturaAction(input: {
   cartaoId: string;

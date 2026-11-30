@@ -5,8 +5,6 @@ import { pdfComLinhas, pdfComPaginas } from "./apoio/pdf";
 
 test.describe.configure({ mode: "default", timeout: 120_000 });
 
-const CARTAO = "Cartao fatura 050";
-
 async function entrar(page: Page) {
   await page.goto("/login");
   if (page.url().includes("/app/")) return;
@@ -16,22 +14,19 @@ async function entrar(page: Page) {
   await page.waitForURL("**/app/**");
 }
 
-async function garantirCartao(page: Page) {
-  await page.goto("/app/ajustes/cartoes");
-  await expect(page.getByRole("button", { name: "Adicionar cartão" })).toBeVisible();
-  if ((await page.getByText(CARTAO).count()) > 0) return;
-  await page.getByRole("button", { name: "Adicionar cartão" }).click();
-  const painel = page.getByRole("dialog", { name: "Adicionar cartão" });
-  await painel.getByLabel("Apelido").fill(CARTAO);
-  await painel.getByRole("button", { name: "Salvar" }).click();
-  await expect(painel).toHaveCount(0);
-}
+const criados: string[] = [];
 
+test.afterEach(async ({ page }) => {
+  for (const apelido of criados.splice(0)) await desativarCartao(page, apelido);
+});
+
+/** Cartão próprio a cada prévia: as mesmas linhas no mesmo cartão são duplicatas (054). */
 async function abrirPrevia(page: Page, linhas: string[]) {
   await entrar(page);
-  await garantirCartao(page);
+  const apelido = await criarCartao(page);
+  criados.push(apelido);
   await page.goto("/app/ajustes/importar-fatura");
-  await page.getByLabel("Cartão destino *").selectOption({ label: CARTAO });
+  await page.getByLabel("Cartão destino *").selectOption({ label: apelido });
   await page.locator('input[type="file"]').setInputFiles({
     name: "fatura.pdf",
     mimeType: "application/pdf",
@@ -144,7 +139,7 @@ async function enviarPdf(page: Page, cartao: string, paginas: readonly (readonly
 }
 
 async function criarCartao(page: Page): Promise<string> {
-  const apelido = `Fatura 052 ${Date.now()}`;
+  const apelido = `Fatura 052 ${Date.now()}-${criados.length}`;
   const resposta = await page.request.post("/api/v1/cartoes", {
     data: { apelido, diaFechamento: 2, diaVencimento: 9, instituicao: "Teste", ultimos4: "0520" },
   });
@@ -265,4 +260,153 @@ test("052 T7a: falha ao gravar mostra a mensagem, mantém a prévia e não grava
   } finally {
     await desativarCartao(page, apelido);
   }
+});
+
+const CONFIRMAR = "Confirmar importação do PDF";
+
+function caixa(page: Page, n: number) {
+  return linha(page, n).getByRole("checkbox");
+}
+
+function situacao(page: Page, n: number) {
+  return linha(page, n).getByRole("cell").last();
+}
+
+async function novoCartao(page: Page): Promise<string> {
+  const apelido = await criarCartao(page);
+  criados.push(apelido);
+  return apelido;
+}
+
+async function importarF(page: Page, cartao: string) {
+  await enviarPdf(page, cartao, FATURA_F);
+  await expect(page.getByText(/7 linha\(s\) ativas/)).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 7 · ignorados 1 · rejeitados 0", { exact: true })).toBeVisible();
+}
+
+test("054 CA1 e CA2: a mesma fatura vem desmarcada; importar mesmo assim grava só a marcada", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page);
+  await importarF(page, cartao);
+
+  await enviarPdf(page, cartao, FATURA_F);
+  const resumo = page.getByText("7 compras desta fatura já estão neste cartão e vieram desmarcadas.");
+  await expect(resumo).toBeVisible({ timeout: 30_000 });
+  for (let n = 1; n <= 7; n += 1) {
+    await expect(situacao(page, n)).toHaveText("Duplicata");
+    await expect(caixa(page, n)).not.toBeChecked();
+  }
+  await expect(situacao(page, 8)).toHaveText("Ignorada");
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 0 · ignorados 1 · rejeitados 0 · duplicatas 7")).toBeVisible();
+  expect(await doCartao(page, cartao, "2026-06")).toHaveLength(7);
+
+  await enviarPdf(page, cartao, FATURA_F);
+  await expect(resumo).toBeVisible({ timeout: 30_000 });
+  await caixa(page, 1).check();
+  await expect(situacao(page, 1)).toHaveText("Duplicata · será importada");
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 1 · ignorados 1 · rejeitados 0 · duplicatas 6")).toBeVisible();
+  const gravados = await doCartao(page, cartao, "2026-06");
+  expect(gravados).toHaveLength(8);
+  expect(gravados.reduce((total, l) => total + l.valorCentavos, 0)).toBe(167561);
+});
+
+test("054 CA3 e CA4: outro cartão avisa; trocar o cartão refaz a comparação e tira o pedido", async ({ page }) => {
+  await entrar(page);
+  const x = await novoCartao(page);
+  const y = await novoCartao(page);
+  // Compras só deste teste: F já está em cartões de outros testes da mesma conta.
+  const marca = Date.now();
+  const paginas = [[CABECALHO, `10/05/2026 ALFA ${marca} 150,90`, `11/05/2026 BETA ${marca} 45,05`]];
+  await enviarPdf(page, x, paginas);
+  await expect(campo(page, 2)).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByText(/importados 2/)).toBeVisible();
+
+  await enviarPdf(page, y, paginas);
+  const aviso = page.getByText(`Todas as compras desta fatura já estão no cartão ${x}. Confira o cartão antes de confirmar.`);
+  await expect(aviso).toBeVisible({ timeout: 30_000 });
+  await expect(caixa(page, 1)).toBeChecked();
+
+  const seletor = page.getByLabel("Cartão destino *");
+  await seletor.selectOption({ label: x });
+  await expect(situacao(page, 1)).toHaveText("Duplicata");
+  await expect(situacao(page, 2)).toHaveText("Duplicata");
+  await expect(aviso).toHaveCount(0);
+  await caixa(page, 1).check();
+  await seletor.selectOption({ label: y });
+  await expect(aviso).toBeVisible();
+  await expect(situacao(page, 1)).toHaveText("R$ 150,90");
+  await seletor.selectOption({ label: x });
+  await expect(situacao(page, 1)).toHaveText("Duplicata");
+  await expect(caixa(page, 1)).not.toBeChecked();
+});
+
+test("054 CA8: editar o valor refaz a comparação; resumo no singular; confirmar logo após editar", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page);
+  const paginas = [[CABECALHO, `10/05/2026 ALFA ${Date.now()} 150,90`]];
+  await enviarPdf(page, cartao, paginas);
+  await expect(campo(page, 1)).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 1 · ignorados 0 · rejeitados 0", { exact: true })).toBeVisible();
+
+  await enviarPdf(page, cartao, paginas);
+  const resumo = page.getByText("1 compra desta fatura já está neste cartão e veio desmarcada.");
+  await expect(resumo).toBeVisible({ timeout: 30_000 });
+  await digitar(page, 1, "150,91");
+  await expect(situacao(page, 1)).toHaveText("R$ 150,91");
+  await expect(caixa(page, 1)).toBeChecked();
+  await expect(resumo).toHaveCount(0);
+  await digitar(page, 1, "150,90");
+  await expect(situacao(page, 1)).toHaveText("Duplicata");
+  await expect(caixa(page, 1)).not.toBeChecked();
+  // Sem esperar a comparação: o clique não se perde.
+  await campo(page, 1).fill("150,91");
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 1 · ignorados 0 · rejeitados 0", { exact: true })).toBeVisible();
+  const valores = (await doCartao(page, cartao, "2026-06")).map((l) => l.valorCentavos).sort();
+  expect(valores).toEqual([15090, 15091]);
+});
+
+test("054: erro na comparação bloqueia o confirmar até tentar de novo", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page);
+  await page.goto("/app/ajustes/importar-fatura");
+  let chamadas = 0;
+  await page.route("**/app/ajustes/importar-fatura", async (rota) => {
+    if (rota.request().method() !== "POST") return rota.continue();
+    chamadas += 1;
+    // 1ª chamada lê o PDF; a 2ª é a comparação.
+    return chamadas === 2 ? rota.abort() : rota.continue();
+  });
+  await page.getByLabel("Cartão destino *").selectOption({ label: cartao });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "fatura.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfComPaginas([[CABECALHO, PAGINA_1[0]]]),
+  });
+  const erro = page.getByText("Não foi possível comparar com os lançamentos já gravados. Tente de novo.");
+  await expect(erro).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: CONFIRMAR })).toBeDisabled();
+  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(erro).toHaveCount(0);
+  await expect(page.getByRole("button", { name: CONFIRMAR })).toBeEnabled();
+  await confirmar(page);
+  await expect(page.getByText(/importados 1/)).toBeVisible();
+});
+
+test("054: em 390 px os avisos cabem na tela", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page);
+  await importarF(page, cartao);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enviarPdf(page, cartao, FATURA_F);
+  const resumo = page.getByText("7 compras desta fatura já estão neste cartão e vieram desmarcadas.");
+  await expect(resumo).toBeVisible({ timeout: 30_000 });
+  const faixa = await resumo.boundingBox();
+  expect(faixa!.x).toBeGreaterThanOrEqual(0);
+  expect(faixa!.x + faixa!.width).toBeLessThanOrEqual(390);
 });

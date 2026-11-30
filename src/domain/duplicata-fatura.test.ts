@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  alternarLinha,
   casarLinhas,
+  linhaMarcada,
   linhasParaGravar,
+  marcarDuplicatas,
   outroCartaoComTudo,
   parcelasJaCobertas,
+  resumoDuplicatas,
   type LancamentoExistente,
 } from "./duplicata-fatura";
 import type { PdfPreviewRow } from "./import-pdf";
@@ -177,5 +181,36 @@ describe("outro cartão com todas as compras (R9)", () => {
   it("vários cartões servem: vale o primeiro da ordem recebida", () => {
     const emZ = emX.map((l, i) => ({ ...l, id: `z${i}`, cartaoId: "z" }));
     expect(outroCartaoComTudo(rows, [...emX, ...emZ], "y", ["z", "x", "y"])).toBe("z");
+  });
+});
+
+describe("marcas da prévia (R6)", () => {
+  it("duplicata vem desmarcada; marcar é importar mesmo assim; desmarcar volta", () => {
+    const [dup] = marcarDuplicatas([linha()], [1]);
+    expect(linhaMarcada(dup!)).toBe(false);
+    const forcada = alternarLinha(dup!, true);
+    expect(linhaMarcada(forcada)).toBe(true);
+    expect(linhasParaGravar([forcada], ["l1"], "R")).toEqual([true]);
+    expect(linhaMarcada(alternarLinha(forcada, false))).toBe(false);
+  });
+
+  it("nova comparação sem a linha tira a marca e o pedido; ela volta marcada", () => {
+    const forcada = alternarLinha(marcarDuplicatas([linha()], [1])[0]!, true);
+    expect(marcarDuplicatas([forcada], [])).toEqual([linha()]);
+  });
+
+  it("linha que a pessoa desmarcou continua desmarcada quando deixa de ser duplicata", () => {
+    const ignorada = { ...linha(), ignore: true };
+    expect(linhaMarcada(marcarDuplicatas(marcarDuplicatas([ignorada], [1]), [])[0]!)).toBe(false);
+  });
+
+  it("marcar uma ignorada que é duplicata já é importar mesmo assim", () => {
+    const [dup] = marcarDuplicatas([linha({ ignore: true })], [1]);
+    expect(linhasParaGravar([alternarLinha(dup!, true)], ["l1"], "R")).toEqual([true]);
+  });
+
+  it("resumo no singular e no plural", () => {
+    expect(resumoDuplicatas(1)).toBe("1 compra desta fatura já está neste cartão e veio desmarcada.");
+    expect(resumoDuplicatas(7)).toBe("7 compras desta fatura já estão neste cartão e vieram desmarcadas.");
   });
 });
