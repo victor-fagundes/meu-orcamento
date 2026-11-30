@@ -1,81 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Banner, Botao, Campo } from "@meu-orcamento/design-system";
-import {
-  FRASE_FALHA,
-  FRASE_LINK_CONVITE,
-  FRASE_LINK_INDISPONIVEL,
-  emailAparado,
-  mensagemEmail,
-  respostaIncompleta,
-} from "@/domain/entrada";
-import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { Banner, Botao } from "@meu-orcamento/design-system";
+import { FRASE_LINK_INDISPONIVEL } from "@/domain/entrada";
 import { EntradaMoldura } from "@/components/entrada-moldura";
 
+/** Até a spec 026 não há envio: a página só avisa e volta para Entrar (D-12). */
 export function EsqueciSenhaForm() {
-  const [email, setEmail] = useState("");
-  const [erroEmail, setErroEmail] = useState<string | undefined>();
-  const [enviado, setEnviado] = useState(false);
-  const [falha, setFalha] = useState(false);
-  const [pendente, setPendente] = useState(false);
-
-  async function enviar(atual: string) {
-    if (pendente) return;
-    const msg = mensagemEmail(atual);
-    setErroEmail(msg ?? undefined);
-    if (msg) return;
-    setPendente(true);
-    setFalha(false);
-    try {
-      const { error } = await authClient.requestPasswordReset({
-        email: emailAparado(atual),
-        redirectTo: "/login",
-      });
-      setPendente(false);
-      if (error && respostaIncompleta(error.status)) {
-        setFalha(true);
-        return;
-      }
-      setEnviado(true);
-    } catch {
-      setPendente(false);
-      setFalha(true);
-    }
-  }
-
-  if (enviado) {
-    return (
-      <EntradaMoldura>
-        <h1>Esqueci a senha</h1>
-        <Banner tipo="atencao">{FRASE_LINK_INDISPONIVEL}</Banner>
-        <a className="mo-entrada__link mo-entrada__centro" href="/login">
-          Voltar para entrar
-        </a>
-      </EntradaMoldura>
-    );
-  }
+  const router = useRouter();
 
   return (
     <EntradaMoldura>
-      {falha ? <Banner tipo="erro">{FRASE_FALHA}</Banner> : null}
       <h1>Esqueci a senha</h1>
-      <p className="mo-entrada__texto">{FRASE_LINK_CONVITE}</p>
-      <Campo
-        id="email"
-        rotulo="E-mail"
-        tipo="email"
-        completar="email"
-        valor={email}
-        onMudar={setEmail}
-        erro={erroEmail}
-      />
-      <Botao variante="primario" largura="total" onPress={() => void enviar(email)} disabled={pendente}>
-        Enviar link
-      </Botao>
-      <a className="mo-entrada__link mo-entrada__centro" href="/login">
+      <Banner tipo="atencao">{FRASE_LINK_INDISPONIVEL}</Banner>
+      <Botao variante="primario" largura="total" onPress={() => router.push("/login")}>
         Voltar para entrar
-      </a>
+      </Botao>
     </EntradaMoldura>
   );
 }
