@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Banner, formatarBRL } from "@meu-orcamento/design-system";
 import { compararFaturaAction, confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
 import {
@@ -54,7 +54,6 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
     vezDaComparacao.current += 1;
     const vez = vezDaComparacao.current;
     setComparando(true);
-    setErroComparacao(false);
     comparacao.current = compararFaturaAction({ cartaoId: cartao, preview: rows })
       .catch(() => ({ ok: false as const, error: ERRO_COMPARACAO }))
       .then((res) => {
@@ -111,6 +110,12 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   }
 
   const duplicatas = preview?.filter((r) => r.duplicata && r.ok && !r.ignore && (!r.estorno || estornoMode === "R")).length ?? 0;
+  // Durante a comparação vale o resumo anterior: nada some nem aparece e move o botão.
+  const [resumoFixo, setResumoFixo] = useState(0);
+  useEffect(() => {
+    if (!comparando) setResumoFixo(duplicatas);
+  }, [comparando, duplicatas]);
+  const noResumo = comparando ? resumoFixo : duplicatas;
 
   return (
     <section className="aj-block" style={{ marginTop: 16 }}>
@@ -169,13 +174,8 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
             </p>
           ) : null}
 
-          {comparando || erroComparacao || duplicatas > 0 || outroCartao ? (
+          {erroComparacao || noResumo > 0 || outroCartao ? (
             <div className="imp-avisos">
-              {comparando ? (
-                <p className="aj-msg" role="status">
-                  Comparando com os lançamentos já gravados…
-                </p>
-              ) : null}
               {erroComparacao ? (
                 <>
                   <Banner tipo="erro">{ERRO_COMPARACAO}</Banner>
@@ -184,7 +184,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                   </MdOutlinedButton>
                 </>
               ) : null}
-              {duplicatas > 0 ? <Banner tipo="info">{resumoDuplicatas(duplicatas)}</Banner> : null}
+              {noResumo > 0 ? <Banner tipo="info">{resumoDuplicatas(noResumo)}</Banner> : null}
               {outroCartao ? (
                 <Banner tipo="atencao">
                   {`Todas as compras desta fatura já estão no cartão ${outroCartao}. Confira o cartão antes de confirmar.`}
@@ -288,6 +288,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
           </div>
 
           <MdFilledButton
+            saiDoCampoNoClique
             style={{ marginTop: 12 }}
             disabled={
               pending ||
@@ -317,6 +318,11 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
           >
             Confirmar importação do PDF
           </MdFilledButton>
+          {comparando ? (
+            <p className="aj-msg" role="status">
+              Comparando com os lançamentos já gravados…
+            </p>
+          ) : null}
         </div>
       ) : null}
 

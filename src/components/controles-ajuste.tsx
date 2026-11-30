@@ -10,9 +10,30 @@ type BotaoLegado = {
   style?: CSSProperties;
 };
 
-export function MdFilledButton({ children, onClick, disabled, type = "button", style }: BotaoLegado) {
+/**
+ * `saiDoCampoNoClique`: o campo em edição só perde o foco quando o clique termina. Se perdesse ao
+ * apertar, a tela poderia mudar de altura, o botão sair de baixo do ponteiro e o clique se perder.
+ */
+export function MdFilledButton({
+  children,
+  onClick,
+  disabled,
+  type = "button",
+  style,
+  saiDoCampoNoClique = false,
+}: BotaoLegado & { saiDoCampoNoClique?: boolean }) {
   return (
-    <button type={type} className="mo-botao mo-botao--primario" disabled={disabled} style={style} onClick={onClick}>
+    <button
+      type={type}
+      className="mo-botao mo-botao--primario"
+      disabled={disabled}
+      style={style}
+      onMouseDown={saiDoCampoNoClique ? (evento) => evento.preventDefault() : undefined}
+      onClick={(evento) => {
+        if (saiDoCampoNoClique) evento.currentTarget.focus();
+        onClick?.();
+      }}
+    >
       {children}
     </button>
   );

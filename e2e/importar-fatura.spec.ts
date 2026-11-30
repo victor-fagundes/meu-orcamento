@@ -411,3 +411,71 @@ test("054: em 390 px os avisos cabem na tela", async ({ page }) => {
   expect(faixa!.x).toBeGreaterThanOrEqual(0);
   expect(faixa!.x + faixa!.width).toBeLessThanOrEqual(390);
 });
+
+/** Segura a próxima chamada ao servidor (a comparação) por esse tempo. */
+async function atrasarProxima(page: Page, ms: number) {
+  let usada = false;
+  await page.route("**/app/ajustes/importar-fatura", async (rota) => {
+    if (rota.request().method() === "POST" && !usada) {
+      usada = true;
+      await new Promise((resolve) => setTimeout(resolve, ms));
+    }
+    await rota.continue();
+  });
+}
+
+async function centroDoConfirmar(page: Page) {
+  const botao = page.getByRole("button", { name: CONFIRMAR });
+  await botao.scrollIntoViewIfNeeded();
+  const caixaDoBotao = (await botao.boundingBox())!;
+  return { x: caixaDoBotao.x + caixaDoBotao.width / 2, y: caixaDoBotao.y + caixaDoBotao.height / 2 };
+}
+
+/** Aperta o mouse, espera e só depois solta, sem mover o ponteiro. */
+async function cliqueEmDoisTempos(page: Page, esperaMs: number) {
+  const { x, y } = await centroDoConfirmar(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.waitForTimeout(esperaMs);
+  await page.mouse.up();
+}
+
+/** Prévia com uma compra que já está no cartão: o resumo aparece e some conforme a edição. */
+async function previaComDuplicata(page: Page) {
+  await entrar(page);
+  const cartao = await novoCartao(page);
+  const paginas = [[CABECALHO, `10/05/2026 ALFA ${Date.now()} 150,90`]];
+  await enviarPdf(page, cartao, paginas);
+  await expect(campo(page, 1)).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByText(/importados 1/)).toBeVisible();
+  await enviarPdf(page, cartao, paginas);
+  await expect(situacao(page, 1)).toHaveText("Duplicata", { timeout: 30_000 });
+}
+
+for (const [caso, texto, atraso, espera, relatorio] of [
+  ["comparação ainda em andamento ao soltar", "150,91", 2000, 400, "PDF: importados 1 · ignorados 0 · rejeitados 0"],
+  ["comparação termina antes de soltar", "150,91", 0, 2000, "PDF: importados 1 · ignorados 0 · rejeitados 0"],
+  ["valor inválido, que abre a linha de erro", "abc", 2000, 400, "PDF: importados 0 · ignorados 1 · rejeitados 0"],
+] as const) {
+  test(`054: o clique em Confirmar logo após editar não se perde (${caso})`, async ({ page }) => {
+    if (texto === "abc") await abrirPrevia(page, ["12/11/2026 MERCADO EM EDICAO 20,00"]);
+    else await previaComDuplicata(page);
+    await expect(page.getByText("Comparando com os lançamentos já gravados…")).toHaveCount(0);
+    await atrasarProxima(page, atraso);
+    await campo(page, 1).fill(texto);
+    await cliqueEmDoisTempos(page, espera);
+    await expect(page.getByText(relatorio, { exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+}
+
+test("054: o botão não se move durante a comparação", async ({ page }) => {
+  await previaComDuplicata(page);
+  await atrasarProxima(page, 3000);
+  const antes = await page.getByRole("button", { name: CONFIRMAR }).evaluate((b) => b.getBoundingClientRect().top + scrollY);
+  await digitar(page, 1, "150,91");
+  await expect(page.getByText("Comparando com os lançamentos já gravados…")).toBeVisible();
+  const durante = await page.getByRole("button", { name: CONFIRMAR }).evaluate((b) => b.getBoundingClientRect().top + scrollY);
+  expect(durante).toBe(antes);
+  await expect(page.getByText("Comparando com os lançamentos já gravados…")).toHaveCount(0, { timeout: 15_000 });
+});
