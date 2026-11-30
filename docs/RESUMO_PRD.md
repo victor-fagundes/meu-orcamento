@@ -59,6 +59,6 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050 e a 052, d
 
 ## Pendências conhecidas
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
-- Fatura importada em dobro (GAP-019): regras na D-16, spec 054 a implementar. Parcela k/N importada sozinha entra no mês errado (GAP-022): spec 055.
-- Ordem: 054, 055, 051, 053.
+- Fatura importada em dobro (GAP-019): regras na D-16, spec 054 a implementar. Parcela k/N importada sozinha entra no mês errado (GAP-022): spec 055. Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
+- Ordem: 054, 055, 056, 051, 053.
 - Prévia da Vercel sem banco (GAP-011).

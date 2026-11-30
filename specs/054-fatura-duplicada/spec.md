@@ -1,6 +1,6 @@
 # 054 · Fatura em PDF importada em dobro
 
-Status: draft · Criada: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
+Status: ready (PM, 2026-11-30) · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
 
 ## Objetivo
 Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, não grava a mesma compra duas vezes. A prévia mostra o que já está lançado, e a pessoa pode importar mesmo assim.
@@ -11,9 +11,9 @@ Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, nã
 ## Regras de negócio
 - **R1. Duplicata (D-05).** A linha válida é duplicata se já existe lançamento do mesmo orçamento com a mesma data, os mesmos centavos, a mesma descrição (sem espaços nas pontas, minúsculas, sem acento) e o mesmo cartão, seja qual for a origem (PDF, planilha, manual). Valem os valores da linha depois das edições da pessoa.
 - **R2. Compra e estorno** não se comparam entre si: compra só com lançamento em item de despesa; estorno só com item de receita.
-- **R3. Compras iguais contam.** Cada lançamento existente casa com uma linha só, na ordem da fatura. Fatura com dois UBER e um já lançado: um é duplicata, o outro não. Marcar ou desmarcar não muda quem casa. Linhas da mesma fatura não são comparadas entre si (052, R7).
+- **R3. Compras iguais contam.** Cada lançamento existente casa com uma linha só, na ordem da fatura. Fatura com dois UBER e um já lançado: um é duplicata, o outro não. Marcar ou desmarcar não muda quem casa. Linhas da mesma fatura não são comparadas entre si (052, R7), salvo na R5.
 - **R4. Parcela.** Além da R1, o "k/N" precisa ser igual: 2/3 não casa com 3/3 nem com compra à vista. O valor pode diferir em até N−1 centavos, porque o banco arredonda (10000 em 3 = 3334, 3333, 3333).
-- **R5. Parcela 1/N depois da k/N.** Linha 1/N que não é duplicata grava só as parcelas que ainda não existem (R4), sem contar lançamento que já casou com outra linha.
+- **R5. Parcelas geradas pela 1/N.** Linha 1/N que não é duplicata não gera a parcela que já existe (R4), mesmo que esse lançamento case com outra linha, nem a que está em outra linha marcada da mesma fatura. Linha ignorada não conta como marcada. Cada lançamento ou linha cobre uma linha 1/N só; as 1/N duplicatas usam os seus primeiro.
 - **R6. Prévia.** A duplicata vem desmarcada, com o status "Duplicata". Marcar a caixa da linha é "importar mesmo assim": ela é gravada como se nada existisse, e o status vira "Duplicata · será importada". Trocar o cartão ou editar data, valor ou descrição refaz a comparação.
 - **R7. Servidor decide.** Site e API refazem a comparação na confirmação, com a prévia inteira recebida. Duplicata sem o pedido explícito daquela linha não é gravada, mesmo que a prévia não a tenha marcado. Duas confirmações ao mesmo tempo não gravam em dobro.
 - **R8. Tudo ou nada.** Duplicata não é erro. O que não é duplicata continua tudo ou nada (052). Nada existente é alterado ou apagado.
@@ -43,6 +43,8 @@ Parcelas (LOJA ZETA, 10/05/2026):
 - [ ] **CA11.** "01/03 33,34" grava três de 3334. Na fatura seguinte, "02/03 33,33" é duplicata (1 centavo, limite 2); "02/03 33,31" não é (3 centavos) (R4).
 - [ ] **CA12.** Só "02/03 33,33" lançada: "03/03 33,33" não é duplicata, e "LOJA ZETA 33,33" à vista também não (R4).
 - [ ] **CA13.** "02/03 33,33" lançada primeiro e depois "01/03 33,34": a confirmação grava 1/3 e 3/3, de 3334 cada. Ficam 3 lançamentos, soma 10001 (R5).
+- [ ] **CA18.** Dada só a "02/03 33,33" lançada, importo a fatura anterior: "01/03 33,34" e, sob "PRÓXIMAS FATURAS", "02/03 33,33" e "03/03 33,33" ignoradas. Confirmar sem marcá-las grava 1/3 e 3/3, de 3334 cada. Ficam 3 lançamentos, soma 10001 (R5).
+- [ ] **CA19.** Parcelas antecipadas, banco vazio: "01/03 33,34", "02/03 33,33" e "03/03 33,33" marcadas na mesma fatura gravam 3 lançamentos, soma 10000. Desmarcando a 02/03, a 1/3 gera a 2/3 de 3334: 3 lançamentos, soma 10001 (R5).
 
 Conta A e conta B:
 - [ ] **CA14.** Dado que A importou F, quando B importa F no próprio cartão, então B não vê duplicata nem aviso, e grava 7, soma 152471. A continua com os seus 7 e não vê os de B (R10).
@@ -64,7 +66,7 @@ Servidor:
 Mudar a duplicata da planilha (014); apagar duplicatas já gravadas; ano de compra sem ano (GAP-018); item do estorno (GAP-014); mês da parcela k/N importada sozinha (GAP-022, spec 055); tela do Android nativo.
 
 ## Perguntas abertas
-Nenhuma. O PM aceitou as 6 recomendações em 30/11/2026 (D-16). O PM ainda confere a data da parcela 2/N nas faturas dele; se algum banco mostrar outra data, a R4 volta para revisão.
+Nenhuma. O PM aceitou as 6 recomendações e os 2 ajustes da conferência em 30/11/2026 (D-16). O PM ainda confere a data da parcela 2/N nas faturas dele; se algum banco mostrar outra data, a R4 volta para revisão.
 
 ## Verificação
 Preenchido pelo PM: data e resultado.
