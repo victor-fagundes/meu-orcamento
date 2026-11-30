@@ -60,6 +60,6 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 
 ## Pendências conhecidas
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
 - Specs 054 e 055 verified com fatura real (30 nov). Spec 052 `implemented`, falta: crédito com '+' do Inter gravado como gasto (spec 058). Spec 058 (GAP-028), depois da 057.
-- Editar sem mudar a data (GAP-026): spec 057 `implemented`, falta o teste do PM. Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
+- Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
 - Ordem: 058, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).

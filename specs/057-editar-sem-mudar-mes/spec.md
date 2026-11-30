@@ -1,6 +1,6 @@
 # 057 · Editar um lançamento só recalcula o mês quando a data muda
 
-Status: implemented · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 006, 009, 010, 045, 055 · Origem: GAP-026, D-17, D-18 · História: MO-302, MO-305, MO-306 (PRD 5.5, 5.7)
+Status: verified (PM, 2026-11-30, conferida pelo PM a partir das capturas do roteiro de 5 passos feito pelo Claude Code com parcelas reais do Inter) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 006, 009, 010, 045, 055 · Origem: GAP-026, D-17, D-18 · História: MO-302, MO-305, MO-306 (PRD 5.5, 5.7)
 
 ## Objetivo
 A pessoa corrige descrição, item ou valor sem que a parcela 2/3 volte para o mês da primeira.
