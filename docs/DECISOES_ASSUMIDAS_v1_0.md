@@ -135,7 +135,7 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - PDF com texto e sem compras: "Nenhuma compra encontrada neste PDF. Confira o arquivo ou lance manualmente."
 - Compra sem ano na data: spec própria, antes de janeiro de 2027.
 - Fatura importada de novo e parcela 2/N já lançada: spec própria, logo depois da 052.
-- A 052 só vira `verified` depois do teste do PM com faturas reais de ao menos 2 bancos, fora do projeto.
+- A 052 foi testada com as faturas disponíveis (1 banco: Inter); falta testar com um segundo banco quando houver fatura.
 
 ### D-16 · Duplicata na fatura em PDF
 - Na fatura, a janela de "mesmo arquivo" da D-05 é trocada pelo resumo de duplicatas na prévia.
@@ -173,5 +173,13 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Nenhuma linha com data some da prévia: no máximo, vem ignorada. Em fatura do Inter, as linhas do boleto vêm ignoradas, com qualquer número de valores. Só título, linha digitável e linha sem data não aparecem (PM, na aprovação do plano).
 - O boleto é reconhecido por "Recibo do Pagador", "Ficha de Compensação" ou linha digitável, a conferir com a fatura real.
 - O já gravado não é corrigido: o crédito que entrou como gasto se exclui à mão; a sobra "(Parcela )" fica e não causa duplicata.
+
+*30/11/2026*
+
+### D-20 · Ano da compra sem ano na fatura em PDF
+- O ano sai do vencimento impresso: a data mais recente, com aquele dia e mês, que não passa dele.
+- Sem vencimento com ano, a prévia pede o "Mês desta fatura", como na 055. O dia da importação não define o ano.
+- Parcela a partir da 12ª: a data impressa é tratada como a da compra original. Vale também para as linhas de "próximas faturas" que a pessoa marcar.
+- PDFs fictícios no formato do Inter, sem ano nas compras. A fatura real do Inter traz o ano, então a 056 não é urgente: substitui o prazo "antes de janeiro de 2027" da D-15 e fica depois da 053 na ordem.
 
 *30/11/2026*
