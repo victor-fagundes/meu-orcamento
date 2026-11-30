@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { garantirPlano } from "./apoio/dados";
 
-test.describe.configure({ mode: "serial", timeout: 90_000 });
+test.describe.configure({ mode: "default", timeout: 90_000 });
 
 async function entrar(page: Page) {
   await page.goto("/login");
@@ -8,14 +9,9 @@ async function entrar(page: Page) {
   await page.locator('input[name="password"]').fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/app/resumo**");
-  const saldo = page.getByRole("region", { name: "Disponível neste mês" });
-  if (await saldo.count()) return;
-  await page.goto("/app/ajustes/exemplo");
-  await page.getByRole("button", { name: "Carregar exemplo" }).click();
-  await page.getByRole("button", { name: "Confirmar exemplo", exact: true }).click();
-  await expect(page.getByText(/Exemplo aplicado:/)).toBeVisible();
+  await garantirPlano(page);
   await page.goto("/app/resumo");
-  await expect(saldo).toBeVisible();
+  await expect(page.getByRole("region", { name: "Disponível neste mês" })).toBeVisible();
 }
 
 test("um bloco de disponível", async ({ page }) => {
