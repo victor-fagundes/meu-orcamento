@@ -22,7 +22,7 @@ O plano antigo fica guardado, sem uso, para conferir valor por valor e para volt
 Migração `0002_planos`: tabela `planos` (item, ano, 12 centavos em JSON; única por item e ano; apagada com o item) e conversão da R3, com 2026 fixo. Um só bloco: falhou, desfaz. A coluna antiga não é apagada nem usada; sai em outra spec. No PGlite, converte só ao criar a tabela.
 
 ## Produção, nesta ordem
-0. **PM:** snapshot no Neon. Ninguém usa o site, o app ou a API de P1 até o fim de P4.
+0. **Snapshot no Neon:** dispensado pelo PM em 30/11, que assumiu o risco; a volta atrás conta só com a cópia da P1 e a publicação anterior na Vercel. Ninguém usa o site, o app ou a API de P1 até o fim de P4.
 1. **P1. Cópia de segurança:** o script só lê o banco e grava todas as tabelas em `data/copias/` (fora do git, com dados pessoais).
 2. **P2. Ensaio na cópia:** restaura a P1 em um PostgreSQL temporário nesta máquina, roda a migração e a conferência da P4. Só segue com 0 diferença; prova que a cópia volta.
 3. **P3. Publicação:** repete a P1 se algo mudou; `npm run db:migrate` na produção; P4 no banco; só então o merge na `main`, que publica.
@@ -30,8 +30,8 @@ Migração `0002_planos`: tabela `planos` (item, ano, 12 centavos em JSON; únic
 
 **Garantia 2, conferida em 30/11:** o merge do PR 10 (`09d2cf2`) e os pushes seguintes na `main` geraram sozinhos publicações `production` na Vercel. Todo push na `main` publica: nenhum entre a P1 e a P3. O script `conferir-publicacao.mjs` repete a conferência.
 
-Diferença em qualquer passo: parar. Antes do merge, o site antigo segue com a coluna antiga. Depois, voltar a publicação anterior na Vercel; o que foi editado no site novo não volta. O snapshot é o último recurso.
-O PM digita o endereço do banco no próprio terminal; ele não entra em arquivo nem no chat. Os scripts mostram contagens, somas e diferenças, sem nomes.
+Diferença em qualquer passo: parar. Antes do merge, o site antigo segue com a coluna antiga. Depois, voltar a publicação anterior na Vercel; o que foi editado no site novo não volta.
+Endereço do banco: em arquivo fora do git, por ordem do PM, apagado no fim. Os scripts não o mostram.
 
 ## Testes escritos antes
 - `domain/plano.test.ts`: CA5 a CA8, CA10, CA11.
@@ -51,7 +51,7 @@ O PM digita o endereço do banco no próprio terminal; ele não entra em arquivo
 - [x] T6. Planilha, exemplo, item novo e fusão (R8; CA13, CA14).
 - [x] T7. Exportar, API e outra conta (R9 a R11; CA15 a CA17).
 - [x] T8. Navegador, capturas, inventário e `CLAUDE.md` do domínio (CA18). PR sem merge.
-- [ ] T9. P1 a P4, cada passo com o OK do PM.
+- [x] T9. P1 a P4 em 30/11/2026, por ordem do PM: cópia completa; ensaio, banco antes do merge e P4 com 0 diferença (88 itens, 1.056 valores, 2025 e 2026); PR 11 em `production` (`b4f0f6d`).
 
 ## Decisões do plano
 - Ano atual no horário de Brasília. Cópia trava o item; item arquivado não se copia.
@@ -64,4 +64,4 @@ O PM digita o endereço do banco no próprio terminal; ele não entra em arquivo
 - Na virada, 2027 mostra "Sem valor planejado" até a cópia. Publicar em dezembro.
 
 ## O que depende do PM
-Aprovar o plano; snapshot; horário sem uso; rodar P1, P3 e P4 no terminal; OK do merge; aprovar as capturas.
+Comparar o Ano com a captura de antes e ver 2027 vazio.
