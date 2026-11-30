@@ -1,6 +1,6 @@
 # 050 · Correções pequenas da checagem de saúde
 
-Status: implemented (2026-11-30) · Ready: PM, 2026-11-29 · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 011, 014, 016, 020, 024, 041, 043, 044, 047, 048
+Status: verified (PM, 2026-11-30, testada pelo PM no site local) · Ready: PM, 2026-11-29 · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 011, 014, 016, 020, 024, 041, 043, 044, 047, 048
 
 ## Objetivo
 Corrigir defeitos pequenos achados na checagem de saúde de 28/11: um valor de dinheiro com ponto, formatação duplicada, um limite de alerta que ninguém consegue editar, a duração da sessão e a prévia da Vercel que não monta. Nenhuma tela nova.
@@ -30,7 +30,7 @@ Corrigir defeitos pequenos achados na checagem de saúde de 28/11: um valor de d
 - [x] **CA8.** Em Limites, salvar 70 e reabrir mostra 70. Digitar 101 e salvar: o campo mantém 101, aparece "Fora de 1 a 100. O valor salvo foi mantido." e, ao reabrir, mostra 70. Salvar na conta A não muda a conta B (R3).
 - [x] **CA9.** Com o relógio substituído: sessão criada no dia 1, sem uso, vale no dia 30 e expira no dia 31. Uso no dia 10 leva o prazo ao dia 40. Um uso 23h59 depois da última renovação não renova; um uso com 24h renova (R4).
 - [x] **CA10.** Teste de navegador: um uso 24 horas depois do login avança o prazo do cookie, tanto por link quanto abrindo a página direto (R4).
-- [ ] **CA11.** `npm run build` sem `DATABASE_URL` e sem nenhum arquivo `.env*` além do exemplo termina sem erro. Na saída, `/`, `/login`, `/cadastro` e as páginas de `/app` aparecem como dinâmicas. A prévia da Vercel do PR passa (R5).
+- [x] **CA11.** `npm run build` sem `DATABASE_URL` e sem nenhum arquivo `.env*` além do exemplo termina sem erro. Na saída, `/`, `/login`, `/cadastro` e as páginas de `/app` aparecem como dinâmicas. A prévia da Vercel do PR passa (R5).
 - [x] **CA12.** `npm run lint` com 0 erros e 0 avisos; `npx tsc --noEmit` e `npm test` sem falha. Reimportar a mesma planilha continua marcado como reimportação (R6).
 
 ## Telas
@@ -47,6 +47,6 @@ Regra dos 100% e frases dos alertas (lote 2), reativar cartão (GAP-012), copiar
 Nenhuma.
 
 ## Verificação
-Implementação, 30/11/2026: 228 de 228 testes de código; tipos e lint limpos; 43 de 49 testes de navegador (as 6 falhas também ocorrem na `main`, GAP-015). CA11: a montagem sem banco passou; falta conferir a prévia no PR.
+Implementação, 30/11/2026: 228 de 228 testes de código; tipos e lint limpos; 43 de 49 testes de navegador (as 6 falhas também ocorrem na `main`, GAP-015). CA11: a montagem sem banco e a prévia do PR 3 passaram.
 Não verificado: capturas em 1280 e 390 px, claro e escuro; frase "Perto do limite" na tela (só em código); estorno como receita no navegador (só em código); produção.
-Preenchido pelo PM: data e resultado.
+PM, 30/11/2026: verified, testada pelo PM no site local.

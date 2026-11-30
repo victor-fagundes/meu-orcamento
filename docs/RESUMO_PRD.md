@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 049, decisões do PM até 29 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-14) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, decisões do PM até 29 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-14) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto
@@ -35,7 +35,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 049, decisões
 
 ## Alertas
 - Limite global inteiro de 1 a 100, padrão 80%. Preventivo ao chegar no limite; atingido em 100%. [011, 047]
-- Limite por categoria: fora do produto. Sai do cálculo de alerta (spec 050). [D-12]
+- Limite por categoria: fora do produto e do cálculo de alerta. [D-12, spec 050]
 
 ## Dados
 - Importar planilha CSV, XLSX, XLS ou ODS, com prévia antes de gravar e marcação de duplicata. Produto aceita até 10 MB; a hospedagem limita a 4 MB. [014, 020, 024, D-05]
