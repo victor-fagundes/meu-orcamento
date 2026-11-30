@@ -168,7 +168,7 @@ test("052 CA12: importa F inteira no cartão escolhido e a conta B não vê", as
     await expect(page.getByText(/confiança 100% · 7 linha\(s\) ativas/)).toBeVisible({ timeout: 30_000 });
     for (const [i, [data, descricao]] of LINHAS_F.entries()) {
       await expect(linha(page, i + 1).locator('input[type="date"]')).toHaveValue(data);
-      await expect(linha(page, i + 1).getByRole("textbox").nth(0)).toHaveValue(descricao);
+      await expect(linha(page, i + 1).locator(`input[title="${descricao}"]`)).toHaveValue(descricao);
     }
     await expect(linha(page, 8).getByRole("checkbox")).not.toBeChecked();
     await expect(linha(page, 8).getByRole("cell").last()).toHaveText("Ignorada");

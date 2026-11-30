@@ -22,8 +22,9 @@ const DATA_POR_NOME = new RegExp(
   `^(\\d{1,2})(?:\\s+|/)(?:de\\s+)?(${NOME_MES})(?![a-zà-ú])\\.?(?:(?:\\s+de)?[\\s/]+(20\\d{2})(?=\\s|$))?(?=\\s|$)`,
   "i",
 );
+/** Hífen solto ("LOJA - R$ 20,00") é separador; sinal é o hífen colado ou o menos "−". */
 const VALOR =
-  /(?<![\w.,/−-])(?:[-−]\s*)?(?:R\$\s*)?(?:[-−]\s*)?(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?![\d.,])(?!\s*%)(?:[-−](?=\s|$))?/g;
+  /(?<![\w.,/−-])(?:-(?=\S)|−\s*)?(?:R\$\s*)?(?:-(?=\S)|−\s*)?(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?![\d.,])(?!\s*%)(?:[-−](?=\s|$))?/g;
 
 type DataLida = { dt: string | null; fim: number; semAno: boolean };
 type ValorLido = { inicio: number; fim: number; centavos: number; negativo: boolean };

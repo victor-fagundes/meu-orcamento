@@ -39,7 +39,8 @@ describe("valores da fatura (052 R3)", () => {
     ["R$ -20,00", 2000, true],
     ["-R$ 20,00", 2000, true],
     ["− R$ 20,00", 2000, true],
-    ["- 20,00", 2000, true],
+    ["- 20,00", 2000, false],
+    ["- R$ 20,00", 2000, false],
   ])("%s", (valor, centavos, estorno) => {
     expect(comprasDaLinha(`10/05/2026 LOJA ${valor}`, ANO)).toMatchObject([
       { desc: "LOJA", valores: [centavos], estorno },
