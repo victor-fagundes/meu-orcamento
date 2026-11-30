@@ -14,9 +14,13 @@ export type PdfPreviewRow = {
   parcelaN: number | null;
   parcelaTotal: number | null;
   estorno: boolean;
+  /** escolha da pessoa; linha inválida fica fora por `ok` */
   ignore: boolean;
   itemId: string | null;
   itemHint: string;
+  /** texto digitado enquanto o valor é inválido */
+  textoValor?: string;
+  erroValor?: string;
 };
 
 const SKIP_RE =
@@ -130,7 +134,7 @@ export function buildPdfPreview(text: string): {
         parcelaN: parc?.n ?? null,
         parcelaTotal: parc?.total ?? null,
         estorno,
-        ignore: true,
+        ignore: false,
         itemId: null,
         itemHint: suggestItemHint(desc),
       });

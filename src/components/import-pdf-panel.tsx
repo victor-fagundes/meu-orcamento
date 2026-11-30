@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { formatarBRL } from "@meu-orcamento/design-system";
 import { confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
-import { formatBRL } from "@/domain/money";
+import { aplicarData, aplicarValor, textoDoValor, valorComSinal } from "@/domain/import-pdf-valor";
 import { FileField } from "@/components/file-field";
 import { MdFilledButton, MdOption, MdOutlinedButton, MdSelect } from "@/components/controles-ajuste";
 
@@ -29,6 +30,10 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
 
   function updateRow(n: number, patch: Partial<PdfPreviewRow>) {
     setPreview((prev) => prev?.map((r) => (r.n === n ? { ...r, ...patch } : r)) ?? null);
+  }
+
+  function replaceRow(nova: PdfPreviewRow) {
+    setPreview((prev) => prev?.map((r) => (r.n === nova.n ? nova : r)) ?? null);
   }
 
   return (
@@ -126,10 +131,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         type="date"
                         value={r.dt || ""}
                         onChange={(e) =>
-                          updateRow(r.n, {
-                            dt: e.target.value || null,
-                            ok: !!e.target.value && r.valCents > 0,
-                          })
+                          replaceRow(aplicarData(r, e.target.value || null))
                         }
                       />
                     </td>
@@ -143,20 +145,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                       <span className="aj-help">{r.itemHint}</span>
                     </td>
                     <td>
-                      <input
-                        className="imp-inline"
-                        value={(r.valCents / 100).toFixed(2)}
-                        onChange={(e) => {
-                          const n = Number(e.target.value.replace(",", "."));
-                          const cents = Number.isFinite(n) ? Math.round(Math.abs(n) * 100) : 0;
-                          updateRow(r.n, {
-                            valCents: cents,
-                            totalCents: cents,
-                            ok: !!r.dt && cents > 0,
-                            why: cents > 0 ? undefined : "Valor inválido",
-                          });
-                        }}
-                      />
+                      <CampoValor row={r} onSair={(texto) => replaceRow(aplicarValor(r, texto))} />
                     </td>
                     <td>
                       {r.parcelaN && r.parcelaTotal
@@ -164,7 +153,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         : "—"}
                       {r.estorno ? " · estorno" : ""}
                     </td>
-                    <td>{!r.ok ? r.why : r.ignore ? "Ignorada" : formatBRL(r.valCents)}</td>
+                    <td>{statusDaLinha(r)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -211,4 +200,41 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
       ) : null}
     </section>
   );
+}
+
+/** Enquanto a pessoa digita, o texto fica como ela escreveu. Só lê ao sair. */
+function CampoValor({ row, onSair }: { row: PdfPreviewRow; onSair: (texto: string) => void }) {
+  const [rascunho, setRascunho] = useState<string | null>(null);
+  const exibido = textoDoValor(row);
+  const erroId = `erro-valor-${row.n}`;
+  const erro = rascunho === null ? row.erroValor : undefined;
+
+  return (
+    <>
+      <input
+        className="imp-inline"
+        inputMode="text"
+        aria-label={`Valor da linha ${row.n}`}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={erro ? erroId : undefined}
+        value={rascunho ?? exibido}
+        onChange={(e) => setRascunho(e.target.value)}
+        onBlur={() => {
+          if (rascunho !== null && rascunho !== exibido) onSair(rascunho);
+          setRascunho(null);
+        }}
+      />
+      {erro ? (
+        <span id={erroId} className="sheet-error" role="alert">
+          {erro}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function statusDaLinha(row: PdfPreviewRow): string {
+  if (row.ignore || row.erroValor) return "Ignorada";
+  if (!row.ok) return row.why ?? "Ignorada";
+  return formatarBRL(valorComSinal(row));
 }
