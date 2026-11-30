@@ -81,6 +81,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-018 | Compra sem ano na data da fatura em PDF | P1 | Decidido (D-15): spec própria. A leitura usa o ano atual; em janeiro de 2027, "28/12" viraria dezembro de 2027. Precisa estar pronto antes de janeiro de 2027. |
 | GAP-019 | Duplicata na importação de fatura em PDF | P1 | Decidido (D-15): spec 054, logo depois da 052. A mesma fatura importada duas vezes grava em dobro, e a parcela 2/N da fatura seguinte repete a já lançada. |
 | GAP-020 | Setas de mês em Orçamento e Lançamentos | P2 | Decidido (D-12): voltam, na spec 053, depois da 051 (ordem: 052, 054, 051, 053). A 042 e a 045 pedem; o site só tem setas no Resumo. Ao implementar, tirar o `skip` de "setas de mês no cabeçalho" (`lancamentos.spec.ts`) e trocar os testes que hoje esperam nenhuma seta (`casca.spec.ts` "título sem mês" e `orcamento.spec.ts` "sem setas na página"). |
+| GAP-021 | Campo Valor da prévia da fatura cortado em 390 px | P2 | Em 390 px só aparece o começo do valor ("R$ 1"). Visto em captura de 30/11; já era assim antes da 052. Vai para a 051 ou para o lote 6. |
 
 ### GAP-015 corrigido em 30 nov 2026
 

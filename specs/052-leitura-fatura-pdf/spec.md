@@ -1,6 +1,6 @@
 # 052 · Leitura completa da fatura em PDF
 
-Status: implemented (2026-11-30) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 016, 050 · Origem: GAP-017 · História: MO-901, MO-902 (PRD 5.13)
+Status: verified (PM, 2026-11-30, testada pelo PM com duas faturas reais no site local) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 016, 050 · Origem: GAP-017 · História: MO-901, MO-902 (PRD 5.13)
 
 ## Objetivo
 Ao importar a fatura em PDF, a pessoa vê na prévia todas as compras, com a data e o valor certos. Hoje vem uma por página, com a data de uma compra e o valor de outra, e a tela mostra confiança de 100%.
@@ -83,5 +83,5 @@ Nenhuma. O PM aceitou as 7 recomendações em 30/11/2026 (D-15) e as 2 da confer
 Antes do `verified`, o PM testa no site local com faturas reais de ao menos 2 bancos, sem copiar os arquivos para o projeto.
 Implementação, 30/11/2026: 285 de 285 testes de código; tipos e lint limpos; 54 testes de navegador passam e 1 está pulado (spec 053). A gravação é tudo ou nada (garantia do PM, T7a).
 Escolhas do plano: hífen solto antes do valor ("LOJA - R$ 20,00") é separador, não estorno; PDF com compra lida nunca é tratado como imagem; cartão de outra conta responde 404 na API.
-Não verificado: faturas reais; tempo de 301 linhas no Neon; aplicativo Android. Em 390 px, o campo Valor da prévia aparece cortado (já era assim).
-A preencher pelo PM.
+Não verificado: tempo de 301 linhas no Neon; aplicativo Android. Em 390 px, o campo Valor da prévia aparece cortado (já era assim).
+PM, 30/11/2026: verified, testada pelo PM com duas faturas reais no site local.

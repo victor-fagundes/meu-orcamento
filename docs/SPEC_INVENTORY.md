@@ -150,7 +150,7 @@ Specs reabertas pelo PM depois da auditoria visual (`docs/auditoria-visual-2026-
 | 026 | 026-reset-por-email | draft | Reescrita em 29 nov: Brevo, página de nova senha, link de 30 minutos |
 | 050 | 050-correcoes-pequenas | verified | PM, 30 nov., testada pelo PM no site local. Valor do PDF, dinheiro duplicado, limite por categoria fora, sessão de 30 dias, prévia da Vercel, avisos do lint |
 | 051 | 051-celular-utilizavel | ready | PM, 29 nov. Lote 1 da correção visual: camadas, folha de baixo, aviso fixo, barra em 390 px, Ajustes pelo menu |
-| 052 | 052-leitura-fatura-pdf | implemented | 30 nov. Falta o teste do PM com faturas de 2 bancos. Criada a partir do GAP-017. Traz todas as compras de cada página da fatura em PDF. Perguntas respondidas (D-15) |
+| 052 | 052-leitura-fatura-pdf | verified | PM, 30 nov., testada pelo PM com duas faturas reais no site local. Criada a partir do GAP-017. Traz todas as compras de cada página da fatura em PDF. Perguntas respondidas (D-15) |
 
 Exceção registrada: `android/` usa Material 3 e fica como está até o mobile em React Native substituí-lo (D-10).
 
