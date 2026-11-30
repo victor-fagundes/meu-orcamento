@@ -150,6 +150,7 @@ Specs reabertas pelo PM depois da auditoria visual (`docs/auditoria-visual-2026-
 | 026 | 026-reset-por-email | draft | Reescrita em 29 nov: Brevo, página de nova senha, link de 30 minutos |
 | 050 | 050-correcoes-pequenas | verified | PM, 30 nov., testada pelo PM no site local. Valor do PDF, dinheiro duplicado, limite por categoria fora, sessão de 30 dias, prévia da Vercel, avisos do lint |
 | 051 | 051-celular-utilizavel | ready | PM, 29 nov. Lote 1 da correção visual: camadas, folha de baixo, aviso fixo, barra em 390 px, Ajustes pelo menu |
+| 052 | 052-leitura-fatura-pdf | ready | PM, 30 nov. Criada a partir do GAP-017. Traz todas as compras de cada página da fatura em PDF. Perguntas respondidas (D-15) |
 
 Exceção registrada: `android/` usa Material 3 e fica como está até o mobile em React Native substituí-lo (D-10).
 
@@ -162,3 +163,4 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 - 044 ("Nova categoria" no topo do Orçamento): substituído pela 051 (R3). Nova categoria fica só em Ajustes, conforme D-12.
 - 048 (FR-013) na falha do Brevo: substituído pela 026 (R9). Falha de internet ou do servidor continua como na 048.
 - 026: `design.md` marcado como histórico da versão de 17/11.
+- 016 (AC-902.1), no trecho de linha com data de pagamento, juros ou IOF: substituído pela 052 (R6), conforme D-15, quando a 052 for implementada.

@@ -123,3 +123,15 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Fonte Manrope confirmada.
 
 *29/11/2026*
+
+### D-15 · Leitura da fatura em PDF
+- Pagamento, juros e IOF com data aparecem na prévia já ignorados; a pessoa pode marcar.
+- Linha com texto antes da data (salvo depois do valor de outra compra) e linha abaixo de "próximas faturas" ou "lançamentos futuros" também aparecem já ignoradas.
+- Valor negativo na fatura é estorno (substitui "negativo = despesa" do PRD 5.13).
+- Datas como "12 MAI" e "12 de mai. 2026" são lidas.
+- PDF com texto e sem compras: "Nenhuma compra encontrada neste PDF. Confira o arquivo ou lance manualmente."
+- Compra sem ano na data: spec própria, antes de janeiro de 2027.
+- Fatura importada de novo e parcela 2/N já lançada: spec própria, logo depois da 052.
+- A 052 só vira `verified` depois do teste do PM com faturas reais de ao menos 2 bancos, fora do projeto.
+
+*30/11/2026*
