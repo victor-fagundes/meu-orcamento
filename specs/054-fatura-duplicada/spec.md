@@ -1,6 +1,6 @@
 # 054 · Fatura em PDF importada em dobro
 
-Status: draft · Criada: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
+Status: draft · Criada: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
 
 ## Objetivo
 Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, não grava a mesma compra duas vezes. A prévia mostra o que já está lançado, e a pessoa pode importar mesmo assim.
@@ -61,15 +61,10 @@ Servidor:
 - Diferenças: nenhuma.
 
 ## Fora de escopo
-Mudar a duplicata da planilha (014); apagar duplicatas já gravadas; ano de compra sem ano (GAP-018); item do estorno (GAP-014); mês da parcela k/N importada sozinha; tela do Android nativo.
+Mudar a duplicata da planilha (014); apagar duplicatas já gravadas; ano de compra sem ano (GAP-018); item do estorno (GAP-014); mês da parcela k/N importada sozinha (GAP-022, spec 055); tela do Android nativo.
 
 ## Perguntas abertas
-- **P1.** Janela de "mesmo arquivo" da D-05. Recomendação: trocar pelo resumo na prévia.
-- **P2.** Lançamento editado depois da importação volta como novo. Recomendação: aceitar.
-- **P3.** Aviso de outro cartão (R9). Recomendação: avisar, sem bloquear.
-- **P4.** Até N−1 centavos na parcela (exceção à D-05). Recomendação: aceitar.
-- **P5.** Data da parcela 2/N. Recomendação: exigir a data da compra, após o PM conferir em 2 bancos.
-- **P6.** 1/N depois da k/N (R5). Recomendação: completar só o que falta.
+Nenhuma. O PM aceitou as 6 recomendações em 30/11/2026 (D-16). O PM ainda confere a data da parcela 2/N nas faturas dele; se algum banco mostrar outra data, a R4 volta para revisão.
 
 ## Verificação
 Preenchido pelo PM: data e resultado.

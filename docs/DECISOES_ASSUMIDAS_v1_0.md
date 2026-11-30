@@ -21,7 +21,7 @@
 **Comportamento:**
 - Na prévia: linha marcada como *possível duplicata* (não importa por padrão).
 - Checkbox por linha: *Importar mesmo assim*.
-- Reimportação do mesmo arquivo: modal de confirmação + resumo de duplicatas.
+- Reimportação do mesmo arquivo: modal de confirmação + resumo de duplicatas (na fatura em PDF, vale a D-16).
 
 ---
 
@@ -136,5 +136,14 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Compra sem ano na data: spec própria, antes de janeiro de 2027.
 - Fatura importada de novo e parcela 2/N já lançada: spec própria, logo depois da 052.
 - A 052 só vira `verified` depois do teste do PM com faturas reais de ao menos 2 bancos, fora do projeto.
+
+### D-16 · Duplicata na fatura em PDF
+- Na fatura, a janela de "mesmo arquivo" da D-05 é trocada pelo resumo de duplicatas na prévia.
+- Lançamento com data, valor ou descrição mudados depois da importação volta como novo.
+- Mesma fatura em outro cartão: avisa, sem bloquear.
+- Parcela: exceção à D-05, com diferença de até N−1 centavos e o mesmo k/N.
+- Parcela 2/N é reconhecida pela data original da compra. O PM confere nas faturas dele e avisa se algum banco mostrar outra data.
+- Parcela 1/N depois da k/N: grava só as parcelas que faltam.
+- Parcela k/N importada sozinha no mês errado (GAP-022): spec 055, depois da 054 e antes da 051.
 
 *30/11/2026*
