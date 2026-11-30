@@ -180,3 +180,7 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 Números reservados (PM, 30 nov): **053** setas de mês em Orçamento e Lançamentos (GAP-020); **054** fatura importada em dobro e parcela 2/N já lançada (D-15, GAP-019). As citações antigas a 053 e 054 como specs mobile estão obsoletas.
 
 Ordem de implementação (PM, 30 nov): **052, 054, 051, 053**.
+
+| id | slug | status | nota |
+|----|------|--------|------|
+| 054 | 054-fatura-em-dobro | draft | Criada em 30 nov a partir da D-15 e do GAP-019. Fatura em PDF importada de novo e parcela 2/N já lançada aparecem como duplicata na prévia e não são gravadas sem pedido. Perguntas abertas ao PM |
