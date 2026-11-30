@@ -1,6 +1,6 @@
 import { normalizarDescricaoDuplicata } from "./import-planilha";
 import type { Competencia } from "./competencia";
-import type { PdfPreviewRow } from "./import-pdf";
+import { SEM_DESCRICAO, type PdfPreviewRow } from "./import-pdf";
 import { avancarMes, linhaValida } from "./mes-parcela";
 import { splitParcelas } from "./money";
 
@@ -31,9 +31,17 @@ type Compra = {
   parcelaTotal: number | null;
 };
 
+/** Em parcela, a sobra que o leitor antigo deixava no fim da descrição não conta (058, R4). */
+function descricaoComparada(compra: Compra): string {
+  const descricao = normalizarDescricaoDuplicata(compra.descricao);
+  if ((compra.parcelaTotal ?? 1) <= 1) return descricao;
+  const semSobra = descricao.replace(/(?:^|\s+)(?:\(parcela \)|parcela|\(\))$/, "");
+  return semSobra || normalizarDescricaoDuplicata(SEM_DESCRICAO);
+}
+
 function chave(compra: Compra): string {
   const parcela = (compra.parcelaTotal ?? 1) > 1 ? `${compra.parcelaN}/${compra.parcelaTotal}` : "";
-  return JSON.stringify([compra.data, normalizarDescricaoDuplicata(compra.descricao), compra.receita, parcela]);
+  return JSON.stringify([compra.data, descricaoComparada(compra), compra.receita, parcela]);
 }
 
 /** Mesma parcela no mesmo mês, com qualquer data (055, R6). null: não é parcela k/N ou não há mês. */
@@ -41,7 +49,7 @@ function chaveDoMes(compra: Compra, mes: Competencia | null | undefined): string
   if (!mes || (compra.parcelaTotal ?? 1) <= 1 || (compra.parcelaN ?? 1) < 2) return null;
   return JSON.stringify([
     mes,
-    normalizarDescricaoDuplicata(compra.descricao),
+    descricaoComparada(compra),
     compra.receita,
     `${compra.parcelaN}/${compra.parcelaTotal}`,
   ]);

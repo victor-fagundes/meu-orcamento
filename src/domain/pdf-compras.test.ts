@@ -41,10 +41,25 @@ describe("valores da fatura (052 R3)", () => {
     ["− R$ 20,00", 2000, true],
     ["- 20,00", 2000, false],
     ["- R$ 20,00", 2000, false],
+    ["+ R$ 20,00", 2000, true],
+    ["+R$ 20,00", 2000, true],
+    ["- + R$ 20,00", 2000, true],
+    ["+ 20,00", 2000, false],
+    ["+20,00", 2000, false],
+    ["R$ +20,00", 2000, false],
+    ["R$ + 20,00", 2000, false],
   ])("%s", (valor, centavos, estorno) => {
     expect(comprasDaLinha(`10/05/2026 LOJA ${valor}`, ANO)).toMatchObject([
       { desc: "LOJA", valores: [centavos], estorno },
     ]);
+  });
+
+  it.each(["DISNEY+ R$ 43,90", "DISNEY+R$ 43,90", "DISNEY+43,90", "DISNEY + 43,90"])("058 ajuste 1: %s é compra", (texto) => {
+    expect(comprasDaLinha(`10/05/2026 ${texto}`, ANO)).toMatchObject([{ desc: "DISNEY", valores: [4390], estorno: false }]);
+  });
+
+  it("058: dois valores com + continuam inválidos", () => {
+    expect(comprasDaLinha("10/05/2026 LOJA + R$ 10,00 + R$ 5,00", ANO)).toMatchObject([{ valores: [1000, 500] }]);
   });
 
   it.each(["12345", "12,3", "12.34,56", "10.00", "5,00%"])("%s não é valor", (valor) => {

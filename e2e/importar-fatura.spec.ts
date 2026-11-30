@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { desativarCartao } from "./apoio/dados";
 import { CABECALHO, FATURA_F, LINHAS_F, PAGINA_1 } from "./apoio/fatura-f";
+import { FATURA_I, LINHAS_I } from "./apoio/fatura-i";
 import { pdfComLinhas, pdfComPaginas } from "./apoio/pdf";
 
 test.describe.configure({ mode: "default", timeout: 120_000 });
@@ -618,4 +619,44 @@ test("055: em 390 px o campo cabe na tela e funciona pelo teclado", async ({ pag
   await campoMes(page).focus();
   await page.keyboard.press("ArrowDown");
   await expect(campoMes(page)).not.toHaveValue("");
+});
+
+async function abrirI(page: Page, cartao: string) {
+  await enviarPdf(page, cartao, FATURA_I);
+  await expect(page.getByText(/confiança 100% · 5 linha\(s\) ativas/)).toBeVisible({ timeout: 30_000 });
+}
+
+test("058 CA9 e CA11: crédito com + R$ é estorno ignorado; de novo, tudo é duplicata", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  await abrirI(page, cartao);
+  for (const [i, [, descricao, , , ignorada]] of LINHAS_I.entries()) {
+    await expect(linha(page, i + 1).locator(`input[title="${descricao}"]`)).toHaveValue(descricao);
+    if (ignorada) await expect(situacao(page, i + 1)).toHaveText("Ignorada");
+  }
+  await expect(campo(page, 6)).toHaveValue("−R$ 179,00");
+  await expect(situacao(page, 6)).toHaveText("−R$ 179,00");
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 6 · ignorados 7 · rejeitados 0", { exact: true })).toBeVisible();
+  const junho = await doCartao(page, cartao, "2026-06");
+  expect(junho.map((l) => l.descricao).sort()).toEqual(["LOJA ETA", "LOJA ZETA", "MERCADO ALFA", "PADARIA BETA"]);
+  expect(junho.reduce((total, l) => total + l.valorCentavos, 0)).toBe(24928);
+
+  await abrirI(page, cartao);
+  await expect(page.getByText("4 compras desta fatura já estão neste cartão e vieram desmarcadas.")).toBeVisible();
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 0 · ignorados 7 · rejeitados 0 · duplicatas 4")).toBeVisible();
+});
+
+test("058 CA10: como receita, o crédito é gravado uma vez", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  for (const relatorio of ["importados 7 · ignorados 6 · rejeitados 0", "importados 0 · ignorados 6 · rejeitados 0 · duplicatas 5"]) {
+    await abrirI(page, cartao);
+    await page.getByLabel("Estornos").selectOption("R");
+    await confirmar(page);
+    await expect(page.getByText(`PDF: ${relatorio}`, { exact: true })).toBeVisible();
+  }
+  const credito = (await doCartao(page, cartao, "2026-06")).filter((l) => l.descricao === "MANUAL");
+  expect(credito.map((l) => l.valorCentavos)).toEqual([17900]);
 });

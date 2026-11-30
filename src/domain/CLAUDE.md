@@ -13,5 +13,6 @@
 - Plano: 12 valores por item e ano. Sobrescrever um mês não muda os outros nem o histórico.
 - Alertas: limite global inteiro de 1 a 100 (padrão 80). Preventivo ao chegar no limite; atingido em 100%.
 - Saldos: "Disponível neste mês" = planejado de despesas − gasto de despesas. "Sobra no ano" = receitas − despesas.
-- Duplicata na importação: mesma data, mesmo valor em centavos, mesma descrição normalizada (sem espaços nas pontas, minúsculas, sem acento) e mesmo meio de pagamento. Na fatura em PDF (054, D-16): cada lançamento casa com uma linha só; parcela exige o mesmo k/N e tolera até N−1 centavos; compra e estorno não se comparam; a parcela k/N também casa com outra data, se cai no mesmo mês (055, D-17).
+- Duplicata na importação: mesma data, mesmo valor em centavos, mesma descrição normalizada (sem espaços nas pontas, minúsculas, sem acento) e mesmo meio de pagamento. Na fatura em PDF (054, D-16): cada lançamento casa com uma linha só; parcela exige o mesmo k/N e tolera até N−1 centavos; compra e estorno não se comparam; a parcela k/N também casa com outra data, se cai no mesmo mês (055, D-17). Em parcela, a sobra antiga "(Parcela )" no fim da descrição não conta (058).
+- Leitura da fatura (058, D-19): "+ R$" é estorno, "+" sem R$ não; no Inter, o boleto vem ignorado; nenhuma linha com data some da prévia.
 - Mês da parcela k/N importada (055, D-17): `mes-parcela.ts`. Período da fatura pelas compras à vista e 1/N; data anterior avança k−1 meses, sem passar do mês da fatura; sem essas compras, o mês é o que a pessoa confirma.

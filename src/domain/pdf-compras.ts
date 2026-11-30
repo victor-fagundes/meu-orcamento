@@ -22,9 +22,12 @@ const DATA_POR_NOME = new RegExp(
   `^(\\d{1,2})(?:\\s+|/)(?:de\\s+)?(${NOME_MES})(?![a-zà-ú])\\.?(?:(?:\\s+de)?[\\s/]+(20\\d{2})(?=\\s|$))?(?=\\s|$)`,
   "i",
 );
-/** Hífen solto ("LOJA - R$ 20,00") é separador; sinal é o hífen colado ou o menos "−". */
+/**
+ * Hífen solto ("LOJA - R$ 20,00") é separador; sinal é o hífen colado ou o menos "−".
+ * "+" é sinal só no começo de palavra e antes de "R$" (058, R1): "DISNEY + 43,90" é compra.
+ */
 const VALOR =
-  /(?<![\w.,/−-])(?:-(?=\S)|−\s*)?(?:R\$\s*)?(?:-(?=\S)|−\s*)?(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?![\d.,])(?!\s*%)(?:[-−](?=\s|$))?/g;
+  /(?<![\w.,/−-])(?:-(?=\S)|−\s*|(?<!\S)\+\s*(?=R\$))?(?:R\$\s*)?(?:-(?=\S)|−\s*)?(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?![\d.,])(?!\s*%)(?:[-−](?=\s|$))?/g;
 
 type DataLida = { dt: string | null; fim: number; semAno: boolean };
 type ValorLido = { inicio: number; fim: number; centavos: number; negativo: boolean };
@@ -76,7 +79,7 @@ function valoresDaLinha(texto: string): ValorLido[] {
     inicio: m.index,
     fim: m.index + m[0].length,
     centavos: Number(m[1]!.replace(/\./g, "")) * 100 + Number(m[2]),
-    negativo: /[-−]/.test(m[0]),
+    negativo: /[-−+]/.test(m[0]),
   }));
 }
 
@@ -146,7 +149,7 @@ function limparDescricao(texto: string): string {
     .trim();
 }
 
-function semAcento(texto: string): string {
+export function semAcento(texto: string): string {
   return texto
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
