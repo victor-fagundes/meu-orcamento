@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 054 e a 055, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-18) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 054 e a 055, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-19) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto
@@ -41,7 +41,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 
 ## Dados
 - Importar planilha CSV, XLSX, XLS ou ODS, com prévia antes de gravar e marcação de duplicata. Produto aceita até 10 MB; a hospedagem limita a 4 MB. [014, 020, 024, D-05]
 - Importar planejamento pela planilha (positivo substitui; negativo ou ilegível zera o mês; vazio não apaga). [015, 020]
-- Importar fatura em PDF com texto; sem leitura de imagem. O arquivo não é guardado. Na prévia, pagamento, juros, IOF e parcelas de próximas faturas vêm ignorados; valor negativo é estorno. A confirmação grava tudo ou nada. Compra ou parcela já lançada no cartão vem desmarcada como duplicata, e a pessoa pode importar mesmo assim. A parcela k/N entra no mês da fatura em que é cobrada; fatura só de parcelas pede o "Mês desta fatura". [016, 052, 054, 055, Q-07, D-15 a D-17]
+- Importar fatura em PDF com texto; sem leitura de imagem. O arquivo não é guardado. Na prévia, pagamento, juros, IOF e parcelas de próximas faturas vêm ignorados; valor negativo é estorno (na 058, também o "+" antes do valor, D-19). A confirmação grava tudo ou nada. Compra ou parcela já lançada no cartão vem desmarcada como duplicata, e a pessoa pode importar mesmo assim. A parcela k/N entra no mês da fatura em que é cobrada; fatura só de parcelas pede o "Mês desta fatura". [016, 052, 054, 055, Q-07, D-15 a D-17]
 - Exportar CSV ou JSON em centavos, só da própria conta. Sem movimento: "Não havia movimento para exportar." [017, 047]
 - Excluir conta: imediato, digitando EXCLUIR. Sem prazo de 30 dias. [D-06, 047]
 - Telemetria sem dado pessoal. [018]
@@ -59,7 +59,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 
 
 ## Pendências conhecidas
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
-- Specs 054 e 055 verified com fatura real (30 nov). Spec 052 `implemented`, falta: crédito com '+' do Inter gravado como gasto (spec 058). Spec 058 (GAP-028), depois da 057.
+- Specs 054 e 055 verified com fatura real (30 nov). Spec 052 `implemented`, falta: crédito com '+' do Inter gravado como gasto (spec 058). Spec 058 (GAP-028) ready.
 - Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
 - Ordem: 058, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).

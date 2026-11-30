@@ -167,3 +167,11 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - A 057 inclui a gravação tudo ou nada em "Esta e as próximas" e o 404 ao excluir lançamento de outra conta.
 
 *30/11/2026*
+
+### D-19 · Leitura da fatura do Inter em PDF
+- "+" separado do texto, antes do valor, é estorno em qualquer banco (completa a D-15). O "Manual", de origem não conhecida, é tratado como estorno.
+- Só em fatura reconhecida como do Inter: cabeçalho sem descrição e linhas do boleto sem valor único deixam de aparecer na prévia; linha do boleto com um valor só aparece ignorada (muda a D-15).
+- O boleto é reconhecido por "Recibo do Pagador", "Ficha de Compensação" ou linha digitável, a conferir com a fatura real.
+- O já gravado não é corrigido: o crédito que entrou como gasto se exclui à mão; a sobra "(Parcela )" fica e não causa duplicata.
+
+*30/11/2026*
