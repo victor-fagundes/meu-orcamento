@@ -98,19 +98,16 @@ test("cadastro recusa senha curta e e-mail da demo", async ({ page }) => {
   await expect(page.getByLabel("Senha")).toHaveValue("outrasenha");
 });
 
-test("esqueci a senha avisa que o envio não existe, igual para todos", async ({ page }) => {
-  for (const email of ["nao-existe@example.com", "demo@local.test"]) {
-    await page.goto("/esqueci-senha");
-    await expect(page.getByRole("heading", { name: "Esqueci a senha" })).toBeVisible();
-    await page.getByLabel("E-mail").fill(email);
-    await page.getByRole("button", { name: "Enviar link" }).click();
-    await expect(page.getByText("A recuperação de senha por e-mail ainda não está disponível.")).toBeVisible();
-    await expect(page.getByText("Enviamos o link")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Verifique seu e-mail" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Reenviar link" })).toHaveCount(0);
-    await expect(page.getByText(email)).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Voltar para entrar" })).toBeVisible();
-  }
+test("esqueci a senha só avisa que o envio não existe e volta para entrar", async ({ page }) => {
+  await page.goto("/esqueci-senha");
+  await expect(page.getByRole("heading", { name: "Esqueci a senha" })).toBeVisible();
+  await expect(page.getByText("A recuperação de senha por e-mail ainda não está disponível.")).toBeVisible();
+  await expect(page.getByText("Enviaremos um link")).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Enviar link" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Voltar para entrar" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
 });
 
 test("sessão expirada só aparece com a query", async ({ page }) => {

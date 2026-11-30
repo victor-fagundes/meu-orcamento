@@ -164,7 +164,7 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 - 048 (FR-013) na falha do Brevo: substituído pela 026 (R9). Falha de internet ou do servidor continua como na 048.
 - 026: `design.md` marcado como histórico da versão de 17/11.
 - 016 (AC-902.1), no trecho de linha com data de pagamento, juros ou IOF: substituído pela 052 (R6), conforme D-15, quando a 052 for implementada.
-- 048 (FR-008 e FR-009), na confirmação de Esqueci a senha: substituídos até a 026 pela frase única da D-12. A 026 devolve a confirmação da 048.
+- 048 (FR-008 e FR-009), página Esqueci a senha: substituída até a 026 pelo aviso da D-12, sem campo de e-mail. A 026 devolve o formulário e a confirmação da 048.
 
 ## Atualização 2026-11-30
 
@@ -176,3 +176,7 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 | 024 | 024-producao-nuvem | implemented | Falta: conferir conta nova e se os dados sobrevivem a uma publicação, em produção. O aviso de Esqueci a senha voltou em 30 nov |
 | 025 | 025-chegar-no-mes | implemented | Falta: a verificação do PM. O Resumo novo não tem o card Total gasto; vale o destino da importação |
 | 040 | 040-ds-integrado-next | implemented | Vira `verified` junto com 042–048 (PM, 30 nov) |
+
+Números reservados (PM, 30 nov): **053** setas de mês em Orçamento e Lançamentos (GAP-020); **054** fatura importada em dobro e parcela 2/N já lançada (D-15, GAP-019). As citações antigas a 053 e 054 como specs mobile estão obsoletas.
+
+Ordem de implementação (PM, 30 nov): **052, 054, 051, 053**.

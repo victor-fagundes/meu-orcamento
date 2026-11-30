@@ -49,7 +49,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, decisões
 ## Conta e acesso
 - Senha com no mínimo 8 caracteres. Credencial errada mostra uma frase só, sem dizer qual campo falhou. [048]
 - Sessão dura 30 dias e, quando usada, renova se já passaram 24 horas da última renovação. [D-12, spec 050]
-- Esqueci a senha não revela se o e-mail tem conta. Link por e-mail (Brevo gratuito), vale 30 minutos e funciona uma vez; página de nova senha. Até a 026, a confirmação diz "A recuperação de senha por e-mail ainda não está disponível.", igual para todos. [D-12, 048, spec 026]
+- Esqueci a senha não revela se o e-mail tem conta. Link por e-mail (Brevo gratuito), vale 30 minutos e funciona uma vez; página de nova senha. Até a 026, a página mostra só "A recuperação de senha por e-mail ainda não está disponível." e "Voltar para entrar". [D-12, 048, spec 026]
 - Recurso de outra conta responde 404. [001]
 
 ## Visual
