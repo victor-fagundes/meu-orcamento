@@ -51,7 +51,7 @@ Sem migração. `cats_json` fica sem uso.
 - [x] T5b. Garantia do PM: o relógio adiantado só vale no servidor de teste; com `NODE_ENV=production` é ignorado, mesmo com a variável definida. Teste (`relogio.test.ts`): variável definida e `NODE_ENV=production`, relógio real (R4; CA10).
 - [x] T6. `force-dynamic` em `/`, `/login`, `/cadastro` e no layout de `/app` (R5; CA11).
 - [x] T7. Lint: depender de `fileHash`; tirar campos sem criar variáveis (R6; CA12).
-- [ ] T8. Rodar tudo, atualizar spec e inventário para `implemented`, abrir o PR.
+- [x] T8. Rodar tudo, atualizar spec e inventário para `implemented`, abrir o PR.
 
 ## Riscos
 - Sessão: uma chamada leve a mais por navegação; com falha de rede, só deixa de renovar daquela vez.
