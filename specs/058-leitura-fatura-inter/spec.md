@@ -1,6 +1,6 @@
 # 058 · Leitura da fatura do Inter em PDF
 
-Status: implemented · Ready: PM, 2026-11-30 · Criada, conferida e ajustada pelo PM (aprovação do plano): 2026-11-30 · Depende de: 016, 050, 052, 054, 055 · Origem: GAP-028 · História: MO-902, MO-903 (PRD 5.11 e 5.13)
+Status: verified (PM, 2026-11-30) · Ready: PM, 2026-11-30 · Criada, conferida e ajustada pelo PM (aprovação do plano): 2026-11-30 · Depende de: 016, 050, 052, 054, 055 · Origem: GAP-028 · História: MO-902, MO-903 (PRD 5.11 e 5.13)
 
 ## Objetivo
 Quem importa a fatura do Inter vê o crédito como estorno, as parcelas com a descrição limpa e o boleto ignorado na prévia. Hoje o crédito é gravado como gasto.
@@ -85,4 +85,4 @@ Site, API e outra conta:
 Nenhuma. O PM aceitou as 5 recomendações em 30/11/2026 (D-19). A origem do "Manual" não é conhecida: vale o estorno. As palavras do boleto são as da R6, a conferir com a fatura real. "+ R$" e linha com data que não some: PM, na aprovação do plano.
 
 ## Verificação
-Antes do `verified`, o PM importa a fatura real do Inter no site local, sem copiar o arquivo para o projeto.
+Verified (PM, 30/11/2026): conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026).
