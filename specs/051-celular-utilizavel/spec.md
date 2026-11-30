@@ -1,6 +1,6 @@
 # 051 · Celular utilizável (lote 1 da correção visual)
 
-Status: draft · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 042, 043, 044, 045, 047, 048 · Origem: auditoria visual, lote 1 (G2, G3, G6, G11, Resumo R16, Ajustes AJ1)
+Status: ready (PM, 2026-11-29) · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 042, 043, 044, 045, 047, 048 · Origem: auditoria visual, lote 1 (G2, G3, G6, G11, Resumo R16, Ajustes AJ1)
 
 ## Objetivo
 No celular, hoje não dá para salvar nada: a barra inferior cobre os botões. Esta spec faz o site funcionar abaixo de 720 px: formulários e diálogos acima da navegação, formulários como folha de baixo, aviso de "Desfazer" visível, nenhuma página mais larga que a tela e Ajustes pelo menu.
