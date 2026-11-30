@@ -7,6 +7,7 @@ const CARTAO = "Cartao fatura 050";
 
 async function entrar(page: Page) {
   await page.goto("/login");
+  if (page.url().includes("/app/")) return;
   await page.locator('input[name="email"]').fill("demo@local.test");
   await page.locator('input[name="password"]').fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
