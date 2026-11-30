@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { listItensAtivosParaLancamento } from "@/application/itens";
+import { lerPlanos } from "@/application/plano";
 import type { TipoOrcamento } from "@/domain/catalog";
-import { parsePlanoFromJson } from "@/domain/plano";
+import { ensurePlano12 } from "@/domain/plano";
 import { lancamentos } from "@/db/schema";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonOk } from "@/lib/api-v1";
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   const ano = String(year);
 
   const itens = await listItensAtivosParaLancamento(ctx.db, ctx.orcamento.id);
+  const planosDoAno = await lerPlanos(ctx.db, ctx.orcamento.id, year);
   const lanc = await ctx.db
     .select({
       itemId: lancamentos.itemId,
@@ -31,7 +33,7 @@ export async function GET(request: Request) {
     tipo: i.tipo as TipoOrcamento,
     grupo: i.grupo,
     nome: i.nome,
-    valoresCentavos: parsePlanoFromJson(i.planoCentavosJson),
+    valoresCentavos: ensurePlano12(planosDoAno.get(i.id)),
   }));
 
   const realMap = new Map<string, number[]>();

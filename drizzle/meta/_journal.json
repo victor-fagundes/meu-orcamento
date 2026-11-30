@@ -15,6 +15,13 @@
       "when": 1795393831872,
       "tag": "0001_categorias",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796068662686,
+      "tag": "0002_planos",
+      "breakpoints": true
     }
   ]
 }

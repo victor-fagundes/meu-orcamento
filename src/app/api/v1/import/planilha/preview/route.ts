@@ -3,6 +3,7 @@ import {
   previewVfPlano,
 } from "@/application/import-planilha";
 import type { ColumnMap } from "@/domain/import-planilha";
+import { anoCivilDeBrasilia } from "@/domain/plano";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonError, jsonOk } from "@/lib/api-v1";
 
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
 
   if (body.kind === "plano" || body.kind === "vf") {
     const lines = await previewVfPlano(ctx.db, ctx.orcamento.id, rows);
-    return jsonOk({ kind: body.kind, lines });
+    return jsonOk({ kind: body.kind, ano: anoCivilDeBrasilia(), lines });
   }
 
   if (!body.map) return jsonError(400, "map obrigatório para lançamentos");

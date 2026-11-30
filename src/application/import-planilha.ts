@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import { cartoes, itens, lancamentos } from "@/db/schema";
 import { competenciaMeio, type MeioPagamento } from "@/domain/competencia";
@@ -12,7 +12,6 @@ import {
   type PreviewRow,
 } from "@/domain/import-planilha";
 import { garantirCategoriaAtiva } from "@/application/categorias";
-import { zeroPlanoJson } from "@/domain/catalog";
 import { validarNomeCategoria } from "@/domain/categorias";
 import { isItemAtivoParaLancamento } from "@/domain/itens";
 import {
@@ -21,6 +20,8 @@ import {
   type PlanoAlvoKind,
 } from "@/domain/item-unico";
 import type { TipoOrcamento } from "@/domain/catalog";
+import { anoCivilDeBrasilia, ensurePlano12 } from "@/domain/plano";
+import { gravarPlanoDoItem, lerPlanos } from "./plano";
 
 function norm(s: string) {
   return s
@@ -105,7 +106,6 @@ async function resolveItem(
       tipo: row.tipo,
       grupo: nome.nome,
       nome: row.itemNome,
-      planoCentavosJson: zeroPlanoJson(),
       arquivado: 0,
       divida: 0,
     });
@@ -277,6 +277,9 @@ export async function importVfPlano(
   const preview = buildPlanoPreview(rows);
   const all = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
   const refs = catalogRefs(all);
+  // A planilha não tem ano: vai para o plano do ano atual (059, R8).
+  const ano = anoCivilDeBrasilia();
+  const planosDoAno = await lerPlanos(db, orcamentoId, ano);
   let imported = 0;
   let itemsCreated = 0;
   let rejected = 0;
@@ -328,12 +331,13 @@ export async function importVfPlano(
         tipo: alvo.tipo,
         grupo: nome.nome,
         nome: row.nome,
-        planoCentavosJson: JSON.stringify(row.plano),
         arquivado: 0,
         divida: 0,
       };
-      await db.insert(itens).values(created);
-      all.push({ ...created, createdAt: new Date(), updatedAt: new Date() });
+      const [gravado] = await db.insert(itens).values(created).returning();
+      await gravarPlanoDoItem(db, id, ano, row.plano);
+      planosDoAno.set(id, row.plano);
+      all.push(gravado!);
       refs.push({ tipo: alvo.tipo, grupo: alvo.grupo, nome: row.nome, ativo: true });
       itemsCreated += 1;
       imported += row.cellsUpdated;
@@ -345,16 +349,12 @@ export async function importVfPlano(
       continue;
     }
 
-    const existing = JSON.parse(it.planoCentavosJson) as number[];
+    const existing = ensurePlano12(planosDoAno.get(it.id));
     const merged = mergePlanoMonths(existing, row.plano, row.monthWrite);
     if (merged.written === 0) continue;
     imported += merged.written;
-    const json = JSON.stringify(merged.plano);
-    await db
-      .update(itens)
-      .set({ planoCentavosJson: json, updatedAt: new Date() })
-      .where(and(eq(itens.id, it.id), eq(itens.orcamentoId, orcamentoId)));
-    it.planoCentavosJson = json;
+    await gravarPlanoDoItem(db, it.id, ano, merged.plano);
+    planosDoAno.set(it.id, merged.plano);
   }
 
   return { imported, itemsCreated, rejected };

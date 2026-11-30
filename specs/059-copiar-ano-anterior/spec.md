@@ -1,6 +1,6 @@
 # 059 · Plano por ano e Copiar ano anterior
 
-Status: ready · Ready (por ordem do PM), criada e conferida: 2026-11-30 · Depende de: 004, 015, 017, 022, 044, 046, 047 · Origem: GAP-013, D-12, D-21 · História: MO-203 (PRD 5.6)
+Status: implemented · Ready (por ordem do PM), criada, conferida e implementada: 2026-11-30 · Depende de: 004, 015, 017, 022, 044, 046, 047 · Origem: GAP-013, D-12, D-21 · História: MO-203 (PRD 5.6)
 
 ## Objetivo
 Em 2027, a pessoa traz o plano de 2026 com um toque e o ajusta, sem mudar o de 2026.
@@ -25,32 +25,32 @@ O item guarda 12 valores sem ano (`itens.plano_centavos_json`), usados em todos 
 Relógio em 15/01/2027, salvo indicação. Aluguel em 2026: 180000 de janeiro a novembro e 190000 em dezembro, soma 2170000. Salário em 2026: 650000 por mês, soma 7800000. Mercado: zero. 2025 e 2027: zero.
 
 Plano por ano:
-- [ ] **CA1.** Conta no formato antigo com Aluguel, e lançamento mais antigo em 2025-11: depois da conversão, Aluguel soma 2170000 em 2025 e em 2026, e 0 em 2024 e 2027. Sem lançamento, ou só em 2027: só 2026. Converter de novo não muda nada; com falha no meio, nada muda (R3).
-- [ ] **CA2.** Salvar 200000 em janeiro de 2027: janeiro de 2026 continua 180000, e Orçamento, Resumo, alertas e Ano de 2026 não mudam (R1, R2).
-- [ ] **CA3.** Em novembro de 2027, salvar 200000 com "Aplicar também aos próximos meses" muda só novembro e dezembro de 2027; "Aplicar a todos os meses" muda só os 12 de 2027; "Copiar mês anterior" em janeiro mantém a frase da 044 (R1).
-- [ ] **CA4.** Planejado do Ano: Aluguel mostra o total 21.700 em 2026 e "—" em 2027. Arquivado, aparece em 2026 e não em 2027 (R2).
+- [x] **CA1.** Conta no formato antigo com Aluguel, e lançamento mais antigo em 2025-11: depois da conversão, Aluguel soma 2170000 em 2025 e em 2026, e 0 em 2024 e 2027. Sem lançamento, ou só em 2027: só 2026. Converter de novo não muda nada; com falha no meio, nada muda (R3).
+- [x] **CA2.** Salvar 200000 em janeiro de 2027: janeiro de 2026 continua 180000, e Orçamento, Resumo, alertas e Ano de 2026 não mudam (R1, R2).
+- [x] **CA3.** Em novembro de 2027, salvar 200000 com "Aplicar também aos próximos meses" muda só novembro e dezembro de 2027; "Aplicar a todos os meses" muda só os 12 de 2027; "Copiar mês anterior" em janeiro mantém a frase da 044 (R1).
+- [x] **CA4.** Planejado do Ano: Aluguel mostra o total 21.700 em 2026 e "—" em 2027. Arquivado, aparece em 2026 e não em 2027 (R2).
 
 Copiar no painel:
-- [ ] **CA5.** Em março de 2027, Aluguel, "Copiar ano anterior": 2027 fica com os 12 valores de 2026, soma 2170000; o campo mostra R$ 1.800,00, o painel segue aberto e aparece o aviso de sucesso. 2026 e Salário não mudam (R4).
-- [ ] **CA6.** Mercado em 2027: aviso de nada para copiar; os 12 continuam zero. Aluguel em 2028, com 2027 zerado: o mesmo, mesmo com plano em 2026 (R5).
-- [ ] **CA7.** Aluguel com 200000 em janeiro de 2027: a cópia pergunta. Cancelar, Esc ou toque fora mantém 200000 e zeros; confirmar deixa 2170000. Copiar de novo não pergunta e mantém 2170000 (R6).
-- [ ] **CA8.** Campo com R$ 999,99 não salvo: a cópia grava 180000 em janeiro, não 99999. Campo vazio também copia (R4).
-- [ ] **CA9.** Falha ao gravar: frase de falha da 044, 2027 sem mudança (R4).
+- [x] **CA5.** Em março de 2027, Aluguel, "Copiar ano anterior": 2027 fica com os 12 valores de 2026, soma 2170000; o campo mostra R$ 1.800,00, o painel segue aberto e aparece o aviso de sucesso. 2026 e Salário não mudam (R4).
+- [x] **CA6.** Mercado em 2027: aviso de nada para copiar; os 12 continuam zero. Aluguel em 2028, com 2027 zerado: o mesmo, mesmo com plano em 2026 (R5).
+- [x] **CA7.** Aluguel com 200000 em janeiro de 2027: a cópia pergunta. Cancelar, Esc ou toque fora mantém 200000 e zeros; confirmar deixa 2170000. Copiar de novo não pergunta e mantém 2170000 (R6).
+- [x] **CA8.** Campo com R$ 999,99 não salvo: a cópia grava 180000 em janeiro, não 99999. Campo vazio também copia (R4).
+- [x] **CA9.** Falha ao gravar: frase de falha da 044, 2027 sem mudança (R4).
 
 Copiar tudo:
-- [ ] **CA10.** Ano 2027, sem plano: o botão grava Aluguel e Salário, soma 9970000, e some; Mercado continua zero. Item arquivado com plano em 2026 não é copiado. Com parcela já lançada em 2027, o botão aparece igual (R7).
-- [ ] **CA11.** Com 100 em um mês de 2027, ou 2026 todo zero, não há botão. Tela aberta antes de outra aba gravar Aluguel 200000: copiar tudo mantém Aluguel e copia Salário (R7).
-- [ ] **CA12.** Falha no meio: 2027 continua zero e aparece "Não foi possível copiar o planejamento." (R7).
+- [x] **CA10.** Ano 2027, sem plano: o botão grava Aluguel e Salário, soma 9970000, e some; Mercado continua zero. Item arquivado com plano em 2026 não é copiado. Com parcela já lançada em 2027, o botão aparece igual (R7).
+- [x] **CA11.** Com 100 em um mês de 2027, ou 2026 todo zero, não há botão. Tela aberta antes de outra aba gravar Aluguel 200000: copiar tudo mantém Aluguel e copia Salário (R7).
+- [x] **CA12.** Falha no meio: 2027 continua zero e aparece "Não foi possível copiar o planejamento." (R7).
 
 Outras entradas:
-- [ ] **CA13.** Planilha com Aluguel 100050 em janeiro: muda só 2027; 2026 continua 180000; a prévia mostra o ano. Dados de exemplo e item novo com plano mudam só 2027 (R8).
-- [ ] **CA14.** Aluguel e o Aluguel extra da 022, cada um com plano em um ano (180000 por mês em 2026; 100000 em 2027): depois da fusão, o do catálogo tem os dois anos, e o extra está arquivado (R8).
-- [ ] **CA15.** Exportar depois do CA5: `planoCentavos` soma 2170000, e `planosPorAno` tem 2026 e 2027 iguais, em centavos, no JSON e no CSV. Só com plano em 2026, o arquivo é entregue (R9).
+- [x] **CA13.** Planilha com Aluguel 100050 em janeiro: muda só 2027; 2026 continua 180000; a prévia mostra o ano. Dados de exemplo e item novo com plano mudam só 2027 (R8).
+- [x] **CA14.** Aluguel e o Aluguel extra da 022, cada um com plano em um ano (180000 por mês em 2026; 100000 em 2027): depois da fusão, o do catálogo tem os dois anos, e o extra está arquivado (R8).
+- [x] **CA15.** Exportar depois do CA5: `planoCentavos` soma 2170000, e `planosPorAno` tem 2026 e 2027 iguais, em centavos, no JSON e no CSV. Só com plano em 2026, o arquivo é entregue (R9).
 
 API, outra conta e fechamento:
-- [ ] **CA16.** GET com competência 2026-12 traz 190000 e com 2027-12, 0. PUT com `ano` 2027 não muda 2026; sem `ano`, muda 2027. A cópia dá o mesmo que o CA5 e o CA10; no caso do CA7, sem `confirmar`, 409 e nada gravado. `ano` 1999: 400 (R10).
-- [ ] **CA17.** Conta B copia ou grava item de A, por site e API: 404 (no site, "Item não encontrado."), nada muda. Copiar tudo em B não toca A. Excluir a conta apaga os planos dela (R11).
-- [ ] **CA18.** Navegador: CA2, CA5, CA7 e CA10. Testes da 004, 011, 015, 017, 022, 043, 044, 046 e 047 passam, salvo Substitui; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha.
+- [x] **CA16.** GET com competência 2026-12 traz 190000 e com 2027-12, 0. PUT com `ano` 2027 não muda 2026; sem `ano`, muda 2027. A cópia dá o mesmo que o CA5 e o CA10; no caso do CA7, sem `confirmar`, 409 e nada gravado. `ano` 1999: 400 (R10).
+- [x] **CA17.** Conta B copia ou grava item de A, por site e API: 404 (no site, "Item não encontrado."), nada muda. Copiar tudo em B não toca A. Excluir a conta apaga os planos dela (R11).
+- [x] **CA18.** Navegador: CA2, CA5, CA7 e CA10. Testes da 004, 011, 015, 017, 022, 043, 044, 046 e 047 passam, salvo Substitui; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha.
 
 ## Telas
 - Artboards: `docs/identidade-visual/telas-web/web-orc-copiar.dc.html` (aviso no painel) e `web-ano-vazio.dc.html`. Componentes do design system.
@@ -75,4 +75,5 @@ O app Android grava sem o ano: em dezembro de 2026, editar por ele um mês de 20
 Nenhuma. O PM aceitou as 6 recomendações em 30/11/2026 (D-21).
 
 ## Verificação
-Preenchido pelo PM.
+Produção ainda não convertida (T9 do plano). Telas aprovadas pelo PM em 30/11/2026. Antes do `verified`: P1 a P4.
+Diferenças: aviso dentro do painel (no artboard, acima da lista); campo "1800,00" e painel abaixo da lista já eram assim (lote 5).

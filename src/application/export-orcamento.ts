@@ -11,6 +11,8 @@ import {
   type ExportItem,
   type ExportLancamento,
 } from "@/domain/export-orcamento";
+import { anoCivilDeBrasilia, ensurePlano12 } from "@/domain/plano";
+import { lerPlanosDeTodosOsAnos } from "./plano";
 
 async function loadExportData(db: Db, orcamentoId: string) {
   const itensRows = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
@@ -20,12 +22,16 @@ async function loadExportData(db: Db, orcamentoId: string) {
     .from(lancamentos)
     .where(eq(lancamentos.orcamentoId, orcamentoId));
 
+  const planosPorItem = await lerPlanosDeTodosOsAnos(db, orcamentoId);
+  const anoAtual = anoCivilDeBrasilia();
+
   const exportItens: ExportItem[] = itensRows.map((i) => ({
     id: i.id,
     tipo: i.tipo,
     grupo: i.grupo,
     nome: i.nome,
-    planoCentavos: JSON.parse(i.planoCentavosJson) as number[],
+    planoCentavos: ensurePlano12(planosPorItem.get(i.id)?.get(anoAtual)),
+    planosPorAno: Object.fromEntries(planosPorItem.get(i.id) ?? []),
     arquivado: i.arquivado === 1,
     divida: i.divida === 1,
   }));

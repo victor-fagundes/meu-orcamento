@@ -108,10 +108,47 @@ export function copiarMesAnterior(plano: number[], mesCorrente: number): number[
   return next;
 }
 
-/**
- * Sem histórico multi-ano no MVP: retorna o mesmo plano e flag.
- * UI mostra mensagem (SPRINT2 risco).
- */
-export function copiarAnoAnterior(plano: number[]): { plano: number[]; available: false } {
-  return { plano: ensurePlano12(plano), available: false };
+export function planoZerado(plano: readonly number[]): boolean {
+  return plano.every((centavos) => centavos === 0);
+}
+
+/** Ano aceito no plano: inteiro de 2000 a 2099 (059, R10). */
+export function lerAnoDoPlano(valor: unknown): number | null {
+  if (typeof valor !== "number" && !(typeof valor === "string" && /^\d{4}$/.test(valor))) return null;
+  const ano = Number(valor);
+  return Number.isInteger(ano) && ano >= 2000 && ano <= 2099 ? ano : null;
+}
+
+/** Ano civil no horário de Brasília: o servidor roda em UTC e viraria o ano três horas antes. */
+export function anoCivilDeBrasilia(agora = new Date()): number {
+  return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(agora));
+}
+
+export type SituacaoDaCopia = "nada" | "igual" | "copiar" | "confirmar";
+
+/** O que fazer ao copiar o ano anterior para um item (059, R4 a R6). */
+export function situacaoDaCopia(anterior: readonly number[], atual: readonly number[]): SituacaoDaCopia {
+  if (planoZerado(anterior)) return "nada";
+  if (anterior.every((centavos, mes) => centavos === atual[mes])) return "igual";
+  return atual.some((centavos, mes) => centavos !== 0 && centavos !== anterior[mes]) ? "confirmar" : "copiar";
+}
+
+export type ItemEntreAnos = {
+  id: string;
+  arquivado: boolean;
+  anterior: readonly number[];
+  atual: readonly number[];
+};
+
+/** Itens que "copiar tudo" grava: ativos, com plano no ano anterior e sem plano no ano (059, R7). */
+export function itensParaCopiar(itens: readonly ItemEntreAnos[]): string[] {
+  return itens
+    .filter((item) => !item.arquivado && !planoZerado(item.anterior) && planoZerado(item.atual))
+    .map((item) => item.id);
+}
+
+/** O botão do Ano aparece quando nenhum item ativo tem plano no ano e algum tem no anterior (059, R7). */
+export function podeCopiarTudo(itens: readonly ItemEntreAnos[]): boolean {
+  const ativos = itens.filter((item) => !item.arquivado);
+  return ativos.every((item) => planoZerado(item.atual)) && ativos.some((item) => !planoZerado(item.anterior));
 }

@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
@@ -164,6 +164,14 @@ async function bootstrapSchema(client: PGlite) {
         AND c.arquivada = (NOT g.tem_ativo)
     );
   `);
+  // Converte só na criação da tabela, com o mesmo SQL da produção (059, R3).
+  const { rows } = await client.query<{ existe: boolean }>("SELECT to_regclass('planos') IS NOT NULL AS existe");
+  if (!rows[0]?.existe) {
+    const migracao = readFileSync(path.join(process.cwd(), "drizzle", "0002_planos.sql"), "utf8");
+    await client.transaction(async (tx) => {
+      await tx.exec(migracao);
+    });
+  }
   try {
     await client.exec(`ALTER TABLE itens ADD COLUMN IF NOT EXISTS divida integer NOT NULL DEFAULT 0;`);
   } catch {

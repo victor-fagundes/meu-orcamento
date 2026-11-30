@@ -1,6 +1,6 @@
 # Plano · 059 Plano por ano e Copiar ano anterior
 
-Aprovado pelo PM em 30/11/2026, com duas garantias, cada uma com teste: (1) rodar a conversão duas vezes dá o mesmo resultado, sem duplicar o plano; (2) antes da P3, confirmar pelos registros dos PRs anteriores que o merge na main publica a produção sozinho.
+Aprovado pelo PM em 30/11/2026, com duas garantias, cada uma com teste: (1) converter duas vezes dá o mesmo resultado, sem duplicar; (2) antes da P3, confirmar pelos PRs anteriores que o merge na main publica sozinho.
 
 ## Resumo para o PM
 O plano passa a ser guardado por ano: mexer em 2027 não muda 2026, e "Copiar ano anterior" passa a copiar.
@@ -24,7 +24,7 @@ Migração `0002_planos`: tabela `planos` (item, ano, 12 centavos em JSON; únic
 ## Produção, nesta ordem
 0. **PM:** snapshot no Neon. Ninguém usa o site, o app ou a API de P1 até o fim de P4.
 1. **P1. Cópia de segurança:** o script só lê o banco e grava todas as tabelas em `data/copias/` (fora do git, com dados pessoais).
-2. **P2. Ensaio na cópia:** restaura a P1 em um PostgreSQL temporário nesta máquina, roda a migração e a conferência da P4. Só segue com 0 diferença; prova também que a cópia volta.
+2. **P2. Ensaio na cópia:** restaura a P1 em um PostgreSQL temporário nesta máquina, roda a migração e a conferência da P4. Só segue com 0 diferença; prova que a cópia volta.
 3. **P3. Publicação:** repete a P1 se algo mudou; `npm run db:migrate` na produção; P4 no banco; só então o merge na `main`, que publica.
 4. **P4. Conferência:** item a item, os 12 meses: cópia = coluna antiga = 2026, com 0 diferença e somas em centavos iguais; anos anteriores da R3 iguais; 2027 vazio. Repete depois de publicar. O PM compara Ano, Planejado 2026, com a captura de antes.
 
@@ -36,21 +36,21 @@ O PM digita o endereço do banco no próprio terminal; ele não entra em arquivo
 ## Testes escritos antes
 - `domain/plano.test.ts`: CA5 a CA8, CA10, CA11.
 - `application/planos.test.ts` (novo): CA1 a CA3, CA5 a CA14, CA17.
-- `planos.pg.test.ts` (novo): CA1 e CA12 com falha no meio; converter duas vezes (garantia 1); duas cópias ao mesmo tempo; cópia de segurança, ensaio e conferência com dados fictícios, e a conferência acusando 1 centavo a menos.
+- `conversao-plano.test.ts` (novo): CA1 e garantia 1. `producao-059.pg.test.ts` (novo): duas cópias ao mesmo tempo; P1, P2 e P4 com dados fictícios, acusando 1 centavo a menos.
 - `ano-grade.test.ts`: CA4, CA10. `export-orcamento.test.ts`: CA15.
 - Rotas: CA16, CA17. Navegador (`orcamento`, `ano`, `importar-planilha`): CA2, CA5, CA7, CA10, CA13.
-- Publicação: PR cujo merge não virou `production` é acusado (garantia 2).
+- `plano-guardas.test.ts` (novo): garantia 2; ninguém usa a coluna antiga.
 - CA18: suíte completa, tipos e lint.
 
 ## Tarefas
-- [ ] T1. Tabela, migração e conversão (R1, R3; CA1).
-- [ ] T2. Os quatro scripts e seus testes (R3; garantias 1 e 2).
-- [ ] T3. Ler e gravar por ano em todas as telas (R1, R2; CA2 a CA4).
-- [ ] T4. Copiar no item: domínio, gravação e tela (R4 a R6; CA5 a CA9).
-- [ ] T5. Copiar tudo no Ano (R7; CA10 a CA12).
-- [ ] T6. Planilha, exemplo, item novo e fusão (R8; CA13, CA14).
-- [ ] T7. Exportar, API e outra conta (R9 a R11; CA15 a CA17).
-- [ ] T8. Navegador, capturas, inventário e `CLAUDE.md` do domínio (CA18). PR sem merge.
+- [x] T1. Tabela, migração e conversão (R1, R3; CA1).
+- [x] T2. Os quatro scripts e seus testes (R3; garantias 1 e 2).
+- [x] T3. Ler e gravar por ano em todas as telas (R1, R2; CA2 a CA4).
+- [x] T4. Copiar no item: domínio, gravação e tela (R4 a R6; CA5 a CA9).
+- [x] T5. Copiar tudo no Ano (R7; CA10 a CA12).
+- [x] T6. Planilha, exemplo, item novo e fusão (R8; CA13, CA14).
+- [x] T7. Exportar, API e outra conta (R9 a R11; CA15 a CA17).
+- [x] T8. Navegador, capturas, inventário e `CLAUDE.md` do domínio (CA18). PR sem merge.
 - [ ] T9. P1 a P4, cada passo com o OK do PM.
 
 ## Decisões do plano

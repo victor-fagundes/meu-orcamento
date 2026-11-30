@@ -5,7 +5,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "@/db";
 import * as schema from "@/db/schema";
 
-export const MIGRACOES = ["0000_deep_malice.sql", "0001_categorias.sql"];
+export const MIGRACOES = ["0000_deep_malice.sql", "0001_categorias.sql", "0002_planos.sql"];
 
 /** Banco em memória com as migrações do projeto. Só para testes. */
 export async function bancoDeTeste(): Promise<{ db: Db; client: PGlite }> {
