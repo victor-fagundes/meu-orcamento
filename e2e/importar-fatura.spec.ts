@@ -64,7 +64,8 @@ test("CA1: formata ao sair e grava 123456 centavos", async ({ page }) => {
   await expect(campo(page, 1)).toHaveValue("R$ 1.234,56");
   await confirmar(page);
   await expect(page.getByText("PDF: importados 1 · ignorados 0 · rejeitados 0")).toBeVisible();
-  await page.goto("/app/lancamentos?mes=2026-11");
+  // O cartão fecha no dia 2: 12/11 vai para a fatura de dezembro.
+  await page.goto("/app/lancamentos?mes=2026-12");
   await expect(page.getByRole("row").filter({ hasText: descricao })).toContainText("R$ 1.234,56");
 });
 
