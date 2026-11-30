@@ -41,16 +41,16 @@ Sem migração.
 - CA14: teste que procura `.pdf` no Git; testes da 050 sem mudança de resultado.
 
 ## Tarefas
-- [ ] T1. Gerador de PDFs fictícios e fatura F (R11; CA1–CA7).
-- [ ] T2. Textos com posição e linhas visuais (R1; CA1–CA4).
-- [ ] T3. Data e valor (R3, R4; CA6, CA8).
-- [ ] T4. Compras, inválidas e duas colunas (R2, R5, R7, R8; CA5, CA6, CA9).
-- [ ] T5. Linhas ignoradas e títulos (R6; CA2, CA11, CA15, CA16).
-- [ ] T6. Confiança e cortes (R8, R9; CA7, CA9).
-- [ ] T7. Leitura única no site e na API, e PDF sem compras (R10; CA10, CA13).
-- [ ] T7a. Garantia do PM: a importação grava tudo ou nada. Erro em qualquer linha marcada: nenhuma é gravada e a pessoa vê a mensagem de falha. Teste (`import-pdf.test.ts`): falha forçada na linha 150 de 301, zero lançamentos gravados.
-- [ ] T8. Navegador, conta B, varredura de `.pdf` (CA7, CA12, CA14).
-- [ ] T9. Rodar tudo, capturas, spec e inventário `implemented`, PR.
+- [x] T1. Gerador de PDFs fictícios e fatura F (R11; CA1–CA7).
+- [x] T2. Textos com posição e linhas visuais (R1; CA1–CA4).
+- [x] T3. Data e valor (R3, R4; CA6, CA8).
+- [x] T4. Compras, inválidas e duas colunas (R2, R5, R7, R8; CA5, CA6, CA9).
+- [x] T5. Linhas ignoradas e títulos (R6; CA2, CA11, CA15, CA16).
+- [x] T6. Confiança e cortes (R8, R9; CA7, CA9).
+- [x] T7. Leitura única no site e na API, e PDF sem compras (R10; CA10, CA13).
+- [x] T7a. Garantia do PM: a importação grava tudo ou nada. Erro em qualquer linha marcada: nenhuma é gravada e a pessoa vê a mensagem de falha. Teste (`import-pdf.test.ts`): falha forçada na linha 150 de 301, zero lançamentos gravados.
+- [x] T8. Navegador, conta B, varredura de `.pdf` (CA7, CA12, CA14).
+- [x] T9. Rodar tudo, capturas, spec e inventário `implemented`, PR.
 
 ## Riscos
 - **Bancos reais:** os testes são fictícios; posição dos textos varia. Por isso o seu teste com 2 bancos é obrigatório.
