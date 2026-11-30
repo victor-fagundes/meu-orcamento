@@ -107,7 +107,7 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Sair e Excluir conta só no menu de Ajustes, sem repetir na página Conta. Conta fica no grupo Dia a dia.
 - As setas de mês voltam em Orçamento e Lançamentos, como a 042 e a 045 pedem (PM, 30/11/2026; spec própria depois da 051).
 - O "—" do Resumo com filtro de pagamento fica (PM, 30/11/2026).
-- Até a 026, Esqueci a senha confirma "A recuperação de senha por e-mail ainda não está disponível.", igual para todos (PM, 30/11/2026).
+- Até a 026, Esqueci a senha mostra só "A recuperação de senha por e-mail ainda não está disponível." e o botão "Voltar para entrar", sem campo de e-mail (PM, 30/11/2026).
 
 ### D-13 · Larguras e tema
 - Conteúdo limitado a 960 px.
