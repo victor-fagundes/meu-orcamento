@@ -158,3 +158,12 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Editar um lançamento só recalcula o mês quando a data muda (GAP-026): spec 057, entre a 055 e a 056.
 
 *30/11/2026*
+
+### D-18 · Mês ao editar um lançamento
+- Trocar o cartão ou a forma de pagamento sem mudar a data: à vista, mês da data pela regra do pagamento novo; parcela, anda a mesma diferença, sem perder a posição.
+- Mudar a data de uma parcela: mês recalculado só pela data nova (PRD 5.5).
+- Vale também para as parcelas feitas à mão. A criação não muda.
+- Se o fechamento do cartão antigo mudou depois da gravação, a troca de cartão pode errar o mês da parcela: aceito, corrige-se pela data.
+- A 057 inclui a gravação tudo ou nada em "Esta e as próximas" e o 404 ao excluir lançamento de outra conta.
+
+*30/11/2026*
