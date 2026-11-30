@@ -28,11 +28,12 @@ async function abrirPrevia(page: Page, linhas: string[]) {
   await entrar(page);
   await garantirCartao(page);
   await page.goto("/app/ajustes/importar-fatura");
-  await page.locator('select').first().selectOption({ label: CARTAO });
+  await page.getByLabel("Cartão destino *").selectOption({ label: CARTAO });
   await page.locator('input[type="file"]').setInputFiles({
     name: "fatura.pdf",
     mimeType: "application/pdf",
-    buffer: pdfComLinhas(linhas),
+    // O cabeçalho dá texto suficiente para o PDF não ser tratado como imagem.
+    buffer: pdfComLinhas(["Fatura do cartao de credito do banco de teste", ...linhas]),
   });
   await expect(campo(page, 1)).toBeVisible({ timeout: 30_000 });
 }

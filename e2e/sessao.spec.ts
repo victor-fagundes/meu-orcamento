@@ -38,9 +38,10 @@ async function entrar(page: Page) {
   await page.goto("/login");
   await page.locator('input[name="email"]').fill("demo@local.test");
   await page.locator('input[name="password"]').fill("demo1234");
+  const resposta = chamadaDeRenovacao(page);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/app/resumo**");
-  await page.waitForLoadState("networkidle");
+  await resposta;
 }
 
 function chamadaDeRenovacao(page: Page) {
