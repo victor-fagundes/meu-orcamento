@@ -68,7 +68,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | id | title | priority | note |
 |----|-------|----------|------|
 | GAP-012 | Reativar cartão desativado | P2 | Decidido (D-12). Entra na montagem de Ajustes, lote 6 |
-| GAP-013 | Copiar ano anterior de verdade | P2 | Decidido (D-12). Hoje só avisa (`src/domain/plano.ts`). Precisa estar pronto antes de janeiro de 2027 |
+| GAP-013 | Copiar ano anterior de verdade | P2 | Decidido (D-12). Hoje só avisa (`src/domain/plano.ts`). Precisa estar pronto antes de janeiro de 2027; entra logo depois da 056 (PM, 30 nov) |
 | GAP-014 | Estorno do PDF sem escolha de item | P2 | A 016 (AC-902.2) prevê que a pessoa indique o item do estorno; a tela usa 'Outros' ou o primeiro item de receita. |
 
 ## Atualização 2026-11-30
@@ -80,9 +80,12 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-017 | Leitura da fatura em PDF traz uma compra por página | P1 | Confirmado em 30/11 com PDFs fictícios e o leitor real (`fixtures/` não tem PDF). `src/lib/parse-pdf.ts` junta a página inteira em uma linha, e `src/domain/import-pdf.ts` procura uma compra por linha. 6 compras em 1 página: 1 lida; em 2 páginas (3+3): 2 lidas; uma por página: 6 lidas. A linha lida sai errada: data da primeira compra, valor da última e as outras dentro da descrição; com total no fim, o valor lido é o total da fatura (R$ 558,30 = 55830). A confiança mostrada é 100%, então a tela não avisa. O teste atual não pega porque usa texto já com quebras de linha. Falta conferir com uma fatura real. Afeta a 016 (AC-901.1 e AC-902.1). |
 | GAP-018 | Compra sem ano na data da fatura em PDF | P1 | Decidido (D-15): spec 056, logo depois da 055 (PM, 30 nov). A leitura usa o ano atual; em janeiro de 2027, "28/12" viraria dezembro de 2027. Precisa estar pronto antes de janeiro de 2027. |
 | GAP-019 | Duplicata na importação de fatura em PDF | P1 | Decidido (D-15): spec 054, logo depois da 052. A mesma fatura importada duas vezes grava em dobro, e a parcela 2/N da fatura seguinte repete a já lançada. |
-| GAP-020 | Setas de mês em Orçamento e Lançamentos | P2 | Decidido (D-12): voltam, na spec 053, depois da 051 (ordem: 054, 055, 056, 051, 053). A 042 e a 045 pedem; o site só tem setas no Resumo. Ao implementar, tirar o `skip` de "setas de mês no cabeçalho" (`lancamentos.spec.ts`) e trocar os testes que hoje esperam nenhuma seta (`casca.spec.ts` "título sem mês" e `orcamento.spec.ts` "sem setas na página"). |
-| GAP-021 | Campo Valor da prévia da fatura cortado em 390 px | P2 | Em 390 px só aparece o começo do valor ("R$ 1"). Visto em captura de 30/11; já era assim antes da 052. Vai para a 051 ou para o lote 6. |
+| GAP-020 | Setas de mês em Orçamento e Lançamentos | P2 | Decidido (D-12): voltam, na spec 053, depois da 051 (ordem completa no `SPEC_INVENTORY.md`). A 042 e a 045 pedem; o site só tem setas no Resumo. Ao implementar, tirar o `skip` de "setas de mês no cabeçalho" (`lancamentos.spec.ts`) e trocar os testes que hoje esperam nenhuma seta (`casca.spec.ts` "título sem mês" e `orcamento.spec.ts` "sem setas na página"). |
+| GAP-021 | Campo Valor da prévia da fatura cortado e coluna Status fora da tela em 390 px | P2 | A coluna Status só aparece rolando a tabela (visto em 30/11, na 054). Em 390 px só aparece o começo do valor ("R$ 1"). Visto em captura de 30/11; já era assim antes da 052. Vai para a 051 ou para o lote 6. |
 | GAP-022 | Parcela k/N importada sozinha entra no mês errado | P1 | Confirmado em 30/11 com PDFs fictícios e o leitor e a gravação reais. "10/05/2026 LOJA ZETA 02/03 33,33" em cartão com fechamento 20 grava 3333 em 2026-05; o certo é 2026-06. "03/03" também vai para 2026-05; o certo é 2026-07. O mesmo com fechamento 5 (grava 2026-06; o certo é 2026-07) e sem fechamento (grava 2026-05; o certo é 2026-06). "01/03" está certa: 05, 06 e 07. Se a fatura mostra na 2/3 a data do mês (10/06), o mês sai certo. Causa: `lancamentosDaLinha` usa só a data da compra, sem avançar k−1 meses (PRD 5.7). Vira a spec 055, depois da 054 (PM, 30 nov). |
+| GAP-023 | Parcelada que começa na parcela N | P2 | Lançar à mão uma compra parcelada que já vinha sendo paga, começando na parcela N (ex.: 4/10), com as seguintes nos meses certos. Ideia do benchmark do app appim. Entra depois de Copiar ano anterior (GAP-013), antes da 051 (PM, 30 nov). |
+| GAP-024 | Vai sobrar / Vai faltar | P2 | No Resumo, ao lado de "Disponível neste mês", a previsão do fim do mês, usando o planejado ainda não gasto como piso. Ideia do benchmark do app appim. Entra depois do lote 2, antes dos lotes 3 a 8 (PM, 30 nov). |
+| GAP-025 | Duplicatas com a mesma cor das ignoradas na prévia da fatura | P2 | Correção visual: as duplicatas (054) usam o mesmo fundo vermelho das linhas ignoradas. Usar cor neutra ou de atenção (PM, 30 nov). |
 
 ### GAP-015 corrigido em 30 nov 2026
 
@@ -92,3 +95,20 @@ Cinco testes estavam desatualizados ou dependiam de dados que não criavam, e fo
 
 - **Lote 5 (acessibilidade):** título principal do Ano; setinha "›" de Categorias lida junto com o nome do tipo; identificador `conteudo` duplicado; região principal de Ano e Ajustes.
 - **Lote 6 (montagem):** os testes do Resumo que usam o botão "Filtros" vão mudar, porque o botão sai (D-12).
+
+## Depois do app: demais melhorias do benchmark appim
+
+Fonte: análise do appim no Projeto do claude.ai, fora do repositório (PM, 30 nov 2026).
+
+- Mudar fechamento ou vencimento de uma só fatura e "fechar hoje".
+- Ajuste de fatura para bater com o banco.
+- Tela de fatura do cartão.
+- Aviso diário de vencimentos.
+- Importação OFX com conciliação.
+
+Só depois de uma conversa própria do PM:
+
+- Contas a pagar (pago/não pago).
+- Nota de saúde financeira.
+- Espaço familiar.
+- Leitura de notificações do banco.

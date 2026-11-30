@@ -57,9 +57,10 @@ Sem migração. Trava: `SELECT … FOR NO KEY UPDATE` na linha do cartão, filtr
 - **Neon:** a trava é padrão do PostgreSQL, mas o teste roda em PostgreSQL local, não no Neon.
 
 ## Verificação (30/11/2026)
-- PostgreSQL: `embedded-postgres` 18.7.0-beta.19, versão exata, só desenvolvimento. Todas as versões do pacote são beta ou alpha; o PM aceitou a exceção. O Neon usa a 18 por padrão em projetos novos (neon.com/docs, 20/11/2026); a do projeto não foi conferida.
+- PostgreSQL: `embedded-postgres` 18.7.0-beta.19, versão exata, só desenvolvimento. Todas as versões do pacote são beta ou alpha; o PM aceitou. O Neon usa a 18 por padrão (neon.com/docs, 20/11/2026); a do projeto não foi conferida.
 - `npm run test:pg`: 4 de 4. Sem a trava, o CA16 falha (grava em dobro); com `FOR UPDATE`, o lançamento manual e o outro cartão ficam esperando, e os testes falham.
 - CA13 e CA18 têm também o mês das parcelas geradas. Testes de banco da 054 em `src/application/duplicata-fatura.test.ts`.
 - Os testes de navegador rodaram no Chrome instalado: o navegador do Playwright não está nesta máquina.
+- Clique em Confirmar logo após editar se perdia (o botão se movia): corrigido, com testes vistos falhar antes.
 - Não verificado: trava no Neon; aplicativo Android; fatura real (PM). A data da 2/N é testada na 055.
-- Em 390 px, a coluna Status fica fora da tela e a tabela rola; o campo Valor segue cortado (GAP-021).
+- 390 px: ver GAP-021.
