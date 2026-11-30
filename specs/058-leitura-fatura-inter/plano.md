@@ -48,14 +48,14 @@ Sem migração.
 - CA19: suíte completa, tipos, lint e varredura de `.pdf`. Nenhum teste da 006, 050, 052, 054 e 055 pode ser alterado.
 
 ## Tarefas
-- [ ] T1. Fatura I e testes de leitura, falhando (CA1 a CA8).
-- [ ] T2. "+" como estorno (R1, R2; CA2, CA3).
-- [ ] T3. Descrição da parcela e comparação sem a sobra, no mesmo commit (R3, R4; CA4, CA11 a CA14).
-- [ ] T4. Linha com data não some (R5; CA1, CA5, CA7).
-- [ ] T5. Boleto, confiança e vazio (R6, R7; CA1, CA5 a CA8).
-- [ ] T6. Gravação, crédito antigo e mês da parcela (R2, R8; CA9, CA10, CA15 a CA17).
-- [ ] T7. API, outra conta e navegador (CA18, CA19).
-- [ ] T8. `CLAUDE.md` do domínio, inventário (`implemented`), resumo e relatório do que não foi verificado.
+- [x] T1. Fatura I e testes de leitura, falhando (CA1 a CA8).
+- [x] T2. "+" como estorno (R1, R2; CA2, CA3).
+- [x] T3. Descrição da parcela e comparação sem a sobra, no mesmo commit (R3, R4; CA4, CA11 a CA14).
+- [x] T4. Linha com data não some (R5; CA1, CA5, CA7).
+- [x] T5. Boleto, confiança e vazio (R6, R7; CA1, CA5 a CA8).
+- [x] T6. Gravação, crédito antigo e mês da parcela (R2, R8; CA9, CA10, CA15 a CA17).
+- [x] T7. API, outra conta e navegador (CA18, CA19).
+- [x] T8. `CLAUDE.md` do domínio, inventário (`implemented`), resumo e relatório do que não foi verificado.
 
 ## Riscos
 - **Em outros bancos:** "DISNEY + R$ 43,90", com o "+" solto, vira estorno e fica fora por padrão. Aparece com sinal e se corrige no campo Valor.

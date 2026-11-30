@@ -621,15 +621,15 @@ test("055: em 390 px o campo cabe na tela e funciona pelo teclado", async ({ pag
   await expect(campoMes(page)).not.toHaveValue("");
 });
 
-async function abrirI(page: Page, cartao: string) {
+async function abrirI(page: Page, cartao: string, ativas: number) {
   await enviarPdf(page, cartao, FATURA_I);
-  await expect(page.getByText(/confiança 100% · 5 linha\(s\) ativas/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(`confiança 100% · ${ativas} linha(s) ativas`)).toBeVisible({ timeout: 30_000 });
 }
 
 test("058 CA9 e CA11: crédito com + R$ é estorno ignorado; de novo, tudo é duplicata", async ({ page }) => {
   await entrar(page);
   const cartao = await novoCartao(page, 20);
-  await abrirI(page, cartao);
+  await abrirI(page, cartao, 5);
   for (const [i, [, descricao, , , ignorada]] of LINHAS_I.entries()) {
     await expect(linha(page, i + 1).locator(`input[title="${descricao}"]`)).toHaveValue(descricao);
     if (ignorada) await expect(situacao(page, i + 1)).toHaveText("Ignorada");
@@ -642,7 +642,7 @@ test("058 CA9 e CA11: crédito com + R$ é estorno ignorado; de novo, tudo é du
   expect(junho.map((l) => l.descricao).sort()).toEqual(["LOJA ETA", "LOJA ZETA", "MERCADO ALFA", "PADARIA BETA"]);
   expect(junho.reduce((total, l) => total + l.valorCentavos, 0)).toBe(24928);
 
-  await abrirI(page, cartao);
+  await abrirI(page, cartao, 1);
   await expect(page.getByText("4 compras desta fatura já estão neste cartão e vieram desmarcadas.")).toBeVisible();
   await confirmar(page);
   await expect(page.getByText("PDF: importados 0 · ignorados 7 · rejeitados 0 · duplicatas 4")).toBeVisible();
@@ -651,8 +651,11 @@ test("058 CA9 e CA11: crédito com + R$ é estorno ignorado; de novo, tudo é du
 test("058 CA10: como receita, o crédito é gravado uma vez", async ({ page }) => {
   await entrar(page);
   const cartao = await novoCartao(page, 20);
-  for (const relatorio of ["importados 7 · ignorados 6 · rejeitados 0", "importados 0 · ignorados 6 · rejeitados 0 · duplicatas 5"]) {
-    await abrirI(page, cartao);
+  for (const [ativas, relatorio] of [
+    [5, "importados 7 · ignorados 6 · rejeitados 0"],
+    [0, "importados 0 · ignorados 6 · rejeitados 0 · duplicatas 5"],
+  ] as const) {
+    await abrirI(page, cartao, ativas);
     await page.getByLabel("Estornos").selectOption("R");
     await confirmar(page);
     await expect(page.getByText(`PDF: ${relatorio}`, { exact: true })).toBeVisible();

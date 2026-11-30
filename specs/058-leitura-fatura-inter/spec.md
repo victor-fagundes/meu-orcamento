@@ -1,6 +1,6 @@
 # 058 · Leitura da fatura do Inter em PDF
 
-Status: ready · Ready: PM, 2026-11-30 · Criada, conferida e ajustada pelo PM (aprovação do plano): 2026-11-30 · Depende de: 016, 050, 052, 054, 055 · Origem: GAP-028 · História: MO-902, MO-903 (PRD 5.11 e 5.13)
+Status: implemented · Ready: PM, 2026-11-30 · Criada, conferida e ajustada pelo PM (aprovação do plano): 2026-11-30 · Depende de: 016, 050, 052, 054, 055 · Origem: GAP-028 · História: MO-902, MO-903 (PRD 5.11 e 5.13)
 
 ## Objetivo
 Quem importa a fatura do Inter vê o crédito como estorno, as parcelas com a descrição limpa e o boleto ignorado na prévia. Hoje o crédito é gravado como gasto.
@@ -43,33 +43,33 @@ PDF no formato do Inter, gerado pelo teste (052, R11), com dados inventados.
 Leitor e gravação reais, banco vazio salvo indicação, cartão com fechamento 20.
 
 Leitura:
-- [ ] **CA1.** I: as 11 linhas da tabela, na ordem, com data, descrição e centavos; título sem linha; só 4 compras e 1 estorno fora das ignoradas; confiança 100% (R1 a R3, R5 a R7).
-- [ ] **CA2.** I com data, descrição, "+", "R$" e valor em textos separados e fora de ordem: mesmo resultado (R1).
-- [ ] **CA3.** "+ R$ 179,00" e "+R$ 179,00", depois de "MANUAL ": estorno de 17900, "MANUAL". "DISNEY + 43,90", "DISNEY R$ +43,90", "DISNEY+ R$ 43,90" e "DISNEY+ - R$ 43,90": compra de 4390, "DISNEY". "LOJA - R$ 20,00" continua compra e "LOJA R$ -20,00", estorno de 2000. Igual em fatura sem nome de banco (R1).
-- [ ] **CA4.** Cada forma da R3 dá "LOJA ZETA" e 3/12. "LOJA (Parcela )" e "CURSO PARCELA UNICA", à vista, não mudam (R3).
-- [ ] **CA5.** Em I, sob "Recibo do Pagador", "28/06/2026 BOLETO 249,28" e "16/06/2026 LOJA 12345" aparecem ignoradas, com 24928 e sem valor, e não são gravadas. Marcar e corrigir a LOJA para "55,30" grava 5530. Com "Ficha de Compensação" ou uma linha digitável inventada no lugar do título, sem essas linhas: igual ao CA1 (R5, R6).
-- [ ] **CA6.** Em I, "16 de jun. 2026 LOJA 12345" na página 3 aparece como "Valor inválido", com confiança 83% (R6, R7).
-- [ ] **CA7.** Só a página 1 de I: 3 linhas ignoradas e confiança 0%; confirmar grava 0. Só título, linha digitável e rodapé, sem data: mensagem da 052 (R10) no site e na API (400) (R5, R7).
-- [ ] **CA8.** Sem nome do Inter, "Recibo do Pagador" não ignora a compra "10/05/2026 LOJA 20,00", abaixo dele: fica ativa, com 2000 (R6).
+- [x] **CA1.** I: as 11 linhas da tabela, na ordem, com data, descrição e centavos; título sem linha; só 4 compras e 1 estorno fora das ignoradas; confiança 100% (R1 a R3, R5 a R7).
+- [x] **CA2.** I com data, descrição, "+", "R$" e valor em textos separados e fora de ordem: mesmo resultado (R1).
+- [x] **CA3.** "+ R$ 179,00" e "+R$ 179,00", depois de "MANUAL ": estorno de 17900, "MANUAL". "DISNEY + 43,90", "DISNEY R$ +43,90", "DISNEY+ R$ 43,90" e "DISNEY+ - R$ 43,90": compra de 4390, "DISNEY". "LOJA - R$ 20,00" continua compra e "LOJA R$ -20,00", estorno de 2000. Igual em fatura sem nome de banco (R1).
+- [x] **CA4.** Cada forma da R3 dá "LOJA ZETA" e 3/12. "LOJA (Parcela )" e "CURSO PARCELA UNICA", à vista, não mudam (R3).
+- [x] **CA5.** Em I, sob "Recibo do Pagador", "28/06/2026 BOLETO 249,28" e "16/06/2026 LOJA 12345" aparecem ignoradas, com 24928 e sem valor, e não são gravadas. Marcar e corrigir a LOJA para "55,30" grava 5530. Com "Ficha de Compensação" ou uma linha digitável inventada no lugar do título, sem essas linhas: igual ao CA1 (R5, R6).
+- [x] **CA6.** Em I, "16 de jun. 2026 LOJA 12345" na página 3 aparece como "Valor inválido", com confiança 83% (R6, R7).
+- [x] **CA7.** Só a página 1 de I: 3 linhas ignoradas e confiança 0%; confirmar grava 0. Só título, linha digitável e rodapé, sem data: mensagem da 052 (R10) no site e na API (400) (R5, R7).
+- [x] **CA8.** Sem nome do Inter, "Recibo do Pagador" não ignora a compra "10/05/2026 LOJA 20,00", abaixo dele: fica ativa, com 2000 (R6).
 
 Gravação:
-- [ ] **CA9.** I no cartão, Estornos em "Ignorar": MANUAL aparece "−R$ 179,00"; grava 6 lançamentos, soma 28928, todos em item de despesa; relatório 6 importados e 7 ignorados. MERCADO, ZETA e PADARIA em 2026-06; ETA, três de 2000, em 06, 07 e 08. Nenhuma descrição com "Parcela" (R2, R3).
-- [ ] **CA10.** I com "Importar como receita": os 6 do CA9 e uma receita de 17900 em 2026-06; PAGAMENTO não é gravado. Marcar PAGAMENTO com "Ignorar" também não o grava (R2).
+- [x] **CA9.** I no cartão, Estornos em "Ignorar": MANUAL aparece "−R$ 179,00"; grava 6 lançamentos, soma 28928, todos em item de despesa; relatório 6 importados e 7 ignorados. MERCADO, ZETA e PADARIA em 2026-06; ETA, três de 2000, em 06, 07 e 08. Nenhuma descrição com "Parcela" (R2, R3).
+- [x] **CA10.** I com "Importar como receita": os 6 do CA9 e uma receita de 17900 em 2026-06; PAGAMENTO não é gravado. Marcar PAGAMENTO com "Ignorar" também não o grava (R2).
 
 Duplicata (054):
-- [ ] **CA11.** Depois do CA9, importar I de novo: 4 duplicatas, grava 0, ficam 6. Depois do CA10, com receita: 5 duplicatas, grava 0, ficam 7 (R2).
-- [ ] **CA12.** Dadas no cartão "LOJA ZETA (Parcela )" 3/12 de 3333 e as três "LOJA ETA (Parcela )" de 2000, como o leitor antigo gravava: em I, ZETA e ETA são duplicatas; grava MERCADO e PADARIA, soma 19595, e as descrições antigas não mudam (R4, R8).
-- [ ] **CA13.** No CA12, a fatura seguinte com "13 de jun. 2026 LOJA ETA (Parcela 02 de 03) - R$ 20,00" e MERCADO em 10 de jul.: a 02/03 é duplicata; com a data impressa 13 de jul., também. Com 20,03 (3 centavos, limite 2) não é (R4).
-- [ ] **CA14.** "LOJA ETA (Parcela )" à vista, de 2000 em 13/06/2026, não torna duplicata "LOJA ETA" à vista, nem a 1/3 de I (R4).
-- [ ] **CA15.** Dado "MANUAL" de 17900 em 11/06/2026, gravado como gasto no cartão: em I o estorno não é duplicata; com "Ignorar", o gasto antigo continua igual e nenhuma receita é criada (R2, R8).
+- [x] **CA11.** Depois do CA9, importar I de novo: 4 duplicatas, grava 0, ficam 6. Depois do CA10, com receita: 5 duplicatas, grava 0, ficam 7 (R2).
+- [x] **CA12.** Dadas no cartão "LOJA ZETA (Parcela )" 3/12 de 3333 e as três "LOJA ETA (Parcela )" de 2000, como o leitor antigo gravava: em I, ZETA e ETA são duplicatas; grava MERCADO e PADARIA, soma 19595, e as descrições antigas não mudam (R4, R8).
+- [x] **CA13.** No CA12, a fatura seguinte com "13 de jun. 2026 LOJA ETA (Parcela 02 de 03) - R$ 20,00" e MERCADO em 10 de jul.: a 02/03 é duplicata; com a data impressa 13 de jul., também. Com 20,03 (3 centavos, limite 2) não é (R4).
+- [x] **CA14.** "LOJA ETA (Parcela )" à vista, de 2000 em 13/06/2026, não torna duplicata "LOJA ETA" à vista, nem a 1/3 de I (R4).
+- [x] **CA15.** Dado "MANUAL" de 17900 em 11/06/2026, gravado como gasto no cartão: em I o estorno não é duplicata; com "Ignorar", o gasto antigo continua igual e nenhuma receita é criada (R2, R8).
 
 Mês da parcela (055):
-- [ ] **CA16.** Só ZETA e MANUAL: o estorno não é referência; a prévia pede o "Mês desta fatura", de abril a julho. Com junho, 3333 em 2026-06 (R2).
-- [ ] **CA17.** I com "+" no valor de ZETA e "Importar como receita": receita de 3333, 3/12, em 2026-06 (R1, R2).
+- [x] **CA16.** Só ZETA e MANUAL: o estorno não é referência; a prévia pede o "Mês desta fatura", de abril a julho. Com junho, 3333 em 2026-06 (R2).
+- [x] **CA17.** I com "+" no valor de ZETA e "Importar como receita": receita de 3333, 3/12, em 2026-06 (R1, R2).
 
 Site, API e outra conta:
-- [ ] **CA18.** A API lê e grava I como no CA1 e no CA9. Importar I na conta B, depois de A: sem duplicata, grava 6; A não muda. B usando o cartão de A: 404, nada gravado.
-- [ ] **CA19.** Navegador: CA9, CA10 e CA11. Testes da 006, 050, 052, 054 e 055 passam sem mudar resultado; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha; nenhum `.pdf` no repositório.
+- [x] **CA18.** A API lê e grava I como no CA1 e no CA9. Importar I na conta B, depois de A: sem duplicata, grava 6; A não muda. B usando o cartão de A: 404, nada gravado.
+- [x] **CA19.** Navegador: CA9, CA10 e CA11. Testes da 006, 050, 052, 054 e 055 passam sem mudar resultado; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha; nenhum `.pdf` no repositório.
 
 ## Telas
 - Artboard: Importar fatura não tem. Nada muda na aparência.
