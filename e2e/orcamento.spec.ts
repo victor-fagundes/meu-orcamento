@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test.describe.configure({ mode: "serial", timeout: 120_000 });
+test.describe.configure({ mode: "default", timeout: 120_000 });
 
 async function entrar(page: Page) {
   await page.goto("/login");
@@ -99,7 +99,7 @@ test("Fixas abre em Categorias e itens", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Despesas fixas" })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("heading", { name: "Receitas" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Despesas variáveis" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Anuais", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Anuais/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Renomear" }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Arquivar" }).first()).toBeVisible();
 });

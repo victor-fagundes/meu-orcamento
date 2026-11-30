@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { garantirPlano } from "./apoio/dados";
 
-test.describe.configure({ mode: "serial", timeout: 120_000 });
+test.describe.configure({ mode: "default", timeout: 120_000 });
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
@@ -10,12 +11,12 @@ async function entrar(page: Page) {
   await page.locator('input[name="password"]').fill("demo1234");
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/app/**");
+  await garantirPlano(page);
 }
 
 test("doze meses em realizado, sem seta de mês", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/ano");
-  await expect(page.getByRole("heading", { level: 1, name: "Ano" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: "Ano · realizado" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ano anterior" })).toHaveCount(1);

@@ -5,9 +5,8 @@ import { Banner, Botao, Campo } from "@meu-orcamento/design-system";
 import {
   FRASE_FALHA,
   FRASE_LINK_CONVITE,
-  FRASE_LINK_PRAZO,
+  FRASE_LINK_INDISPONIVEL,
   emailAparado,
-  fraseLinkEnviado,
   mensagemEmail,
   respostaIncompleta,
 } from "@/domain/entrada";
@@ -17,7 +16,7 @@ import { EntradaMoldura } from "@/components/entrada-moldura";
 export function EsqueciSenhaForm() {
   const [email, setEmail] = useState("");
   const [erroEmail, setErroEmail] = useState<string | undefined>();
-  const [enviado, setEnviado] = useState<string | null>(null);
+  const [enviado, setEnviado] = useState(false);
   const [falha, setFalha] = useState(false);
   const [pendente, setPendente] = useState(false);
 
@@ -38,7 +37,7 @@ export function EsqueciSenhaForm() {
         setFalha(true);
         return;
       }
-      setEnviado(emailAparado(atual));
+      setEnviado(true);
     } catch {
       setPendente(false);
       setFalha(true);
@@ -48,16 +47,11 @@ export function EsqueciSenhaForm() {
   if (enviado) {
     return (
       <EntradaMoldura>
-        {falha ? <Banner tipo="erro">{FRASE_FALHA}</Banner> : null}
-        <Banner tipo="atencao">{fraseLinkEnviado(enviado)}</Banner>
-        <h1>Verifique seu e-mail</h1>
-        <p className="mo-entrada__texto">{FRASE_LINK_PRAZO}</p>
+        <h1>Esqueci a senha</h1>
+        <Banner tipo="atencao">{FRASE_LINK_INDISPONIVEL}</Banner>
         <a className="mo-entrada__link mo-entrada__centro" href="/login">
           Voltar para entrar
         </a>
-        <Botao variante="texto" onPress={() => void enviar(enviado)} disabled={pendente}>
-          Reenviar link
-        </Botao>
       </EntradaMoldura>
     );
   }

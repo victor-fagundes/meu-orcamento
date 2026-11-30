@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test.describe.configure({ mode: "serial", timeout: 90_000 });
+test.describe.configure({ mode: "default", timeout: 90_000 });
 
 const AREAS = [
   ["Resumo", "/app/resumo"],
@@ -42,7 +42,7 @@ test("cinco áreas e sessão anônima", async ({ page, browser }) => {
   await expect(barra.getByRole("button")).toHaveText(AREAS.map(([nome]) => nome));
   for (const [nome, endereco] of AREAS) {
     await barra.getByRole("button", { name: nome }).click();
-    const destino = nome === "Ajustes" ? /\/app\/ajustes\/categorias$/ : new RegExp(`${endereco}$`);
+    const destino = nome === "Ajustes" ? /\/app\/ajustes\/categorias$/ : new RegExp(`${endereco}(\\?mes=\\d{4}-\\d{2})?$`);
     await expect(page).toHaveURL(destino, { timeout: 20_000 });
     await expect(barra.getByRole("button", { name: nome })).toHaveAttribute("aria-current", "page");
     await expect(barra.locator('[aria-current="page"]')).toHaveCount(1);
@@ -78,7 +78,7 @@ test("lateral no largo e inferior no estreito", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(1);
   await page.setViewportSize({ width: 1280, height: 800 });
   await barra.getByRole("button", { name: "Orçamento" }).click();
-  await expect(page).toHaveURL(/\/app\/orcamento$/);
+  await expect(page).toHaveURL(/\/app\/orcamento\?mes=\d{4}-\d{2}$/);
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(barra.getByRole("button", { name: "Orçamento" })).toHaveAttribute("aria-current", "page");
 });

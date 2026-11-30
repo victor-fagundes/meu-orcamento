@@ -31,6 +31,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, decisões
 - **Ajustes:** grupo Dia a dia (Conta, Categorias e itens, Cartões, Limites de alerta, Itens arquivados) e grupo Dados e arquivos (Importar planilha, Importar fatura, Exportar, Dados de exemplo). Simulador de competência sai do menu. Excluir conta e Sair da conta no fim, só no menu. Sair sempre com confirmação. Categorias fica dentro de Ajustes. [047, D-12]
 - **Cartões:** desativado pode ser reativado pela lista de inativos. [D-12]
 - **Entrada:** Entrar, Criar conta, Esqueci a senha, sessão expirada (com o e-mail já preenchido). Duas colunas a partir de 960 px. [048, D-12, D-13]
+- **Mês:** setas "Mês anterior" e "Próximo mês" em Resumo, Orçamento e Lançamentos; hoje só no Resumo, voltam na spec 053. No Resumo, filtro de pagamento mostra "—" no disponível e no planejado. [042, 043, 045, D-12]
 - **Tema:** Claro (padrão), Escuro ou Sistema, guardado no navegador. O escuro é proposta, a validar depois do claro. [047, D-13]
 
 ## Alertas
@@ -48,7 +49,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, decisões
 ## Conta e acesso
 - Senha com no mínimo 8 caracteres. Credencial errada mostra uma frase só, sem dizer qual campo falhou. [048]
 - Sessão dura 30 dias e, quando usada, renova se já passaram 24 horas da última renovação. [D-12, spec 050]
-- Esqueci a senha não revela se o e-mail tem conta. Link por e-mail (Brevo gratuito), vale 30 minutos e funciona uma vez; página de nova senha. Hoje não funciona em produção. [048, spec 026]
+- Esqueci a senha não revela se o e-mail tem conta. Link por e-mail (Brevo gratuito), vale 30 minutos e funciona uma vez; página de nova senha. Até a 026, a confirmação diz "A recuperação de senha por e-mail ainda não está disponível.", igual para todos. [D-12, 048, spec 026]
 - Recurso de outra conta responde 404. [001]
 
 ## Visual
