@@ -19,6 +19,10 @@ export type PdfPreviewRow = {
   ignore: boolean;
   itemId: string | null;
   itemHint: string;
+  /** já existe no cartão escolhido (054) */
+  duplicata?: boolean;
+  /** a pessoa pediu para importar a duplicata mesmo assim (054, R6) */
+  importarDuplicata?: boolean;
   /** texto digitado enquanto o valor é inválido */
   textoValor?: string;
   erroValor?: string;

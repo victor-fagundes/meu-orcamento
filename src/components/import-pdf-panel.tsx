@@ -1,8 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { formatarBRL } from "@meu-orcamento/design-system";
-import { confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Banner, formatarBRL } from "@meu-orcamento/design-system";
+import { compararFaturaAction, confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
+import {
+  alternarLinha,
+  ERRO_COMPARACAO,
+  linhaMarcada,
+  marcarDuplicatas,
+  resumoDuplicatas,
+  semMarca,
+} from "@/domain/duplicata-fatura";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { aplicarData, aplicarValor, textoDoValor, valorComSinal } from "@/domain/import-pdf-valor";
 import { FileField } from "@/components/file-field";
@@ -18,11 +26,58 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   const [issuer, setIssuer] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
   const [preview, setPreview] = useState<PdfPreviewRow[] | null>(null);
+  const [comparando, setComparando] = useState(false);
+  const [erroComparacao, setErroComparacao] = useState(false);
+  const [outroCartao, setOutroCartao] = useState<string | null>(null);
+  // A prévia mais nova, para o clique em Confirmar logo depois de sair de um campo.
+  const previaAtual = useRef<PdfPreviewRow[] | null>(null);
+  const vezDaComparacao = useRef(0);
+  const comparacao = useRef<Promise<boolean>>(Promise.resolve(true));
+  const descricaoMudou = useRef(false);
   const [rascunho, setRascunho] = useState<{ n: number; texto: string } | null>(null);
   const [report, setReport] = useState<string | null>(null);
 
+  function guardarPrevia(rows: PdfPreviewRow[] | null) {
+    previaAtual.current = rows;
+    setPreview(rows);
+  }
+
+  function fecharPrevia() {
+    vezDaComparacao.current += 1;
+    guardarPrevia(null);
+    setComparando(false);
+    setErroComparacao(false);
+    setOutroCartao(null);
+  }
+
+  function comparar(rows: PdfPreviewRow[], cartao: string) {
+    vezDaComparacao.current += 1;
+    const vez = vezDaComparacao.current;
+    setComparando(true);
+    comparacao.current = compararFaturaAction({ cartaoId: cartao, preview: rows })
+      .catch(() => ({ ok: false as const, error: ERRO_COMPARACAO }))
+      .then((res) => {
+        // Resposta velha: vale a comparação mais nova.
+        if (vez !== vezDaComparacao.current) return false;
+        setComparando(false);
+        setErroComparacao(!res.ok);
+        setOutroCartao(res.ok ? res.outroCartao : null);
+        if (res.ok && previaAtual.current) guardarPrevia(marcarDuplicatas(previaAtual.current, res.duplicatas));
+        return res.ok;
+      });
+  }
+
+  /** Espera a comparação mais nova. false quando ela falhou. */
+  async function comparacaoPronta(): Promise<boolean> {
+    for (;;) {
+      const vez = vezDaComparacao.current;
+      const ok = await comparacao.current;
+      if (vez === vezDaComparacao.current) return ok;
+    }
+  }
+
   function reset() {
-    setPreview(null);
+    fecharPrevia();
     setRascunho(null);
     setIssuer(null);
     setConfidence(null);
@@ -31,12 +86,36 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   }
 
   function updateRow(n: number, patch: Partial<PdfPreviewRow>) {
-    setPreview((prev) => prev?.map((r) => (r.n === n ? { ...r, ...patch } : r)) ?? null);
+    const rows = previaAtual.current;
+    if (rows) guardarPrevia(rows.map((r) => (r.n === n ? { ...r, ...patch } : r)));
   }
 
   function replaceRow(nova: PdfPreviewRow) {
-    setPreview((prev) => prev?.map((r) => (r.n === nova.n ? nova : r)) ?? null);
+    const rows = previaAtual.current;
+    if (rows) guardarPrevia(rows.map((r) => (r.n === nova.n ? nova : r)));
   }
+
+  /** Linha editada: perde a marca e a fatura é comparada de novo (054, R6). */
+  function editarLinha(nova: PdfPreviewRow) {
+    replaceRow(semMarca(nova));
+    if (previaAtual.current) comparar(previaAtual.current, cartaoId);
+  }
+
+  function trocarCartao(id: string) {
+    setCartaoId(id);
+    const rows = previaAtual.current?.map(semMarca);
+    if (!rows) return;
+    guardarPrevia(rows);
+    comparar(rows, id);
+  }
+
+  const duplicatas = preview?.filter((r) => r.duplicata && r.ok && !r.ignore && (!r.estorno || estornoMode === "R")).length ?? 0;
+  // Durante a comparação vale o resumo anterior: nada some nem aparece e move o botão.
+  const [resumoFixo, setResumoFixo] = useState(0);
+  useEffect(() => {
+    if (!comparando) setResumoFixo(duplicatas);
+  }, [comparando, duplicatas]);
+  const noResumo = comparando ? resumoFixo : duplicatas;
 
   return (
     <section className="aj-block" style={{ marginTop: 16 }}>
@@ -49,7 +128,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
         <p className="sheet-error">Cadastre um cartão acima antes de importar a fatura.</p>
       ) : (
         <>
-          <MdSelect label="Cartão destino *" value={cartaoId} onChange={setCartaoId}>
+          <MdSelect label="Cartão destino *" value={cartaoId} disabled={pending} onChange={trocarCartao}>
             {cartoes.map((c) => (
               <MdOption key={c.id} value={c.id}>
                 {c.apelido}
@@ -70,12 +149,13 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                 const res = await parsePdfFaturaAction(fd);
                 if (!res.ok) {
                   setError(res.error);
-                  setPreview(null);
+                  fecharPrevia();
                   return;
                 }
                 setIssuer(res.issuer);
                 setConfidence(res.confidence);
-                setPreview(res.preview);
+                guardarPrevia(res.preview);
+                comparar(res.preview, cartaoId);
               });
             }}
           />
@@ -86,12 +166,31 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
         <div style={{ marginTop: 12 }}>
           <p className="aj-msg">
             Emissor: {issuer} · confiança {confidence}% ·{" "}
-            {preview.filter((r) => r.ok && !r.ignore).length} linha(s) ativas
+            {preview.filter(linhaMarcada).length} linha(s) ativas
           </p>
           {(confidence ?? 100) < 70 ? (
             <p className="sheet-error" role="alert">
               Confiança baixa — revise cada linha antes de confirmar.
             </p>
+          ) : null}
+
+          {erroComparacao || noResumo > 0 || outroCartao ? (
+            <div className="imp-avisos">
+              {erroComparacao ? (
+                <>
+                  <Banner tipo="erro">{ERRO_COMPARACAO}</Banner>
+                  <MdOutlinedButton disabled={pending} onClick={() => comparar(preview, cartaoId)}>
+                    Tentar de novo
+                  </MdOutlinedButton>
+                </>
+              ) : null}
+              {noResumo > 0 ? <Banner tipo="info">{resumoDuplicatas(noResumo)}</Banner> : null}
+              {outroCartao ? (
+                <Banner tipo="atencao">
+                  {`Todas as compras desta fatura já estão no cartão ${outroCartao}. Confira o cartão antes de confirmar.`}
+                </Banner>
+              ) : null}
+            </div>
           ) : null}
 
           <MdSelect
@@ -117,14 +216,14 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
               </thead>
               <tbody>
                 {preview.map((r) => (
-                  <tr key={r.n} className={r.ok && !r.ignore ? "ok" : "er"}>
+                  <tr key={r.n} className={linhaMarcada(r) ? "ok" : "er"}>
                     <td>
                       <input
                         type="checkbox"
                         title="Importar"
-                        checked={!r.ignore && r.ok}
+                        checked={linhaMarcada(r)}
                         disabled={!r.ok}
-                        onChange={(e) => updateRow(r.n, { ignore: !e.target.checked })}
+                        onChange={(e) => replaceRow(alternarLinha(r, e.target.checked))}
                       />
                     </td>
                     <td>
@@ -133,7 +232,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         type="date"
                         value={r.dt || ""}
                         onChange={(e) =>
-                          replaceRow(aplicarData(r, e.target.value || null))
+                          editarLinha(aplicarData(r, e.target.value || null))
                         }
                       />
                     </td>
@@ -142,7 +241,16 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         className="imp-inline"
                         value={r.desc}
                         title={r.desc}
-                        onChange={(e) => updateRow(r.n, { desc: e.target.value })}
+                        onChange={(e) => {
+                          descricaoMudou.current = true;
+                          updateRow(r.n, { desc: e.target.value });
+                        }}
+                        onBlur={() => {
+                          if (!descricaoMudou.current) return;
+                          descricaoMudou.current = false;
+                          const atual = previaAtual.current?.find((linha) => linha.n === r.n);
+                          if (atual) editarLinha(atual);
+                        }}
                       />
                       <span className="aj-help">{r.itemHint}</span>
                     </td>
@@ -156,7 +264,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         onChange={(e) => setRascunho({ n: r.n, texto: e.target.value })}
                         onBlur={() => {
                           if (rascunho?.n !== r.n) return;
-                          if (rascunho.texto !== textoDoValor(r)) replaceRow(aplicarValor(r, rascunho.texto));
+                          if (rascunho.texto !== textoDoValor(r)) editarLinha(aplicarValor(r, rascunho.texto));
                           setRascunho(null);
                         }}
                       />
@@ -180,18 +288,21 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
           </div>
 
           <MdFilledButton
+            saiDoCampoNoClique
             style={{ marginTop: 12 }}
             disabled={
               pending ||
               !cartaoId ||
+              erroComparacao ||
               ((confidence ?? 100) < 70 &&
                 preview.some((r) => r.ok && !r.ignore && !r.dt))
             }
             onClick={() => {
               start(async () => {
+                if (!(await comparacaoPronta()) || !previaAtual.current) return;
                 const res = await confirmPdfImportAction({
                   cartaoId,
-                  preview,
+                  preview: previaAtual.current,
                   estornoMode,
                 });
                 if (!res.ok) {
@@ -199,14 +310,19 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                   return;
                 }
                 setReport(
-                  `PDF: importados ${res.imported} · ignorados ${res.skipped} · rejeitados ${res.rejected}`,
+                  `PDF: importados ${res.imported} · ignorados ${res.skipped} · rejeitados ${res.rejected}${res.duplicates > 0 ? ` · duplicatas ${res.duplicates}` : ""}`,
                 );
-                setPreview(null);
+                fecharPrevia();
               });
             }}
           >
             Confirmar importação do PDF
           </MdFilledButton>
+          {comparando ? (
+            <p className="aj-msg" role="status">
+              Comparando com os lançamentos já gravados…
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -224,5 +340,6 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
 function statusDaLinha(row: PdfPreviewRow): string {
   if (row.ignore || row.erroValor) return "Ignorada";
   if (!row.ok) return row.why ?? "Ignorada";
+  if (row.duplicata) return row.importarDuplicata ? "Duplicata · será importada" : "Duplicata";
   return formatarBRL(valorComSinal(row));
 }

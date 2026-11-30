@@ -49,6 +49,7 @@ body {
 .imp-sheet-chips, .imp-map { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .imp-map .mo-select, .imp-sheet-chips .mo-botao { flex: 1 1 180px; }
 .ano-scroll { overflow: auto; }
+.imp-avisos { display: grid; gap: var(--space-3); margin: var(--space-3) 0; }
 .imp-tbl { width: 100%; border-collapse: collapse; }
 .imp-tbl th, .imp-tbl td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--md-line); vertical-align: top; }
 .imp-tbl tr.er { background: var(--md-error-bg); }
