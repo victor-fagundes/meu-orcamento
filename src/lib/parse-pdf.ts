@@ -1,6 +1,6 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { detectPdfScan } from "@/domain/import-pdf";
+import type { TextoPdf } from "@/domain/pdf-linhas";
 
 /** Caminho de arquivo. O bundle da Vercel apaga `require.resolve`. */
 function pdfWorkerHref() {
@@ -12,8 +12,8 @@ function pdfWorkerHref() {
 export const MAX_PDF_BYTES = 4 * 1024 * 1024;
 
 export type PdfExtractResult =
-  | { ok: true; text: string; pages: number }
-  | { ok: false; error: string; scan?: boolean };
+  | { ok: true; paginas: TextoPdf[][]; pages: number }
+  | { ok: false; error: string };
 
 /**
  * Extrai texto de PDF selecionável via pdf.js (em memória; não persiste arquivo).
@@ -29,26 +29,23 @@ export async function extractPdfText(buf: ArrayBuffer): Promise<PdfExtractResult
       isEvalSupported: false,
     });
     const pdf = await loadingTask.promise;
-    let text = "";
+    const paginas: TextoPdf[][] = [];
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
+      const viewport = page.getViewport({ scale: 1 });
       const tc = await page.getTextContent();
-      const line = tc.items
-        .map((it) => ("str" in it ? String((it as { str: string }).str) : ""))
-        .join(" ");
-      text += line + "\n";
+      const textos: TextoPdf[] = [];
+      for (const item of tc.items) {
+        if (!("str" in item) || item.str.trim() === "") continue;
+        // Posição já com a rotação da página; y cresce de cima para baixo.
+        const [a, b, c, d, x, y] = pdfjs.Util.transform(viewport.transform, item.transform) as number[];
+        if (Math.abs(b!) > Math.abs(a!)) continue; // texto de lado, na margem
+        textos.push({ texto: item.str, x: x!, y: y!, largura: item.width, altura: Math.hypot(c!, d!) || item.height });
+      }
+      paginas.push(textos);
     }
 
-    if (detectPdfScan(text)) {
-      return {
-        ok: false,
-        scan: true,
-        error:
-          "Este PDF parece ser uma imagem. Baixe o PDF original no app do banco (com texto selecionável) ou lance manualmente.",
-      };
-    }
-
-    return { ok: true, text, pages: pdf.numPages };
+    return { ok: true, paginas, pages: pdf.numPages };
   } catch (e) {
     return {
       ok: false,

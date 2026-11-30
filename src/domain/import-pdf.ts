@@ -1,4 +1,5 @@
-import { parseDateCell, parseMoneyCellToCents } from "./import-planilha";
+import { comprasDaLinha, descricaoNaoECompra, tituloDeFaturasSeguintes, type CompraLida } from "./pdf-compras";
+import { iniciosDeColuna, linhasDaPagina, separarColunas, type TextoPdf } from "./pdf-linhas";
 
 export type PdfIssuer = "inter" | "nubank" | "itau" | "bradesco" | "c6" | "generico";
 
@@ -14,7 +15,7 @@ export type PdfPreviewRow = {
   parcelaN: number | null;
   parcelaTotal: number | null;
   estorno: boolean;
-  /** escolha da pessoa; linha inválida fica fora por `ok` */
+  /** a leitura marca o que não é compra (052, R6); depois, só a pessoa muda. Linha inválida fica fora por `ok` */
   ignore: boolean;
   itemId: string | null;
   itemHint: string;
@@ -23,13 +24,10 @@ export type PdfPreviewRow = {
   erroValor?: string;
 };
 
-const SKIP_RE =
-  /total|saldo|pagamento|limite|fatura|demonstrativo|juros|iof|encargos|vencimento|mínimo|minimo|anuidade|cet\b|resumo|per[ií]odo/i;
+export const ERRO_SEM_COMPRAS = "Nenhuma compra encontrada neste PDF. Confira o arquivo ou lance manualmente.";
 
-const LINE_RE =
-  /^(\d{2}[\/\-]\d{2}(?:[\/\-]\d{2,4})?)\s+(.+?)\s+([\d.,]+-?)\s*$/;
-const LINE_RE_LOOSE =
-  /(\d{2}[\/\-]\d{2}(?:[\/\-]\d{2,4})?)\s+(.+?)\s+([\d.,]+-?)\s*$/;
+export const ERRO_PDF_IMAGEM =
+  "Este PDF parece ser uma imagem. Baixe o PDF original no app do banco (com texto selecionável) ou lance manualmente.";
 
 const PARC_RE =
   /(?:parc\.?\s*)?(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/i;
@@ -78,90 +76,67 @@ export function suggestItemHint(desc: string): string {
   return "Importado";
 }
 
-/**
- * Extrai linhas de compra de texto de fatura (genérico + pequenos ajustes por emissor).
- * Valores em centavos. Não grava nada.
- */
-export function buildPdfPreview(text: string): {
-  issuer: PdfIssuer;
-  rows: PdfPreviewRow[];
-  confidence: number;
-} {
-  const issuer = detectPdfIssuer(text);
-  const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
+type CompraNaPagina = CompraLida & { faturaSeguinte: boolean };
 
-  const rows: PdfPreviewRow[] = [];
-  let considered = 0;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (SKIP_RE.test(line) && !/\d{2}[\/\-]\d{2}/.test(line)) continue;
-
-    const m = line.match(LINE_RE) || line.match(LINE_RE_LOOSE);
-    if (!m) continue;
-    considered += 1;
-
-    const rawDate = m[1]!;
-    let desc = m[2]!.replace(/\s+/g, " ").trim();
-    const rawVal = m[3]!;
-    const negative = /-$/.test(rawVal) || rawVal.trim().startsWith("-");
-    const valCents = parseMoneyCellToCents(rawVal.replace(/-/g, ""));
-    // Datas sem ano: assume ano corrente (ajustável na prévia)
-    const withYear =
-      rawDate.match(/\d{4}$/) || rawDate.split(/[\/\-]/).length >= 3
-        ? rawDate
-        : `${rawDate}/${new Date().getFullYear()}`;
-    const dt = parseDateCell(withYear);
-    const parc = parseParcelaFromDesc(desc);
-    if (parc) {
-      desc = desc.replace(PARC_RE, "").replace(/\s+/g, " ").trim();
-    }
-
-    const estorno = negative || /estorno|cancelamento|ajuste\s*cr[eé]dito/i.test(desc);
-
-    if (!dt || !(valCents > 0)) {
-      rows.push({
-        n: rows.length + 1,
-        ok: false,
-        why: !dt ? "Data inválida" : "Valor inválido",
-        dt,
-        desc,
-        valCents,
-        totalCents: valCents,
-        parcelaN: parc?.n ?? null,
-        parcelaTotal: parc?.total ?? null,
-        estorno,
-        ignore: false,
-        itemId: null,
-        itemHint: suggestItemHint(desc),
-      });
-      continue;
-    }
-
-    rows.push({
-      n: rows.length + 1,
-      ok: true,
-      dt,
-      desc,
-      valCents,
-      totalCents: valCents,
-      parcelaN: parc?.n ?? null,
-      parcelaTotal: parc?.total ?? null,
-      estorno,
-      ignore: false,
-      itemId: null,
-      itemHint: suggestItemHint(desc),
+/** Compras da página, coluna a coluna, na ordem da fatura (R8). */
+function comprasDaPagina(textos: readonly TextoPdf[], ano: number): CompraNaPagina[] {
+  const linhas = linhasDaPagina(textos);
+  const alinhamentos = linhas.flatMap((linha) =>
+    comprasDaLinha(linha.texto, ano)
+      .slice(1)
+      .map((compra) => linha.xs[compra.inicio]!),
+  );
+  const colunas = separarColunas(linhas, iniciosDeColuna(alinhamentos));
+  return colunas.flatMap((coluna) => {
+    let faturaSeguinte = false;
+    return coluna.flatMap((linha) => {
+      const compras = comprasDaLinha(linha.texto, ano);
+      if (compras.length === 0 && tituloDeFaturasSeguintes(linha.texto)) faturaSeguinte = true;
+      return compras.map((compra) => ({ ...compra, faturaSeguinte }));
     });
-  }
+  });
+}
 
-  const okCount = rows.filter((r) => r.ok).length;
-  const confidence = considered === 0 ? 0 : Math.round((okCount / considered) * 100);
+function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
+  const parcela = parseParcelaFromDesc(compra.desc);
+  const desc =
+    (parcela ? compra.desc.replace(PARC_RE, "").replace(/\s+/g, " ").trim() : compra.desc) || "Sem descrição";
+  const valCents = compra.valores.length === 1 ? compra.valores[0]! : 0;
+  const base = {
+    n,
+    dt: compra.dt,
+    desc,
+    valCents,
+    totalCents: valCents,
+    parcelaN: parcela?.n ?? null,
+    parcelaTotal: parcela?.total ?? null,
+    estorno: compra.estorno || /estorno|cancelamento|ajuste\s*cr[eé]dito/i.test(desc),
+    ignore: compra.valores.length > 0 && (compra.textoAntes || compra.faturaSeguinte || descricaoNaoECompra(desc)),
+    itemId: null,
+    itemHint: suggestItemHint(desc),
+  };
+  if (!compra.dt) return { ...base, ok: false, why: "Data inválida" };
+  if (valCents <= 0) return { ...base, ok: false, why: "Valor inválido" };
+  return { ...base, ok: true };
+}
 
-  // Inter: às vezes descrição e valor em linhas separadas — MVP genérico cobre o comum
-  void issuer;
+/** Prévia da fatura, página a página. Valores em centavos. Não grava nada. */
+export function buildPdfPreview(
+  paginas: readonly (readonly TextoPdf[])[],
+  hoje = new Date(),
+): { issuer: PdfIssuer; rows: PdfPreviewRow[]; confidence: number } {
+  const rows = paginas
+    .flatMap((textos) => comprasDaPagina(textos, hoje.getFullYear()))
+    .map((compra, i) => linhaDaPrevia(compra, i + 1));
+  const contadas = rows.filter((r) => !r.ignore);
+  const validas = contadas.filter((r) => r.ok).length;
+  return {
+    issuer: detectPdfIssuer(textoDasPaginas(paginas)),
+    rows,
+    confidence: contadas.length === 0 ? 0 : Math.round((validas / contadas.length) * 100),
+  };
+}
 
-  return { issuer, rows: rows.slice(0, 300), confidence };
+export function textoDasPaginas(paginas: readonly (readonly TextoPdf[])[]): string {
+  return paginas.map((textos) => linhasDaPagina(textos).map((linha) => linha.texto).join("\n")).join("\n");
 }

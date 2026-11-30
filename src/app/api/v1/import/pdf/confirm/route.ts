@@ -1,4 +1,4 @@
-import { commitImportPdf } from "@/application/import-pdf";
+import { commitImportPdf, ErroImportacaoPdf } from "@/application/import-pdf";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonError, jsonOk } from "@/lib/api-v1";
@@ -23,10 +23,15 @@ export async function POST(request: Request) {
   if (!body.cartaoId) return jsonError(400, "Selecione o cartão destino.");
   if (!body.preview?.length) return jsonError(400, "Prévia vazia.");
 
-  const report = await commitImportPdf(ctx.db, ctx.orcamento.id, {
-    cartaoId: body.cartaoId,
-    rows: body.preview,
-    estornoMode: body.estornoMode ?? "ignore",
-  });
-  return jsonOk(report);
+  try {
+    const report = await commitImportPdf(ctx.db, ctx.orcamento.id, {
+      cartaoId: body.cartaoId,
+      rows: body.preview,
+      estornoMode: body.estornoMode ?? "ignore",
+    });
+    return jsonOk(report);
+  } catch (e) {
+    if (e instanceof ErroImportacaoPdf) return jsonError(e.status, e.message);
+    throw e;
+  }
 }

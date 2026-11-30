@@ -26,7 +26,7 @@ describe("extractPdfText", () => {
       expect(result.error).not.toMatch(/workerSrc|fake worker/i);
       return;
     }
-    expect(result.text).toContain("MERCADO");
+    expect(result.paginas[0]?.[0]?.texto).toContain("MERCADO");
     expect(result.pages).toBe(1);
   });
 });

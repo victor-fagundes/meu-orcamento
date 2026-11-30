@@ -1,6 +1,6 @@
 # 052 · Leitura completa da fatura em PDF
 
-Status: ready (PM, 2026-11-30) · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 016, 050 · Origem: GAP-017 · História: MO-901, MO-902 (PRD 5.13)
+Status: implemented (2026-11-30) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 016, 050 · Origem: GAP-017 · História: MO-901, MO-902 (PRD 5.13)
 
 ## Objetivo
 Ao importar a fatura em PDF, a pessoa vê na prévia todas as compras, com a data e o valor certos. Hoje vem uma por página, com a data de uma compra e o valor de outra, e a tela mostra confiança de 100%.
@@ -48,22 +48,22 @@ As 7 compras somam 152471. Cabeçalho e rodapé sem data se repetem nas duas pá
 
 ## Critérios de aceite
 CA1 a CA7 e CA10 partem do arquivo PDF e passam pelo leitor real; não valem com texto já quebrado em linhas.
-- [ ] **CA1.** Só a página 1 de F: exatamente 4 linhas, com data, descrição e centavos da tabela, soma 24015 (R1, R2).
-- [ ] **CA2.** F inteira: 7 compras na ordem da tabela, soma 152471, os dois UBER presentes, PAGAMENTO ignorado e nenhuma linha de total; confiança 100% (R1, R6, R7, R9).
-- [ ] **CA3.** As 7 compras de F, uma por página: as mesmas 7 compras (R1).
-- [ ] **CA4.** F com data, descrição e valor em textos separados, guardados fora de ordem: mesmo resultado do CA2 (R1).
-- [ ] **CA5.** Página com as 4 compras da página 1 à esquerda e as 3 da página 2 à direita, nas mesmas alturas: 7 compras, esquerda antes da direita, soma 152471 (R2, R8).
-- [ ] **CA6.** Dado "11/05/2026 LOJA 03/12 45,00" seguida de "12/05/2026 LOJA R$ -20,00", então há 2 linhas: parcela 3/12 de 4500 e estorno de 2000, ambas com descrição "LOJA" (R2, R3).
-- [ ] **CA7.** 120 compras em 4 páginas de 30, valores de 1 a 120 centavos: a prévia tem 120 linhas, soma 7260, e a tela mostra a linha 120. Com 301 linhas, a prévia traz 301 (R8).
-- [ ] **CA8.** Cada formato da R4 dá o dia e o mês certos; o ano é o escrito ou, sem ano, o atual (relógio fixo no teste). "31/02/2026" dá "Data inválida" (R4, R5).
-- [ ] **CA9.** "10/05/2026 LOJA 12345" e "10/05/2026 LOJA 10,00 55,30" aparecem como "Valor inválido". Com 2 válidas e 1 inválida, a confiança é 67% e o aviso aparece. Corrigir para "55,30" inclui a linha com 5530 (R3, R5, R9).
-- [ ] **CA10.** PDF com texto e sem compras mostra a mensagem da R10, pelo site e pela API (400), e nada é gravado. PDF sem texto mantém a mensagem da 016 (R10).
-- [ ] **CA11.** "10/05/2026 MERCADO TOTAL 10,00" é compra. "IOF 3,20" com data vem ignorada; marcada, entra com 320 (R6).
-- [ ] **CA12.** Navegador: importar F, conferir 7 linhas ativas e confirmar. O relatório diz 7 importados e 1 ignorado; o banco tem 7 lançamentos no cartão escolhido, soma 152471, com a competência da 006. A conta B não vê nenhum deles (R7, R8).
-- [ ] **CA13.** `POST /api/v1/import/pdf/parse` com F devolve as mesmas linhas que o site (R1, R8).
-- [ ] **CA14.** O repositório não tem arquivo `.pdf`; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha. Os testes de valor da 050 continuam passando (R11).
-- [ ] **CA15.** "Vencimento 10/06/2026 Valor 558,30" acima das 4 compras da página 1 de F: 5 linhas, a do vencimento ignorada, com 55830, e as 4 compras ativas, soma 24015. Confirmar sem marcá-la grava só 24015. No CA5, todas as compras da direita continuam ativas (R6).
-- [ ] **CA16.** Página 1 com MERCADO ALFA e PADARIA BETA, o título "Compras parceladas - PRÓXIMAS FATURAS" e, abaixo, os dois UBER; página 2 com LIVRARIA GAMA: 5 linhas, os dois UBER ignorados e 3 ativas, soma 22596. Com "Lançamentos futuros", igual. Em duas colunas, o título na esquerda não ignora a direita (R6).
+- [x] **CA1.** Só a página 1 de F: exatamente 4 linhas, com data, descrição e centavos da tabela, soma 24015 (R1, R2).
+- [x] **CA2.** F inteira: 7 compras na ordem da tabela, soma 152471, os dois UBER presentes, PAGAMENTO ignorado e nenhuma linha de total; confiança 100% (R1, R6, R7, R9).
+- [x] **CA3.** As 7 compras de F, uma por página: as mesmas 7 compras (R1).
+- [x] **CA4.** F com data, descrição e valor em textos separados, guardados fora de ordem: mesmo resultado do CA2 (R1).
+- [x] **CA5.** Página com as 4 compras da página 1 à esquerda e as 3 da página 2 à direita, nas mesmas alturas: 7 compras, esquerda antes da direita, soma 152471 (R2, R8).
+- [x] **CA6.** Dado "11/05/2026 LOJA 03/12 45,00" seguida de "12/05/2026 LOJA R$ -20,00", então há 2 linhas: parcela 3/12 de 4500 e estorno de 2000, ambas com descrição "LOJA" (R2, R3).
+- [x] **CA7.** 120 compras em 4 páginas de 30, valores de 1 a 120 centavos: a prévia tem 120 linhas, soma 7260, e a tela mostra a linha 120. Com 301 linhas, a prévia traz 301 (R8).
+- [x] **CA8.** Cada formato da R4 dá o dia e o mês certos; o ano é o escrito ou, sem ano, o atual (relógio fixo no teste). "31/02/2026" dá "Data inválida" (R4, R5).
+- [x] **CA9.** "10/05/2026 LOJA 12345" e "10/05/2026 LOJA 10,00 55,30" aparecem como "Valor inválido". Com 2 válidas e 1 inválida, a confiança é 67% e o aviso aparece. Corrigir para "55,30" inclui a linha com 5530 (R3, R5, R9).
+- [x] **CA10.** PDF com texto e sem compras mostra a mensagem da R10, pelo site e pela API (400), e nada é gravado. PDF sem texto mantém a mensagem da 016 (R10).
+- [x] **CA11.** "10/05/2026 MERCADO TOTAL 10,00" é compra. "IOF 3,20" com data vem ignorada; marcada, entra com 320 (R6).
+- [x] **CA12.** Navegador: importar F, conferir 7 linhas ativas e confirmar. O relatório diz 7 importados e 1 ignorado; o banco tem 7 lançamentos no cartão escolhido, soma 152471, com a competência da 006. A conta B não vê nenhum deles (R7, R8).
+- [x] **CA13.** `POST /api/v1/import/pdf/parse` com F devolve as mesmas linhas que o site (R1, R8).
+- [x] **CA14.** O repositório não tem arquivo `.pdf`; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha. Os testes de valor da 050 continuam passando (R11).
+- [x] **CA15.** "Vencimento 10/06/2026 Valor 558,30" acima das 4 compras da página 1 de F: 5 linhas, a do vencimento ignorada, com 55830, e as 4 compras ativas, soma 24015. Confirmar sem marcá-la grava só 24015. No CA5, todas as compras da direita continuam ativas (R6).
+- [x] **CA16.** Página 1 com MERCADO ALFA e PADARIA BETA, o título "Compras parceladas - PRÓXIMAS FATURAS" e, abaixo, os dois UBER; página 2 com LIVRARIA GAMA: 5 linhas, os dois UBER ignorados e 3 ativas, soma 22596. Com "Lançamentos futuros", igual. Em duas colunas, o título na esquerda não ignora a direita (R6).
 
 ## Telas
 - Artboard: Importar fatura não tem. Nada muda na aparência.
@@ -81,4 +81,7 @@ Nenhuma. O PM aceitou as 7 recomendações em 30/11/2026 (D-15) e as 2 da confer
 
 ## Verificação
 Antes do `verified`, o PM testa no site local com faturas reais de ao menos 2 bancos, sem copiar os arquivos para o projeto.
+Implementação, 30/11/2026: 285 de 285 testes de código; tipos e lint limpos; 54 testes de navegador passam e 1 está pulado (spec 053). A gravação é tudo ou nada (garantia do PM, T7a).
+Escolhas do plano: hífen solto antes do valor ("LOJA - R$ 20,00") é separador, não estorno; PDF com compra lida nunca é tratado como imagem; cartão de outra conta responde 404 na API.
+Não verificado: faturas reais; tempo de 301 linhas no Neon; aplicativo Android. Em 390 px, o campo Valor da prévia aparece cortado (já era assim).
 A preencher pelo PM.
