@@ -176,7 +176,7 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 | 024 | 024-producao-nuvem | implemented | Falta: conferir conta nova e se os dados sobrevivem a uma publicação, em produção. O aviso de Esqueci a senha voltou em 30 nov |
 | 025 | 025-chegar-no-mes | implemented | Falta: a verificação do PM. O Resumo novo não tem o card Total gasto; vale o destino da importação |
 | 040 | 040-ds-integrado-next | implemented | Vira `verified` junto com 042–048 (PM, 30 nov) |
-| 054 | 054-fatura-duplicada | ready | PM, 30 nov. Criada a partir da D-15 e do GAP-019. Conferida, com 2 ajustes aplicados (D-16) |
+| 054 | 054-fatura-duplicada | implemented | 30 nov. Criada a partir da D-15 e do GAP-019. Conferida, com 2 ajustes (D-16). Falta o teste do PM com a mesma fatura real importada duas vezes |
 
 Números reservados (PM, 30 nov): **053** setas de mês em Orçamento e Lançamentos (GAP-020); **054** fatura importada em dobro e parcela 2/N já lançada (D-15, GAP-019); **055** parcela k/N importada sozinha no mês certo (GAP-022, P1); **056** compra sem ano na data (GAP-018, P1, antes de janeiro de 2027). As citações antigas a 053, 054, 055 e 056 como specs mobile estão obsoletas.
 

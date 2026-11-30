@@ -1,6 +1,6 @@
 # 054 · Fatura em PDF importada em dobro
 
-Status: ready (PM, 2026-11-30) · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
+Status: implemented (2026-11-30) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
 
 ## Objetivo
 Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, não grava a mesma compra duas vezes. A prévia mostra o que já está lançado, e a pessoa pode importar mesmo assim.
@@ -24,35 +24,35 @@ Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, nã
 F é a fatura fictícia da 052 (7 compras, soma 152471). "Cartão" é o de destino. Salvo indicação, o banco começa sem lançamentos e os PDFs são gerados pelo teste.
 
 Mesma fatura, mesmo cartão:
-- [ ] **CA1.** Dado F já importada, quando importo F de novo, então as 7 compras vêm desmarcadas como "Duplicata", com o resumo de 7; PAGAMENTO segue ignorado. Confirmar grava 0, diz 0 importados e 7 duplicatas; o banco continua com 7, soma 152471 (R1, R3, R6).
-- [ ] **CA2.** No CA1, marcar só MERCADO ALFA (15090) e confirmar: 1 importado, 6 duplicatas; o banco fica com 8, soma 167561 (R6).
+- [x] **CA1.** Dado F já importada, quando importo F de novo, então as 7 compras vêm desmarcadas como "Duplicata", com o resumo de 7; PAGAMENTO segue ignorado. Confirmar grava 0, diz 0 importados e 7 duplicatas; o banco continua com 7, soma 152471 (R1, R3, R6).
+- [x] **CA2.** No CA1, marcar só MERCADO ALFA (15090) e confirmar: 1 importado, 6 duplicatas; o banco fica com 8, soma 167561 (R6).
 
 Outro cartão:
-- [ ] **CA3.** Dado F no cartão X, quando importo F no cartão Y, então nada é duplicata, aparece o aviso com o apelido de X e a confirmação grava 7. Cada cartão fica com 152471. Só com a página 1 de F em X, F inteira em Y não mostra o aviso (R1, R9).
-- [ ] **CA4.** Dado F só no cartão X e a prévia aberta em Y, trocar para X marca as 7; voltar para Y tira a marca das 7 (R6).
+- [x] **CA3.** Dado F no cartão X, quando importo F no cartão Y, então nada é duplicata, aparece o aviso com o apelido de X e a confirmação grava 7. Cada cartão fica com 152471. Só com a página 1 de F em X, F inteira em Y não mostra o aviso (R1, R9).
+- [x] **CA4.** Dado F só no cartão X e a prévia aberta em Y, trocar para X marca as 7; voltar para Y tira a marca das 7 (R6).
 
 Fatura parcialmente igual:
-- [ ] **CA5.** Dada a página 1 de F importada (24015), quando importo F, então 4 são duplicatas e 3 ativas, soma 128456. Depois de confirmar: 7 lançamentos, soma 152471 (R1).
-- [ ] **CA6.** Dado um UBER manual de 2210 em 11/05/2026 no cartão, importar a página 1 de F: o primeiro UBER é duplicata, o segundo não; grava 3, soma 21805 (R3).
-- [ ] **CA7.** Lançamento manual " Padária BETA " de 4505, em 11/05/2026, no cartão: PADARIA BETA é duplicata. Com 4506, com 12/05/2026 ou no PIX: não é (R1).
-- [ ] **CA8.** No CA1, corrigir MERCADO ALFA para 150,91: a linha deixa de ser duplicata e grava 15091. Voltar para 150,90: duplicata de novo, desmarcada (R6).
-- [ ] **CA9.** "12/05/2026 LOJA -20,00" e, abaixo, "12/05/2026 LOJA 20,00", importadas com estornos ignorados. De novo, com estorno como receita: a compra é duplicata, o estorno não, e grava só a receita de 2000 (R2).
-- [ ] **CA10.** No CA5, com falha forçada no meio da gravação: o banco continua com 4, soma 24015, e aparece a mensagem de falha da 052 (R8).
+- [x] **CA5.** Dada a página 1 de F importada (24015), quando importo F, então 4 são duplicatas e 3 ativas, soma 128456. Depois de confirmar: 7 lançamentos, soma 152471 (R1).
+- [x] **CA6.** Dado um UBER manual de 2210 em 11/05/2026 no cartão, importar a página 1 de F: o primeiro UBER é duplicata, o segundo não; grava 3, soma 21805 (R3).
+- [x] **CA7.** Lançamento manual " Padária BETA " de 4505, em 11/05/2026, no cartão: PADARIA BETA é duplicata. Com 4506, com 12/05/2026 ou no PIX: não é (R1).
+- [x] **CA8.** No CA1, corrigir MERCADO ALFA para 150,91: a linha deixa de ser duplicata e grava 15091. Voltar para 150,90: duplicata de novo, desmarcada (R6).
+- [x] **CA9.** "12/05/2026 LOJA -20,00" e, abaixo, "12/05/2026 LOJA 20,00", importadas com estornos ignorados. De novo, com estorno como receita: a compra é duplicata, o estorno não, e grava só a receita de 2000 (R2).
+- [x] **CA10.** No CA5, com falha forçada no meio da gravação: o banco continua com 4, soma 24015, e aparece a mensagem de falha da 052 (R8).
 
 Parcelas (LOJA ZETA, 10/05/2026):
-- [ ] **CA11.** "01/03 33,34" grava três de 3334. Na fatura seguinte, "02/03 33,33" é duplicata (1 centavo, limite 2); "02/03 33,31" não é (3 centavos) (R4).
-- [ ] **CA12.** Só "02/03 33,33" lançada: "03/03 33,33" não é duplicata, e "LOJA ZETA 33,33" à vista também não (R4).
-- [ ] **CA13.** "02/03 33,33" lançada primeiro e depois "01/03 33,34": a confirmação grava 1/3 e 3/3, de 3334 cada. Ficam 3 lançamentos, soma 10001 (R5).
-- [ ] **CA18.** Dada só a "02/03 33,33" lançada, importo a fatura anterior: "01/03 33,34" e, sob "PRÓXIMAS FATURAS", "02/03 33,33" e "03/03 33,33" ignoradas. Confirmar sem marcá-las grava 1/3 e 3/3, de 3334 cada. Ficam 3 lançamentos, soma 10001 (R5).
-- [ ] **CA19.** Parcelas antecipadas, banco vazio: "01/03 33,34", "02/03 33,33" e "03/03 33,33" marcadas na mesma fatura gravam 3 lançamentos, soma 10000. Desmarcando a 02/03, a 1/3 gera a 2/3 de 3334: 3 lançamentos, soma 10001 (R5).
+- [x] **CA11.** "01/03 33,34" grava três de 3334. Na fatura seguinte, "02/03 33,33" é duplicata (1 centavo, limite 2); "02/03 33,31" não é (3 centavos) (R4).
+- [x] **CA12.** Só "02/03 33,33" lançada: "03/03 33,33" não é duplicata, e "LOJA ZETA 33,33" à vista também não (R4).
+- [x] **CA13.** "02/03 33,33" lançada primeiro e depois "01/03 33,34": a confirmação grava 1/3 e 3/3, de 3334 cada. Ficam 3 lançamentos, soma 10001 (R5).
+- [x] **CA18.** Dada só a "02/03 33,33" lançada, importo a fatura anterior: "01/03 33,34" e, sob "PRÓXIMAS FATURAS", "02/03 33,33" e "03/03 33,33" ignoradas. Confirmar sem marcá-las grava 1/3 e 3/3, de 3334 cada. Ficam 3 lançamentos, soma 10001 (R5).
+- [x] **CA19.** Parcelas antecipadas, banco vazio: "01/03 33,34", "02/03 33,33" e "03/03 33,33" marcadas na mesma fatura gravam 3 lançamentos, soma 10000. Desmarcando a 02/03, a 1/3 gera a 2/3 de 3334: 3 lançamentos, soma 10001 (R5).
 
 Conta A e conta B:
-- [ ] **CA14.** Dado que A importou F, quando B importa F no próprio cartão, então B não vê duplicata nem aviso, e grava 7, soma 152471. A continua com os seus 7 e não vê os de B (R10).
-- [ ] **CA15.** B usar o cartão de A na comparação ou na confirmação: 404 na API, mesma mensagem de cartão inexistente, nada gravado e nenhuma marca ou contagem devolvida. O site não mostra o cartão de A (R10).
+- [x] **CA14.** Dado que A importou F, quando B importa F no próprio cartão, então B não vê duplicata nem aviso, e grava 7, soma 152471. A continua com os seus 7 e não vê os de B (R10).
+- [x] **CA15.** B usar o cartão de A na comparação ou na confirmação: 404 na API, mesma mensagem de cartão inexistente, nada gravado e nenhuma marca ou contagem devolvida. O site não mostra o cartão de A (R10).
 
 Servidor:
-- [ ] **CA16.** API, F já importada: confirmar a prévia sem marcas (aplicativo antigo) grava 0 e informa 7 duplicatas. Duas confirmações de F ao mesmo tempo, em banco vazio: 7 lançamentos no total, soma 152471 (R7).
-- [ ] **CA17.** Navegador: CA1, CA2 e CA4. `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha; nenhum `.pdf` no repositório.
+- [x] **CA16.** API, F já importada: confirmar a prévia sem marcas (aplicativo antigo) grava 0 e informa 7 duplicatas. Duas confirmações de F ao mesmo tempo, em banco vazio: 7 lançamentos no total, soma 152471 (R7).
+- [x] **CA17.** Navegador: CA1, CA2 e CA4. `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha; nenhum `.pdf` no repositório.
 
 ## Telas
 - Artboard: Importar fatura não tem. Usa os componentes atuais da tela e do design system.
@@ -69,4 +69,4 @@ Mudar a duplicata da planilha (014); apagar duplicatas já gravadas; ano de comp
 Nenhuma. O PM aceitou as 6 recomendações e os 2 ajustes da conferência em 30/11/2026 (D-16). A data da parcela 2/N é testada com PDFs fictícios na 055.
 
 ## Verificação
-Preenchido pelo PM: data e resultado.
+Preenchido pelo PM: data e resultado. Implementação: ver `plano.md`.

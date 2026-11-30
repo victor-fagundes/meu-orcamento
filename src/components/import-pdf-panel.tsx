@@ -169,24 +169,28 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
             </p>
           ) : null}
 
-          {comparando ? (
-            <p className="aj-msg" role="status">
-              Comparando com os lançamentos já gravados…
-            </p>
-          ) : null}
-          {erroComparacao ? (
-            <>
-              <Banner tipo="erro">{ERRO_COMPARACAO}</Banner>
-              <MdOutlinedButton disabled={pending} onClick={() => comparar(preview, cartaoId)}>
-                Tentar de novo
-              </MdOutlinedButton>
-            </>
-          ) : null}
-          {duplicatas > 0 ? <Banner tipo="info">{resumoDuplicatas(duplicatas)}</Banner> : null}
-          {outroCartao ? (
-            <Banner tipo="atencao">
-              {`Todas as compras desta fatura já estão no cartão ${outroCartao}. Confira o cartão antes de confirmar.`}
-            </Banner>
+          {comparando || erroComparacao || duplicatas > 0 || outroCartao ? (
+            <div className="imp-avisos">
+              {comparando ? (
+                <p className="aj-msg" role="status">
+                  Comparando com os lançamentos já gravados…
+                </p>
+              ) : null}
+              {erroComparacao ? (
+                <>
+                  <Banner tipo="erro">{ERRO_COMPARACAO}</Banner>
+                  <MdOutlinedButton disabled={pending} onClick={() => comparar(preview, cartaoId)}>
+                    Tentar de novo
+                  </MdOutlinedButton>
+                </>
+              ) : null}
+              {duplicatas > 0 ? <Banner tipo="info">{resumoDuplicatas(duplicatas)}</Banner> : null}
+              {outroCartao ? (
+                <Banner tipo="atencao">
+                  {`Todas as compras desta fatura já estão no cartão ${outroCartao}. Confira o cartão antes de confirmar.`}
+                </Banner>
+              ) : null}
+            </div>
           ) : null}
 
           <MdSelect

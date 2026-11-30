@@ -13,4 +13,4 @@
 - Plano: 12 valores por item e ano. Sobrescrever um mês não muda os outros nem o histórico.
 - Alertas: limite global inteiro de 1 a 100 (padrão 80). Preventivo ao chegar no limite; atingido em 100%.
 - Saldos: "Disponível neste mês" = planejado de despesas − gasto de despesas. "Sobra no ano" = receitas − despesas.
-- Duplicata na importação: mesma data, mesmo valor em centavos, mesma descrição normalizada (sem espaços nas pontas, minúsculas, sem acento) e mesmo meio de pagamento.
+- Duplicata na importação: mesma data, mesmo valor em centavos, mesma descrição normalizada (sem espaços nas pontas, minúsculas, sem acento) e mesmo meio de pagamento. Na fatura em PDF (054, D-16): cada lançamento casa com uma linha só; parcela exige o mesmo k/N e tolera até N−1 centavos; compra e estorno não se comparam.

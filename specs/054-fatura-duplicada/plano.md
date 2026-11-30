@@ -38,15 +38,15 @@ Sem migração. Trava: `SELECT … FOR NO KEY UPDATE` na linha do cartão, filtr
 - `e2e/importar-fatura.spec.ts`: CA1, CA2, CA4, CA17; erro na comparação, singular, sem duplicata, clique durante a comparação.
 
 ## Tarefas
-- [ ] T1. Casamento de linhas (R1 a R4; CA6, CA7, CA9, CA11, CA12).
-- [ ] T2. Cobertura da 1/N (R5; CA13, CA18, CA19).
-- [ ] T3. `compararFatura` e outro cartão (R9, R10; CA3, CA14, CA15).
-- [ ] T4. Confirmação com comparação e tudo ou nada (R6 a R8; CA1, CA2, CA5, CA8, CA10).
-- [ ] T5. Trava e PostgreSQL real (R7; CA16).
-- [ ] T6. API e aplicativo antigo (R7, R10; CA15, CA16).
-- [ ] T7. Tela e estados (R6, R9; CA1 a CA4, CA8).
-- [ ] T8. Navegador, inclusive 390 px, e varredura de `.pdf` (CA17).
-- [ ] T9. Rodar tudo, spec e inventário `implemented`, resumo, PR.
+- [x] T1. Casamento de linhas (R1 a R4; CA6, CA7, CA9, CA11, CA12).
+- [x] T2. Cobertura da 1/N (R5; CA13, CA18, CA19).
+- [x] T3. `compararFatura` e outro cartão (R9, R10; CA3, CA14, CA15).
+- [x] T4. Confirmação com comparação e tudo ou nada (R6 a R8; CA1, CA2, CA5, CA8, CA10).
+- [x] T5. Trava e PostgreSQL real (R7; CA16).
+- [x] T6. API e aplicativo antigo (R7, R10; CA15, CA16).
+- [x] T7. Tela e estados (R6, R9; CA1 a CA4, CA8).
+- [x] T8. Navegador, inclusive 390 px, e varredura de `.pdf` (CA17).
+- [x] T9. Rodar tudo, spec e inventário `implemented`, resumo, PR.
 
 ## Riscos
 - **Testes da 050 e da 052:** os que reimportam as mesmas linhas no cartão fixo vão virar duplicata; passam a usar cartão próprio. Os que conferem o relatório ganham `duplicates`.
@@ -56,6 +56,10 @@ Sem migração. Trava: `SELECT … FOR NO KEY UPDATE` na linha do cartão, filtr
 - **Meses errados da k/N:** continuam até a 055.
 - **Neon:** a trava é padrão do PostgreSQL, mas o teste roda em PostgreSQL local, não no Neon.
 
-## O que depende do PM
-- **PostgreSQL real:** o Neon usa a versão 18 por padrão em projetos novos (neon.com/docs, 20/11/2026); a do projeto não está no repositório. Todas as versões do `embedded-postgres` no npm são beta ou alpha, e o PM pediu estável: a T5 espera a escolha dele.
-- Data da 2/N: testada com PDFs fictícios na 055 (PM, 30/11).
+## Verificação (30/11/2026)
+- PostgreSQL: `embedded-postgres` 18.7.0-beta.19, versão exata, só desenvolvimento. Todas as versões do pacote são beta ou alpha; o PM aceitou a exceção. O Neon usa a 18 por padrão em projetos novos (neon.com/docs, 20/11/2026); a do projeto não foi conferida.
+- `npm run test:pg`: 4 de 4. Sem a trava, o CA16 falha (grava em dobro); com `FOR UPDATE`, o lançamento manual e o outro cartão ficam esperando, e os testes falham.
+- CA13 e CA18 têm também o mês das parcelas geradas. Testes de banco da 054 em `src/application/duplicata-fatura.test.ts`.
+- Os testes de navegador rodaram no Chrome instalado: o navegador do Playwright não está nesta máquina.
+- Não verificado: trava no Neon; aplicativo Android; fatura real (PM). A data da 2/N é testada na 055.
+- Em 390 px, a coluna Status fica fora da tela e a tabela rola; o campo Valor segue cortado (GAP-021).
