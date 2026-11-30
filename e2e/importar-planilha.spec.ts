@@ -20,7 +20,7 @@ async function enviar(page: Page, descricao: string) {
 }
 
 test("050 CA12: reimportar a mesma planilha continua marcado", async ({ page }) => {
-  const marca = page.getByText(/importado antes|já (foi )?importad|reimport/i).first();
+  const marca = page.getByText("Este arquivo já foi importado — confirmo reimportação");
   await entrar(page);
   await page.goto("/app/ajustes/importar-planilha");
   const descricao = `Reimportada ${Date.now()}`;
