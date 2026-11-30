@@ -41,7 +41,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050 e a 052, d
 ## Dados
 - Importar planilha CSV, XLSX, XLS ou ODS, com prévia antes de gravar e marcação de duplicata. Produto aceita até 10 MB; a hospedagem limita a 4 MB. [014, 020, 024, D-05]
 - Importar planejamento pela planilha (positivo substitui; negativo ou ilegível zera o mês; vazio não apaga). [015, 020]
-- Importar fatura em PDF com texto; sem leitura de imagem. O arquivo não é guardado. Na prévia, pagamento, juros, IOF e parcelas de próximas faturas vêm ignorados; valor negativo é estorno. [016, Q-07, D-15]
+- Importar fatura em PDF com texto; sem leitura de imagem. O arquivo não é guardado. Na prévia, pagamento, juros, IOF e parcelas de próximas faturas vêm ignorados; valor negativo é estorno. A confirmação grava tudo ou nada. [016, 052, Q-07, D-15]
 - Exportar CSV ou JSON em centavos, só da própria conta. Sem movimento: "Não havia movimento para exportar." [017, 047]
 - Excluir conta: imediato, digitando EXCLUIR. Sem prazo de 30 dias. [D-06, 047]
 - Telemetria sem dado pessoal. [018]
