@@ -54,7 +54,7 @@ Sem migração: número, total e grupo da parcela já existem.
 - [x] T5. Convivência com a fatura importada (CA15, CA16).
 - [x] T6. Textos da prévia e componentes do design system (R9; CA20).
 - [x] T7. Tela (R1, R5, R9, R10; CA8, CA18, CA20, CA21).
-- [ ] T8. Navegador, capturas em 390 e 1280 px, claro e escuro, para o PM aprovar (CA18). Feita; falta o PM aprovar as capturas, e o toque em Salvar em 390 px depende da 051.
+- [ ] T8. Navegador, capturas em 390 e 1280 px, claro e escuro, para o PM aprovar (CA18). Capturas aprovadas pelo PM em 30/11/2026; o toque em Salvar em 390 px depende da 051.
 - [x] T9. Rodar tudo (CA19); spec e inventário `implemented`; resumo, backlog e `CLAUDE.md` do domínio.
 
 ## Riscos
