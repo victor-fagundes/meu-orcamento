@@ -2,7 +2,8 @@ import { and, eq, like } from "drizzle-orm";
 import type { Db } from "@/db";
 import { itens, lancamentos } from "@/db/schema";
 import { gradeDoAno, type GradeAno, type TipoAno } from "@/domain/ano-grade";
-import { parsePlanoFromJson } from "@/domain/plano";
+import { ensurePlano12 } from "@/domain/plano";
+import { lerPlanos } from "./plano";
 
 const TIPOS = new Set<TipoAno>(["R", "F", "V", "E"]);
 
@@ -19,6 +20,8 @@ export function anoCivil(pedido: string | undefined, hoje = dataCivil()): string
 
 export async function lerAno(db: Db, orcamentoId: string, ano: string, hoje: string): Promise<GradeAno> {
   const rows = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
+  const planosDoAno = await lerPlanos(db, orcamentoId, Number(ano));
+  const planosDoAnterior = await lerPlanos(db, orcamentoId, Number(ano) - 1);
   const lancs = await db
     .select({
       itemId: lancamentos.itemId,
@@ -40,7 +43,8 @@ export async function lerAno(db: Db, orcamentoId: string, ano: string, hoje: str
           grupo: row.grupo,
           nome: row.nome,
           arquivado: row.arquivado === 1,
-          plano: parsePlanoFromJson(row.planoCentavosJson),
+          plano: ensurePlano12(planosDoAno.get(row.id)),
+          planoAnterior: ensurePlano12(planosDoAnterior.get(row.id)),
         },
       ];
     }),

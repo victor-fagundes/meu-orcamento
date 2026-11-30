@@ -1,10 +1,10 @@
 import { listItensAtivosParaLancamento } from "@/application/itens";
-import { updateItemPlano } from "@/application/plano";
-import { parsePlanoFromJson } from "@/domain/plano";
+import { lerPlanos, updateItemPlano } from "@/application/plano";
+import { anoCivilDeBrasilia, ensurePlano12, lerAnoDoPlano } from "@/domain/plano";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { centavosToBrlString, jsonError, jsonOk, parseCompetenciaParam } from "@/lib/api-v1";
 import { competenciaAtual } from "@/application/lancamentos";
-import { planoDoMes } from "@/lib/competencia-nav";
+import { anoDaCompetencia, planoDoMes } from "@/lib/competencia-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const competencia =
     parseCompetenciaParam(url.searchParams.get("competencia")) ?? competenciaAtual();
+  const planosDoAno = await lerPlanos(ctx.db, ctx.orcamento.id, anoDaCompetencia(competencia));
   const itens = await listItensAtivosParaLancamento(ctx.db, ctx.orcamento.id);
 
   return jsonOk({
@@ -24,8 +25,8 @@ export async function GET(request: Request) {
       tipo: i.tipo,
       grupo: i.grupo,
       nome: i.nome,
-      planoCentavos: parsePlanoFromJson(i.planoCentavosJson),
-      planoMesCentavos: planoDoMes(i.planoCentavosJson, competencia),
+      planoCentavos: ensurePlano12(planosDoAno.get(i.id)),
+      planoMesCentavos: planoDoMes(planosDoAno.get(i.id), competencia),
     })),
   });
 }
@@ -34,7 +35,7 @@ export async function PUT(request: Request) {
   const ctx = await requireApiSession(request);
   if (isApiError(ctx)) return ctx;
 
-  let body: { itemId?: string; mesesCentavos?: number[] };
+  let body: { itemId?: string; mesesCentavos?: number[]; ano?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -45,6 +46,10 @@ export async function PUT(request: Request) {
     return jsonError(400, "Informe itemId e mesesCentavos[12]");
   }
 
+  // Aplicativo antigo não envia o ano: vale o atual (059, R10).
+  const ano = body.ano === undefined ? anoCivilDeBrasilia() : lerAnoDoPlano(body.ano);
+  if (ano === null) return jsonError(400, "Ano inválido");
+
   let mesesBRL: string[];
   try {
     mesesBRL = body.mesesCentavos.map((c) => centavosToBrlString(c));
@@ -52,7 +57,7 @@ export async function PUT(request: Request) {
     return jsonError(400, e instanceof Error ? e.message : "mesesCentavos inválidos");
   }
 
-  const res = await updateItemPlano(ctx.db, ctx.orcamento.id, body.itemId, mesesBRL);
-  if (!res.ok) return jsonError(400, res.error);
+  const res = await updateItemPlano(ctx.db, ctx.orcamento.id, body.itemId, ano, mesesBRL);
+  if (!res.ok) return jsonError(res.code === "nao_encontrado" ? 404 : 400, res.error);
   return jsonOk(res);
 }

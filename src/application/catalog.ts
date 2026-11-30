@@ -1,4 +1,4 @@
-import { and, count, eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { garantirCategoriaAtiva } from "@/application/categorias";
 import type { Db } from "@/db";
 import { itens } from "@/db/schema";
@@ -6,9 +6,10 @@ import {
   buildCatalogSeeds,
   EXAMPLE_PLANS_BRL,
   planoJsonFromBRL,
-  zeroPlanoJson,
 } from "@/domain/catalog";
 import { validarNomeCategoria } from "@/domain/categorias";
+import { anoCivilDeBrasilia, parsePlanoFromJson } from "@/domain/plano";
+import { gravarPlanoDoItem } from "./plano";
 
 export async function seedCatalog(db: Db, orcamentoId: string): Promise<number> {
   const seeds = buildCatalogSeeds();
@@ -28,7 +29,6 @@ export async function seedCatalog(db: Db, orcamentoId: string): Promise<number> 
     tipo: s.tipo,
     grupo: s.grupo,
     nome: s.nome,
-    planoCentavosJson: zeroPlanoJson(),
     arquivado: 0,
     divida: s.divida ? 1 : 0,
   }));
@@ -54,18 +54,13 @@ export async function ensureCatalog(db: Db, orcamentoId: string): Promise<void> 
 export async function applyExamplePlans(db: Db, orcamentoId: string): Promise<number> {
   await ensureCatalog(db, orcamentoId);
   const all = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
+  const ano = anoCivilDeBrasilia();
   let updated = 0;
   for (const item of all) {
     const key = `${item.tipo}|${item.grupo}|${item.nome}`;
     const brl = EXAMPLE_PLANS_BRL[key];
     if (brl == null) continue;
-    await db
-      .update(itens)
-      .set({
-        planoCentavosJson: planoJsonFromBRL(brl),
-        updatedAt: new Date(),
-      })
-      .where(and(eq(itens.id, item.id), eq(itens.orcamentoId, orcamentoId)));
+    await gravarPlanoDoItem(db, item.id, ano, parsePlanoFromJson(planoJsonFromBRL(brl)));
     updated += 1;
   }
   return updated;

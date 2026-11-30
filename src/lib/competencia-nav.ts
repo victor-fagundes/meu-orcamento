@@ -26,15 +26,13 @@ export function labelCompetencia(comp: string): string {
   return s;
 }
 
-export function planoDoMes(planoJson: string, competencia: string): number {
+/** Ano do plano da competência: o plano é por ano civil (059). */
+export function anoDaCompetencia(competencia: string): number {
+  return Number(competencia.slice(0, 4));
+}
+
+/** `plano` é o do ano da competência; sem plano no ano, zero. */
+export function planoDoMes(plano: readonly number[] | undefined, competencia: string): number {
   const p = parseCompetencia(competencia);
-  if (!p) return 0;
-  try {
-    const arr = JSON.parse(planoJson) as unknown;
-    if (!Array.isArray(arr) || arr.length !== 12) return 0;
-    const v = arr[p.m - 1];
-    return typeof v === "number" ? Math.trunc(v) : 0;
-  } catch {
-    return 0;
-  }
+  return p ? (plano?.[p.m - 1] ?? 0) : 0;
 }

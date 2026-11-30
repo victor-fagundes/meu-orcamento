@@ -191,6 +191,7 @@ div.mo-linha { cursor: default; }
 .mo-ano__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .mo-ano__titulo { margin: 0; font-size: var(--type-title-md-size); line-height: var(--type-title-md-line); font-weight: 800; color: var(--md-text); }
 .mo-ano__ano { display: flex; align-items: center; gap: var(--space-2); font-weight: 800; color: var(--md-text); }
+.mo-ano__copiar { display: flex; flex-direction: column; }
 .mo-ano__dica { margin: 0; font-size: var(--type-caption-size); color: var(--md-text-muted); }
 
 .mo-shell { display: flex; flex-direction: column; min-height: 100dvh; font-family: var(--font-family); color: var(--md-text); }
@@ -240,6 +241,7 @@ div.mo-linha { cursor: default; }
     letter-spacing: -0.02em;
   }
   .mo-ano { padding-top: var(--space-8); }
+  .mo-ano__copiar { flex-direction: row; justify-content: flex-end; }
   .mo-shell__coluna { flex: 1; min-width: 0; }
   .mo-shell__cabecalho,
   .mo-shell__conteudo {

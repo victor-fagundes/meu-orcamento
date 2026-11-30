@@ -68,7 +68,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | id | title | priority | note |
 |----|-------|----------|------|
 | GAP-012 | Reativar cartão desativado | P2 | Decidido (D-12). Entra na montagem de Ajustes, lote 6 |
-| GAP-013 | Copiar ano anterior de verdade | P2 | Decidido (D-12). Hoje só avisa (`src/domain/plano.ts`). Precisa estar pronto antes de janeiro de 2027; primeira da ordem (PM, 30 nov) |
+| GAP-013 | Copiar ano anterior de verdade | P2 | Decidido (D-12, D-21). Spec 059 implemented; falta converter a produção. Precisa estar no ar antes de janeiro de 2027 (PM, 30 nov) |
 | GAP-014 | Estorno do PDF sem escolha de item | P2 | A 016 (AC-902.2) prevê que a pessoa indique o item do estorno; a tela usa 'Outros' ou o primeiro item de receita. |
 
 ## Atualização 2026-11-30

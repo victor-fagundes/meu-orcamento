@@ -15,7 +15,7 @@ import {
   Switch,
 } from "@meu-orcamento/design-system";
 import { arquivarItemAction, criarItemAction } from "@/app/actions/itens";
-import { salvarPlanoAction } from "@/app/actions/plano";
+import { copiarAnoAction, salvarPlanoAction } from "@/app/actions/plano";
 import {
   ROTULO_TIPO,
   TIPOS_ORCAMENTO,
@@ -27,17 +27,19 @@ import { indiceMesAberto } from "@/components/arquivar-rotulo";
 import { bannerFromAlertas, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
 import { AcoesNoCabecalho } from "@/components/slot-cabecalho";
 import { validarNomeCategoria } from "@/domain/categorias";
+import { textoMes } from "@/domain/lancamentos-lista";
+import { anoDaCompetencia } from "@/lib/competencia-nav";
 import { categoriasDoTipo, textoDemaisAlertas, totalDoTipo } from "@/domain/orcamento-lista";
 import {
   aplicarATodos,
   aplicarValorAoMes,
   aplicarValorAoMesESeguintes,
-  copiarAnoAnterior,
   copiarMesAnterior,
   lerValorDoPlano,
 } from "@/domain/plano";
 
 const FALHA = "Não foi possível salvar. Os campos continuam preenchidos.";
+const ITEM_NAO_ENCONTRADO = "Item não encontrado.";
 const ERROS_CONHECIDOS = new Set([
   "Informe o nome da categoria.",
   "Use no máximo 40 caracteres.",
@@ -109,6 +111,10 @@ export function OrcamentoTela({
   const [valorPlano, setValorPlano] = useState<number | null>(0);
   const [revisaoPlano, setRevisaoPlano] = useState(0);
   const [aplicarSeguintes, setAplicarSeguintes] = useState(false);
+  // O último plano gravado aqui: a página ainda pode trazer o de antes da gravação.
+  const [gravado, setGravado] = useState<{ id: string; ano: number; plano: number[] } | null>(null);
+  const [avisoPlano, setAvisoPlano] = useState<string | null>(null);
+  const [confirmarCopia, setConfirmarCopia] = useState(false);
   const [arquivar, setArquivar] = useState<ItemTela | null>(null);
 
   useEffect(() => {
@@ -136,10 +142,19 @@ export function OrcamentoTela({
   const banner = bannerFromAlertas(alertas);
   const demais = banner ? textoDemaisAlertas(banner.more) : null;
   const indice = indiceMesAberto(competencia);
+  const ano = anoDaCompetencia(competencia);
   const itemPlano = itens.find((item) => item.id === planoId) ?? null;
+  const planoAtual =
+    gravado !== null && gravado.id === planoId && gravado.ano === ano ? gravado.plano : (itemPlano?.plano ?? []);
 
   function fecharPainel() {
+    // Com a pergunta aberta, Esc fecha só a pergunta: o painel também ouve a tecla.
+    if (confirmarCopia) {
+      setConfirmarCopia(false);
+      return;
+    }
     setPainel(null);
+    setAvisoPlano(null);
     setErro("");
     setGravando(false);
   }
@@ -176,13 +191,15 @@ export function OrcamentoTela({
   async function gravarPlano(plano: number[], fechar: boolean) {
     if (!itemPlano) return;
     setGravando(true);
-    const res = await salvarPlanoAction({ itemId: itemPlano.id, mesesBRL: entradasDoPlano(plano) });
+    setAvisoPlano(null);
+    const res = await salvarPlanoAction({ itemId: itemPlano.id, ano, mesesBRL: entradasDoPlano(plano) });
     setGravando(false);
     if (!res.ok) {
-      setErro(FALHA);
+      setErro(res.error === ITEM_NAO_ENCONTRADO ? ITEM_NAO_ENCONTRADO : FALHA);
       return;
     }
     setErro("");
+    setGravado({ id: itemPlano.id, ano, plano });
     setValorPlano(plano[indice] ?? 0);
     setRevisaoPlano((atual) => atual + 1);
     if (fechar) setPainel(null);
@@ -197,8 +214,8 @@ export function OrcamentoTela({
       return;
     }
     const proximo = aplicarSeguintes
-      ? aplicarValorAoMesESeguintes(itemPlano.plano, indice, lido.centavos)
-      : aplicarValorAoMes(itemPlano.plano, indice, lido.centavos);
+      ? aplicarValorAoMesESeguintes(planoAtual, indice, lido.centavos)
+      : aplicarValorAoMes(planoAtual, indice, lido.centavos);
     await gravarPlano(proximo, true);
   }
 
@@ -208,7 +225,7 @@ export function OrcamentoTela({
       setErro("Janeiro não tem mês anterior neste ano.");
       return;
     }
-    await gravarPlano(copiarMesAnterior(itemPlano.plano, indice), false);
+    await gravarPlano(copiarMesAnterior(planoAtual, indice), false);
   }
 
   async function aplicarTodos() {
@@ -221,10 +238,28 @@ export function OrcamentoTela({
     await gravarPlano(aplicarATodos(lido.centavos), false);
   }
 
-  function copiarAno() {
-    if (!itemPlano) return;
-    const copia = copiarAnoAnterior(itemPlano.plano);
-    if (!copia.available) setErro("Não há plano do ano anterior para copiar.");
+  async function copiarAno(confirmar: boolean) {
+    if (!itemPlano || gravando) return;
+    setConfirmarCopia(false);
+    setGravando(true);
+    setErro("");
+    setAvisoPlano(null);
+    const res = await copiarAnoAction({ itemId: itemPlano.id, ano, confirmar }).catch(
+      () => ({ ok: false, code: "falha", error: FALHA }) as const,
+    );
+    setGravando(false);
+    if (res.ok) {
+      setGravado({ id: itemPlano.id, ano, plano: res.plano });
+      setValorPlano(res.plano[indice] ?? 0);
+      setRevisaoPlano((atual) => atual + 1);
+      setAvisoPlano(`Plano de ${ano - 1} copiado para ${ano}.`);
+      router.refresh();
+      return;
+    }
+    if (res.code === "confirmar") setConfirmarCopia(true);
+    else if (res.code === "nada") {
+      setAvisoPlano(`Não há plano de ${ano - 1} para copiar. Os valores de ${textoMes(competencia)} não mudaram.`);
+    } else setErro(res.code === "nao_encontrado" ? ITEM_NAO_ENCONTRADO : FALHA);
   }
 
   async function confirmarArquivar() {
@@ -313,6 +348,8 @@ export function OrcamentoTela({
                             setAplicarSeguintes(false);
                             setErro("");
                             setRevisaoPlano((atual) => atual + 1);
+                            setAvisoPlano(null);
+                            setGravado(null);
                             setPainel("plano");
                           }}
                         />
@@ -343,6 +380,7 @@ export function OrcamentoTela({
             void salvarPlano();
           }}
         >
+          {avisoPlano ? <Banner tipo="info">{avisoPlano}</Banner> : null}
           <CampoMoeda
             key={`${planoId ?? ""}-${revisaoPlano}`}
             id="plano-valor"
@@ -363,7 +401,7 @@ export function OrcamentoTela({
           <button type="button" className="mo-botao mo-botao--texto" onClick={() => void aplicarTodos()}>
             Aplicar a todos os meses
           </button>
-          <button type="button" className="mo-botao mo-botao--texto" onClick={copiarAno}>
+          <button type="button" className="mo-botao mo-botao--texto" disabled={gravando} onClick={() => void copiarAno(false)}>
             Copiar ano anterior
           </button>
         </FormularioContainer>
@@ -399,6 +437,16 @@ export function OrcamentoTela({
         </div>
         {erro ? <p role="alert">{erro}</p> : null}
       </FormularioContainer>
+
+      <Dialogo
+        aberto={confirmarCopia}
+        titulo={`Copiar o plano de ${ano - 1}?`}
+        descricao={`Os 12 valores de ${ano} deste item serão trocados.`}
+        textoConfirmar="Copiar"
+        tipoConfirmar="primario"
+        onCancelar={() => setConfirmarCopia(false)}
+        onConfirmar={() => void copiarAno(true)}
+      />
 
       <Dialogo
         aberto={arquivar !== null}

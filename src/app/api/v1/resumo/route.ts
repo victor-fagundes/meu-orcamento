@@ -3,11 +3,12 @@ import { loadAlertasMes } from "@/application/alertas-mes";
 import { listCartoesAtivos } from "@/application/cartoes";
 import { listItensAtivosParaLancamento } from "@/application/itens";
 import { competenciaAtual } from "@/application/lancamentos";
+import { lerPlanos } from "@/application/plano";
 import { lancamentos } from "@/db/schema";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonOk, parseCompetenciaParam } from "@/lib/api-v1";
 import { totaisDoMes } from "@/domain/resumo-mes";
-import { planoDoMes } from "@/lib/competencia-nav";
+import { anoDaCompetencia, planoDoMes } from "@/lib/competencia-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ export async function GET(request: Request) {
 
   const { db, orcamento } = ctx;
   const itens = await listItensAtivosParaLancamento(db, orcamento.id);
+  const planosDoAno = await lerPlanos(db, orcamento.id, anoDaCompetencia(competencia));
   const cartoes = await listCartoesAtivos(db, orcamento.id);
   const lanc = await db
     .select({
@@ -42,7 +44,7 @@ export async function GET(request: Request) {
     id: i.id,
     tipo: i.tipo,
     grupo: i.grupo,
-    planoMesCentavos: planoDoMes(i.planoCentavosJson, competencia),
+    planoMesCentavos: planoDoMes(planosDoAno.get(i.id), competencia),
   }));
   const lancamentosMes = lanc.map((l) => {
     const it = itemById.get(l.itemId);
@@ -63,7 +65,7 @@ export async function GET(request: Request) {
       tipo: i.tipo,
       grupo: i.grupo,
       nome: i.nome,
-      planoMesCentavos: planoDoMes(i.planoCentavosJson, competencia),
+      planoMesCentavos: planoDoMes(planosDoAno.get(i.id), competencia),
     })),
     cartoes: cartoes.map((c) => ({ id: c.id, apelido: c.apelido })),
     lancamentos: lanc.map((l) => {

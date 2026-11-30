@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { carregarAnoAction } from "@/app/actions/ano";
+import { carregarAnoAction, copiarPlanejamentoAction } from "@/app/actions/ano";
 import type { GradeAno, LinhaGrade } from "@/domain/ano-grade";
-import { Banner, Chips, EstadoErro, TabelaMeses } from "@meu-orcamento/design-system";
+import { Banner, Botao, Chips, EstadoErro, TabelaMeses } from "@meu-orcamento/design-system";
 
 const CHAVE_OCULTAR = "mo-ocultar-valores";
 const AVISO_SOBRA =
@@ -26,6 +26,9 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
   const [erro, setErro] = useState(false);
   const [anoPedido, setAnoPedido] = useState<string | null>(null);
   const [pendente, setPendente] = useState(false);
+  const [copiando, setCopiando] = useState(false);
+  const [erroCopia, setErroCopia] = useState(false);
+  const [copiado, setCopiado] = useState<string | null>(null);
   const [ocultado, setOcultado] = useState(false);
 
   useEffect(() => {
@@ -39,14 +42,20 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
       ? "Ano · realizado"
       : "Ano · planejado";
   const legenda = `${modo === "realizado" ? "Realizado" : "Planejado"} de ${confirmado.ano}`;
-  const aviso = confirmado.vazio
-    ? `Nenhum planejamento nem lançamento em ${confirmado.ano}.`
-    : AVISO_SOBRA;
+  const anoNumero = Number(confirmado.ano);
+  const vazio = `Nenhum planejamento nem lançamento em ${confirmado.ano}.`;
+  const sugestao = `Copie o planejamento de ${anoNumero - 1} para começar.`;
+  const avisoSemPlano = confirmado.vazio
+    ? `${vazio} ${sugestao}`
+    : `Nenhum planejamento em ${confirmado.ano}. ${sugestao}`;
+  const aviso = confirmado.vazio ? vazio : AVISO_SOBRA;
 
   async function pedir(ano: string) {
-    if (pendente) return;
+    if (pendente || copiando) return;
     setPendente(true);
     setErro(false);
+    setErroCopia(false);
+    setCopiado(null);
     setAnoPedido(ano);
     const resposta = await carregarAnoAction(ano);
     setPendente(false);
@@ -59,7 +68,19 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
     window.history.replaceState(null, "", `/app/ano?ano=${resposta.grade.ano}`);
   }
 
-  const anoNumero = Number(confirmado.ano);
+  async function copiarTudo() {
+    if (pendente || copiando) return;
+    setCopiando(true);
+    setErroCopia(false);
+    const resposta = await copiarPlanejamentoAction(confirmado.ano).catch(() => ({ ok: false }) as const);
+    setCopiando(false);
+    if (!resposta.ok) {
+      setErroCopia(true);
+      return;
+    }
+    setConfirmado(resposta.grade);
+    setCopiado(`Planejamento de ${anoNumero - 1} copiado para ${confirmado.ano}.`);
+  }
 
   return (
     <div className="mo-ano">
@@ -85,7 +106,16 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
         onSelecionar={setModo}
       />
       <p className="mo-ano__dica">Valores em R$. Nível: tipo › grupo › item. Lançamentos ficam em Lançamentos.</p>
-      <Banner tipo="info">{aviso}</Banner>
+      <Banner tipo="info">{confirmado.podeCopiar ? avisoSemPlano : aviso}</Banner>
+      {copiado ? <Banner tipo="info">{copiado}</Banner> : null}
+      {erroCopia ? <Banner tipo="erro">Não foi possível copiar o planejamento.</Banner> : null}
+      {confirmado.podeCopiar ? (
+        <div className="mo-ano__copiar">
+          <Botao variante="primario" loading={copiando} disabled={pendente} onPress={() => void copiarTudo()}>
+            {`Copiar planejamento de ${anoNumero - 1}`}
+          </Botao>
+        </div>
+      ) : null}
       {erro ? (
         <EstadoErro
           mensagem="Não foi possível carregar o ano."

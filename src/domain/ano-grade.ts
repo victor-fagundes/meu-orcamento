@@ -1,3 +1,5 @@
+import { podeCopiarTudo } from "./plano";
+
 export type TipoAno = "R" | "F" | "V" | "E";
 export type NivelLinhaAno = "tipo" | "categoria" | "item" | "sobra";
 
@@ -8,6 +10,8 @@ export type ItemGrade = {
   nome: string;
   arquivado: boolean;
   plano: number[];
+  /** plano do ano anterior, para oferecer a cópia (059) */
+  planoAnterior?: number[];
 };
 
 export type LancGrade = {
@@ -26,6 +30,8 @@ export type LinhaGrade = {
 export type GradeAno = {
   ano: string;
   vazio: boolean;
+  /** nenhum item ativo tem plano no ano e algum tem no anterior (059, R7) */
+  podeCopiar: boolean;
   mesAtual: number | null;
   realizado: LinhaGrade[];
   planejado: LinhaGrade[];
@@ -159,6 +165,14 @@ export function gradeDoAno(input: {
   return {
     ano: input.ano,
     vazio: planosZero && semLancamento,
+    podeCopiar: podeCopiarTudo(
+      itens.map((item) => ({
+        id: item.id,
+        arquivado: item.arquivado,
+        anterior: item.planoAnterior ?? zeros(),
+        atual: plano12(item.plano),
+      })),
+    ),
     mesAtual: indiceMesAtual(input.ano, input.hoje),
     realizado: linhasDoModo(itens, lancamentos, input.ano, "realizado"),
     planejado: linhasDoModo(itens, lancamentos, input.ano, "planejado"),

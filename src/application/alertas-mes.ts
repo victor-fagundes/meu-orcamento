@@ -2,8 +2,9 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import { itens, lancamentos } from "@/db/schema";
 import { alertasDoMes, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
-import { planoDoMes } from "@/lib/competencia-nav";
+import { anoDaCompetencia, planoDoMes } from "@/lib/competencia-nav";
 import { getLimites } from "./limites";
+import { lerPlanos } from "./plano";
 
 export async function loadAlertasMes(
   db: Db,
@@ -13,6 +14,7 @@ export async function loadAlertasMes(
 ): Promise<{ alertas: AlertaMes[]; limites: LimitesConfig }> {
   const limites = cfg ?? (await getLimites(db, orcamentoId));
   const allItens = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
+  const planosDoAno = await lerPlanos(db, orcamentoId, anoDaCompetencia(competencia));
   const ativos = allItens.filter((i) => i.arquivado === 0 && i.tipo !== "R");
 
   const gastos = await db
@@ -33,7 +35,7 @@ export async function loadAlertasMes(
   const byGrupo = new Map<string, { plano: number; realizado: number }>();
 
   for (const i of ativos) {
-    const plano = planoDoMes(i.planoCentavosJson, competencia);
+    const plano = planoDoMes(planosDoAno.get(i.id), competencia);
     const real = realByItem.get(i.id) ?? 0;
     totalP += plano;
     totalR += real;

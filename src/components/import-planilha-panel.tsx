@@ -102,6 +102,7 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
       candidatos: string[];
     }[]
   >([]);
+  const [anoPlano, setAnoPlano] = useState<number | null>(null);
   const [escolhas, setEscolhas] = useState<Record<number, string>>({});
   const [report, setReport] = useState<string | null>(null);
   const [cartaoId, setCartaoId] = useState(cartoes[0]?.id ?? "");
@@ -135,6 +136,7 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
         return;
       }
       setPlanoLines(res.lines);
+      setAnoPlano(res.ano);
       setEscolhas({});
     });
     return () => {
@@ -443,6 +445,9 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
                 return (
                   <>
                     <p className="aj-help">{cells} célula(s) de plano detectada(s) na prévia.</p>
+                    {anoPlano !== null ? (
+                      <p className="aj-help">{`Os valores vão para o plano de ${anoPlano}.`}</p>
+                    ) : null}
                     {planoLines.length > 0 ? (
                       <ul className="imp-plano-list" style={{ listStyle: "none", padding: 0, margin: "8px 0 12px" }}>
                         {planoLines.map((line) => (

@@ -4,20 +4,8 @@ import { itens } from "@/db/schema";
 import { normalizeHeader } from "@/domain/import-planilha";
 import { isItemAtivoParaLancamento } from "@/domain/itens";
 import { isGrupoExtraImportado, mergePlanFromExtras } from "@/domain/item-unico";
-
-function parsePlano(json: string): number[] {
-  try {
-    const raw = JSON.parse(json) as unknown;
-    if (!Array.isArray(raw)) return Array(12).fill(0);
-    const out = raw
-      .slice(0, 12)
-      .map((n) => (Number.isFinite(Number(n)) ? Math.trunc(Number(n)) : 0));
-    while (out.length < 12) out.push(0);
-    return out;
-  } catch {
-    return Array(12).fill(0);
-  }
-}
+import { ensurePlano12 } from "@/domain/plano";
+import { gravarPlanoDoItem, lerPlanosDeTodosOsAnos } from "./plano";
 
 /**
  * Copia o plano de extras cujo grupo tem nome de aba para o único item de
@@ -35,22 +23,26 @@ export async function reconcileTabNameDuplicates(db: Db, orcamentoId: string): P
     byName.set(key, list);
   }
 
+  let planosPorItem: Awaited<ReturnType<typeof lerPlanosDeTodosOsAnos>> | null = null;
   for (const group of byName.values()) {
     const catalog = group.filter((row) => !isGrupoExtraImportado(row.grupo));
     const extras = group.filter((row) => isGrupoExtraImportado(row.grupo));
     if (catalog.length !== 1 || extras.length === 0) continue;
 
     const target = catalog[0]!;
-    const merged = mergePlanFromExtras(
-      parsePlano(target.planoCentavosJson),
-      extras.map((row) => parsePlano(row.planoCentavosJson)),
-    );
-    const json = JSON.stringify(merged);
-    if (json !== target.planoCentavosJson) {
-      await db
-        .update(itens)
-        .set({ planoCentavosJson: json, updatedAt: new Date() })
-        .where(and(eq(itens.id, target.id), eq(itens.orcamentoId, orcamentoId)));
+    // Ano a ano (059, R8): cada mês zerado do catálogo recebe o valor do extra naquele ano.
+    planosPorItem ??= await lerPlanosDeTodosOsAnos(db, orcamentoId);
+    const doItem = (id: string) => planosPorItem?.get(id) ?? new Map<number, number[]>();
+    const anos = new Set(extras.flatMap((extra) => [...doItem(extra.id).keys()]));
+    for (const ano of anos) {
+      const atual = ensurePlano12(doItem(target.id).get(ano));
+      const merged = mergePlanFromExtras(
+        atual,
+        extras.map((extra) => ensurePlano12(doItem(extra.id).get(ano))),
+      );
+      if (merged.some((centavos, mes) => centavos !== atual[mes])) {
+        await gravarPlanoDoItem(db, target.id, ano, merged);
+      }
     }
 
     for (const extra of extras) {

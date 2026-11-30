@@ -2,12 +2,13 @@ import { and, eq } from "drizzle-orm";
 import { loadAlertasMes } from "@/application/alertas-mes";
 import { listCartoesAtivos } from "@/application/cartoes";
 import { listItensAtivosParaLancamento } from "@/application/itens";
+import { lerPlanos } from "@/application/plano";
 import { competenciaAtual } from "@/application/lancamentos";
 import { ResumoTela } from "@/components/resumo-tela";
 import { lerFiltrosResumo } from "@/components/resumo-filtro";
 import { runDb } from "@/db";
 import { lancamentos } from "@/db/schema";
-import { parseCompetencia, planoDoMes } from "@/lib/competencia-nav";
+import { anoDaCompetencia, parseCompetencia, planoDoMes } from "@/lib/competencia-nav";
 import { requireSessionOrcamento } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function ResumoPage({
 
   const { itensView, cartoesView, lancView, alertas, grupos } = await runDb(async (db) => {
     const itens = await listItensAtivosParaLancamento(db, orcamento.id);
+    const planosDoAno = await lerPlanos(db, orcamento.id, anoDaCompetencia(competencia));
     const cartoes = await listCartoesAtivos(db, orcamento.id);
     const lanc = await db
       .select({
@@ -54,7 +56,7 @@ export default async function ResumoPage({
       tipo: i.tipo,
       grupo: i.grupo,
       nome: i.nome,
-      planoMes: planoDoMes(i.planoCentavosJson, competencia),
+      planoMes: planoDoMes(planosDoAno.get(i.id), competencia),
     }));
     return {
       alertas: als,

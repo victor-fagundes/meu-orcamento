@@ -8,6 +8,8 @@ import {
   validateCreateItem,
   type CreateItemInput,
 } from "@/domain/itens";
+import { anoCivilDeBrasilia, parsePlanoFromJson, planoZerado } from "@/domain/plano";
+import { gravarPlanoDoItem } from "./plano";
 
 export async function createItem(
   db: Db,
@@ -28,10 +30,11 @@ export async function createItem(
         tipo: input.tipo,
         grupo: parsed.grupo,
         nome: parsed.nome,
-        planoCentavosJson: parsed.planoCentavosJson,
         arquivado: 0,
         divida: 0,
       });
+      const plano = parsePlanoFromJson(parsed.planoCentavosJson);
+      if (!planoZerado(plano)) await gravarPlanoDoItem(tx, id, anoCivilDeBrasilia(), plano);
       return { ok: true as const, id };
     });
   } catch {

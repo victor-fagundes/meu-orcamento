@@ -4,6 +4,7 @@ import {
   check,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -105,13 +106,27 @@ export const itens = pgTable("itens", {
   tipo: text("tipo").notNull(),
   grupo: text("grupo").notNull(),
   nome: text("nome").notNull(),
-  /** JSON array de 12 inteiros (centavos) — PGlite/PG */
-  planoCentavosJson: text("plano_centavos_json").notNull().default("[0,0,0,0,0,0,0,0,0,0,0,0]"),
+  /** Plano sem ano, de antes da 059. Guardado para conferir e voltar atrás; nenhum código lê nem grava. */
+  planoSemAno: text("plano_centavos_json").notNull().default("[0,0,0,0,0,0,0,0,0,0,0,0]"),
   arquivado: integer("arquivado").notNull().default(0),
   divida: integer("divida").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Plano do item por ano civil (059): JSON com 12 centavos inteiros, de janeiro a dezembro. */
+export const planos = pgTable(
+  "planos",
+  {
+    itemId: text("item_id")
+      .notNull()
+      .references(() => itens.id, { onDelete: "cascade" }),
+    ano: integer("ano").notNull(),
+    valoresJson: text("valores_json").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.ano] }), check("planos_ano_check", sql`${t.ano} between 2000 and 2099`)],
+);
 
 /** Cartões — MO-301 */
 export const cartoes = pgTable("cartoes", {
