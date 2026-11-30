@@ -106,4 +106,44 @@ describe("prévia", () => {
     expect(previa.aviso).toBe("Sem dia de fechamento, a competência é o mês da compra.");
     expect(previa.linhas.join(" ")).not.toContain("Fatura");
   });
+
+  describe("começando na parcela k (060, CA20)", () => {
+    const previa = (valorBRL: string, parcelas: number, parcelaInicial: number) => {
+      const draft = buildLancamentoDraft({
+        itemId: "item",
+        itemNome: "Outros",
+        itemTipo: "V",
+        valorBRL,
+        dataISO: "2026-05-10",
+        pagamento: "c20",
+        parcelas,
+        parcelaInicial,
+        diaFechamentoCartao: 20,
+      });
+      if (!draft.ok) throw new Error(draft.error);
+      return textoPrevia(draft.parcelas, { cartao: true, diaFechamento: 20 });
+    };
+
+    it("valores iguais: título com o valor e uma linha por mês", () => {
+      const { titulo, linhas } = previa("1509.00", 10, 4);
+      expect(titulo).toBe("Prévia: 7 parcelas de R$ 150,90");
+      expect(linhas).toHaveLength(7);
+      expect([linhas[0], linhas[6]]).toEqual(["Ago/2026 · R$ 150,90", "Fev/2027 · R$ 150,90"]);
+    });
+
+    it("valores diferentes: cada linha traz o seu", () => {
+      expect(previa("100.00", 6, 4)).toMatchObject({
+        titulo: "Prévia: 3 parcelas",
+        linhas: ["Ago/2026 · R$ 16,67", "Set/2026 · R$ 16,66", "Out/2026 · R$ 16,66"],
+      });
+    });
+
+    it("só a última: título no singular; à vista continua sem título", () => {
+      expect(previa("1000.00", 10, 10)).toMatchObject({
+        titulo: "Prévia: 1 parcela de R$ 100,00",
+        linhas: ["Fev/2027 · R$ 100,00"],
+      });
+      expect(previa("1000.00", 1, 1).titulo).toBeNull();
+    });
+  });
 });

@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 054, a 055, a 057, a 058 e a 059, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-21) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 054, a 055, a 057, a 058 e a 059, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-22) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto
@@ -20,6 +20,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 
 - Parcelas de 1 a 60, só no cartão, resto nas primeiras (R$ 100,00 em 3 = 33,34 + 33,33 + 33,33). [001, 007, D-12]
 - Competência: débito, PIX e dinheiro pelo mês da data; cartão pelo mês da fatura. Fechamento de 1 a 28; compra no dia do fechamento vai para a fatura seguinte; sem fechamento, mês da compra; mudar o fechamento não move lançamento gravado. Editar sem mudar a data mantém o mês; trocar o pagamento acompanha a fatura nova (spec 057). [006, D-04, 047, D-17, D-18]
 - Plano: 12 valores por item e ano, com "Aplicar também aos próximos meses". Alterar um mês não muda o histórico. "Copiar ano anterior" copia os 12 meses do item, e a tela Ano copia todos (spec 059). [004, 044, D-12, D-21]
+- Compra parcelada em andamento (spec 060, implemented): data e valor total da compra original, começando na parcela escolhida; as anteriores não são criadas. Nenhuma parcela de R$ 0,00. [D-22]
 - Corrigir parcelamento: "Só esta parcela" ou "Esta e as próximas", dentro do painel de edição. [045, D-12]
 
 ## Telas do web

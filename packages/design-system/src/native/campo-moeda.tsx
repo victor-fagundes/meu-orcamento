@@ -6,7 +6,7 @@ import { lerBRL } from '../core/formatters.ts';
 import { radius, spacing, stateTokens, typography } from '../core/tokens.ts';
 import { useCores } from './tema.tsx';
 
-export function CampoMoeda({ id, rotulo, valor, onMudar, erro, desabilitado = false }: CampoMoedaProps) {
+export function CampoMoeda({ id, rotulo, valor, onMudar, erro, ajuda, desabilitado = false }: CampoMoedaProps) {
   const cores = useCores();
   const [texto, setTexto] = useState(() => textoDoCampoMoeda(valor));
   const temErro = erro !== undefined && erro !== '';
@@ -20,6 +20,7 @@ export function CampoMoeda({ id, rotulo, valor, onMudar, erro, desabilitado = fa
         editable={!desabilitado}
         accessibilityLabel={rotulo}
         accessibilityState={{ disabled: desabilitado }}
+        accessibilityHint={temErro ? erro : ajuda}
         onChangeText={(proximo) => {
           setTexto(proximo);
           onMudar(proximo.trim() === '' ? null : lerBRL(proximo));
@@ -27,6 +28,7 @@ export function CampoMoeda({ id, rotulo, valor, onMudar, erro, desabilitado = fa
         style={[styles.entrada, { backgroundColor: cores.field, color: cores.text }, temErro ? { borderWidth: 1.5, borderColor: cores.error } : null, desabilitado ? { opacity: stateTokens.disabledOpacity } : null]}
       />
       {temErro ? <Text accessibilityLiveRegion="polite" style={[styles.erro, { color: cores.error }]}>{erro}</Text> : null}
+      {!temErro && ajuda ? <Text style={[styles.erro, { color: cores.textMuted }]}>{ajuda}</Text> : null}
     </View>
   );
 }

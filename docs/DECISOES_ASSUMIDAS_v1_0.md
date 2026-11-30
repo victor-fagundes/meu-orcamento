@@ -191,3 +191,14 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - O Android antigo grava sem ano, e vale o atual. Risco aceito: em dezembro de 2026, o PM não edita o plano pelo app Android.
 
 *30/11/2026*
+
+### D-22 · Compra parcelada em andamento (spec 060)
+- A pessoa informa a data da compra original e o valor total da compra; o app calcula o mês e o valor de cada parcela.
+- A prévia mostra o valor de cada parcela (ex.: "7 parcelas de R$ 150,90"), para comparar com a fatura antes de salvar.
+- O campo "Começa na parcela" aparece sempre que "Parcelar" está ligado, com 1. Diferença em relação ao artboard aprovada.
+- Sem aviso de parcela já existente: fica no GAP-032.
+- Criar lançamento com item ou cartão de outra conta responde 404.
+- Nenhuma parcela de R$ 0,00: compra parcelada com menos de R$ 0,01 por parcela é bloqueada, com mensagem.
+- Corrigir a data de uma parcela segue a D-18; o mês errado fica no GAP-033.
+
+*30/11/2026*

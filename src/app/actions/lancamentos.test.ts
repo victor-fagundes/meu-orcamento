@@ -11,7 +11,7 @@ vi.mock("@/lib/session", () => ({ requireSessionOrcamento: sessao.requireSession
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/telemetry", () => ({ track: vi.fn() }));
 
-import { editarLancamentoAction, excluirLancamentoAction } from "./lancamentos";
+import { criarLancamentoAction, editarLancamentoAction, excluirLancamentoAction } from "./lancamentos";
 
 /** 057: a ação do site, na conta A. */
 
@@ -48,6 +48,36 @@ async function da(conta: string) {
 
 const editar = (id: string, scope: "one" | "future") =>
   editarLancamentoAction({ id, itemId: "item-a", descricao: "X", valorBRL: "40,00", dataISO: "2026-05-10", pagamento: "c20-a", scope });
+
+describe("criar (060)", () => {
+  const criar = (extra: { itemId?: string; pagamento?: string } = {}) =>
+    criarLancamentoAction({
+      itemId: "item-a",
+      descricao: "Y",
+      valorBRL: "1000,00",
+      dataISO: "2026-05-10",
+      pagamento: "c20-a",
+      parcelas: 10,
+      parcelaInicial: 4,
+      ...extra,
+    });
+
+  it("R7: o site grava da 4/10 à 10/10", async () => {
+    expect(await criar()).toEqual({ ok: true, count: 7 });
+    expect((await da("a")).filter((l) => l.descricao === "Y").map((l) => l.parcelaN)).toEqual([4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it.each([
+    [{ itemId: "item-b" }, { itemId: "nao-existe" }],
+    [{ pagamento: "c20-b" }, { pagamento: "nao-existe" }],
+  ])("CA12: %o de B responde como um id inexistente e nada é gravado", async (deB, inexistente) => {
+    const antes = [await da("a"), await da("b")];
+    const resposta = await criar(deB);
+    expect(resposta.ok).toBe(false);
+    expect(resposta).toEqual(await criar(inexistente));
+    expect([await da("a"), await da("b")]).toEqual(antes);
+  });
+});
 
 describe("ações de Lançamentos (057)", () => {
   it.each(["one", "future"] as const)("CA19: editar o de B responde como um id inexistente (%s)", async (scope) => {

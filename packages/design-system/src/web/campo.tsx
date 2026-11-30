@@ -48,7 +48,7 @@ export function Campo({
         aria-describedby={temFrase ? idErro : undefined}
         onChange={(evento) => onMudar(evento.target.value)}
       />
-      {temFrase ? <span id={idErro} className="mo-campo__erro">{erro}</span> : null}
+      {temFrase ? <span id={idErro} className="mo-campo__erro" role="alert">{erro}</span> : null}
     </div>
   );
 }

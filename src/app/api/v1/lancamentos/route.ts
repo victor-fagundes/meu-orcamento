@@ -30,6 +30,8 @@ export async function POST(request: Request) {
     dataISO?: string;
     pagamento?: string;
     parcelas?: number;
+    /** null chega como valor inválido; ausente vale 1. */
+    parcelaInicial?: number | null;
   };
   try {
     body = await request.json();
@@ -55,8 +57,9 @@ export async function POST(request: Request) {
     dataISO: body.dataISO,
     pagamento: body.pagamento,
     parcelas: body.parcelas,
+    parcelaInicial: body.parcelaInicial === null ? Number.NaN : body.parcelaInicial,
   });
 
-  if (!res.ok) return jsonError(400, res.error);
+  if (!res.ok) return jsonError(res.code === "nao_encontrado" ? 404 : 400, res.error);
   return jsonOk(res, { status: 201 });
 }
