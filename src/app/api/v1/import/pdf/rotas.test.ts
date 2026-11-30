@@ -128,3 +128,68 @@ describe("API da fatura (054)", () => {
     expect((await comparar(confirmacao({ cartaoId: "cartao", preview }))).status).toBe(400);
   });
 });
+
+describe("API da fatura (055)", () => {
+  const SO_PARCELA = ["10/05/2026 LOJA ZETA 02/03 33,33"];
+  const COM_REFERENCIA = ["10/06/2026 MERCADO ALFA 150,90", ...SO_PARCELA];
+
+  beforeEach(async () => {
+    await db.insert(cartoes).values({ id: "c20", orcamentoId: "a", apelido: "Cartão 20", diaFechamento: 20 });
+  });
+
+  async function previa(linhas: string[]) {
+    return (await (await ler(envio(pdfComPaginas([[CABECALHO, ...linhas]])))).json()).preview;
+  }
+
+  const zeta = async () =>
+    (await db.select().from(lancamentos)).filter((l) => l.descricao === "LOJA ZETA").map((l) => [l.valorCentavos, l.competencia]);
+
+  it("CA11: só parcela, sem mês ou com mês inválido responde 400 e não grava", async () => {
+    const preview = await previa(SO_PARCELA);
+    for (const mesFatura of [undefined, null, "2026-13", 202606, { mes: 6 }]) {
+      const resposta = await confirmar(confirmacao({ cartaoId: "c20", preview, mesFatura }));
+      expect(resposta.status).toBe(400);
+      expect(await resposta.json()).toEqual({ error: "Escolha o mês desta fatura." });
+    }
+    expect(await db.select().from(lancamentos)).toHaveLength(0);
+    expect((await confirmar(confirmacao({ cartaoId: "c20", preview, mesFatura: "2026-06" }))).status).toBe(200);
+    expect(await zeta()).toEqual([[3333, "2026-06"]]);
+  });
+
+  it("CA24 e CA28: com referência grava no mês da fatura e despreza o mês enviado", async () => {
+    const preview = await previa(COM_REFERENCIA);
+    const resposta = await confirmar(confirmacao({ cartaoId: "c20", preview, mesFatura: "2026-12" }));
+    expect(await resposta.json()).toEqual({ imported: 2, skipped: 0, rejected: 0, duplicates: 0 });
+    expect(await zeta()).toEqual([[3333, "2026-06"]]);
+  });
+
+  it("comparar usa o mês; mês inválido compara só pela data", async () => {
+    await confirmar(confirmacao({ cartaoId: "c20", preview: await previa(COM_REFERENCIA) }));
+    const preview = await previa(["10/06/2026 LOJA ZETA 02/03 33,33"]);
+    const duplicatas = async (mesFatura?: string) =>
+      (await (await comparar(confirmacao({ cartaoId: "c20", preview, mesFatura }))).json()).duplicatas;
+    expect(await duplicatas("2026-06")).toEqual([1]);
+    expect(await duplicatas("2026-07")).toEqual([]);
+    expect(await duplicatas("2026-13")).toEqual([]);
+    expect(await duplicatas()).toEqual([]);
+  });
+
+  it("CA23: a conta B recebe 404 no cartão de A, com ou sem mês, e nada é gravado", async () => {
+    const preview = await previa(SO_PARCELA);
+    entrarComo("b");
+    for (const mesFatura of [undefined, "2026-06"]) {
+      for (const rota of [comparar, confirmar]) {
+        expect((await rota(confirmacao({ cartaoId: "c20", preview, mesFatura }))).status).toBe(404);
+      }
+    }
+    expect(await db.select().from(lancamentos)).toHaveLength(0);
+  });
+
+  it("aplicativo antigo: prévia sem a marca da leitura grava no mês da fatura", async () => {
+    const preview = (await previa(["Vencimento 28/07/2026 Valor 558,30", ...COM_REFERENCIA])).map(
+      (row: Record<string, unknown>) => ({ ...row, leitura: undefined }),
+    );
+    await confirmar(confirmacao({ cartaoId: "c20", preview }));
+    expect(await zeta()).toEqual([[3333, "2026-06"]]);
+  });
+});

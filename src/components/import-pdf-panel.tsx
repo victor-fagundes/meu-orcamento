@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Banner, formatarBRL } from "@meu-orcamento/design-system";
+import { Banner, formatarBRL, Select } from "@meu-orcamento/design-system";
 import { compararFaturaAction, confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
 import {
   alternarLinha,
@@ -13,10 +13,14 @@ import {
 } from "@/domain/duplicata-fatura";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { aplicarData, aplicarValor, textoDoValor, valorComSinal } from "@/domain/import-pdf-valor";
+import { textoMesAno } from "@/domain/lancamentos-lista";
+import { ERRO_MES_FATURA, faltaMes, opcoesDeMes } from "@/domain/mes-parcela";
 import { FileField } from "@/components/file-field";
 import { MdFilledButton, MdOption, MdOutlinedButton, MdSelect } from "@/components/controles-ajuste";
 
-type CartaoOpt = { id: string; apelido: string };
+type CartaoOpt = { id: string; apelido: string; diaFechamento: number | null };
+
+const ID_MES = "mes-da-fatura";
 
 export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   const [pending, start] = useTransition();
@@ -34,8 +38,25 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   const vezDaComparacao = useRef(0);
   const comparacao = useRef<Promise<boolean>>(Promise.resolve(true));
   const descricaoMudou = useRef(false);
+  const focarMes = useRef(false);
   const [rascunho, setRascunho] = useState<{ n: number; texto: string } | null>(null);
   const [report, setReport] = useState<string | null>(null);
+  const [mesEscolhido, setMesEscolhido] = useState<string | null>(null);
+  const [erroMes, setErroMes] = useState(false);
+
+  const fechamentoDe = (id: string) => cartoes.find((c) => c.id === id)?.diaFechamento ?? null;
+  const opcoesDeMesDe = (rows: readonly PdfPreviewRow[], id = cartaoId) =>
+    opcoesDeMes(rows, fechamentoDe(id), estornoMode);
+
+  /** Mês escolhido, se ainda está entre as opções (055, R4). */
+  function mesValido(rows: readonly PdfPreviewRow[]): string | null {
+    return mesEscolhido !== null && opcoesDeMesDe(rows).includes(mesEscolhido) ? mesEscolhido : null;
+  }
+
+  function limparMes() {
+    setMesEscolhido(null);
+    setErroMes(false);
+  }
 
   function guardarPrevia(rows: PdfPreviewRow[] | null) {
     previaAtual.current = rows;
@@ -48,13 +69,14 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
     setComparando(false);
     setErroComparacao(false);
     setOutroCartao(null);
+    limparMes();
   }
 
-  function comparar(rows: PdfPreviewRow[], cartao: string) {
+  function comparar(rows: PdfPreviewRow[], cartao: string, mesFatura: string | null) {
     vezDaComparacao.current += 1;
     const vez = vezDaComparacao.current;
     setComparando(true);
-    comparacao.current = compararFaturaAction({ cartaoId: cartao, preview: rows })
+    comparacao.current = compararFaturaAction({ cartaoId: cartao, preview: rows, mesFatura })
       .catch(() => ({ ok: false as const, error: ERRO_COMPARACAO }))
       .then((res) => {
         // Resposta velha: vale a comparação mais nova.
@@ -98,24 +120,46 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   /** Linha editada: perde a marca e a fatura é comparada de novo (054, R6). */
   function editarLinha(nova: PdfPreviewRow) {
     replaceRow(semMarca(nova));
-    if (previaAtual.current) comparar(previaAtual.current, cartaoId);
+    const rows = previaAtual.current;
+    if (!rows) return;
+    const mes = mesValido(rows);
+    // Com as opções escondidas (todas desmarcadas), a escolha fica guardada.
+    if (mes === null && opcoesDeMesDe(rows).length > 0) setMesEscolhido(null);
+    comparar(rows, cartaoId, mes);
+  }
+
+  function escolherMes(mes: string) {
+    setMesEscolhido(mes);
+    setErroMes(false);
+    if (previaAtual.current) comparar(previaAtual.current, cartaoId, mes);
   }
 
   function trocarCartao(id: string) {
     setCartaoId(id);
+    limparMes();
     const rows = previaAtual.current?.map(semMarca);
     if (!rows) return;
     guardarPrevia(rows);
-    comparar(rows, id);
+    comparar(rows, id, null);
   }
 
   const duplicatas = preview?.filter((r) => r.duplicata && r.ok && !r.ignore && (!r.estorno || estornoMode === "R")).length ?? 0;
+  // O campo fica desabilitado enquanto a confirmação roda: o foco espera.
+  useEffect(() => {
+    if (pending || !erroMes || !focarMes.current) return;
+    focarMes.current = false;
+    document.getElementById(ID_MES)?.focus();
+  }, [pending, erroMes]);
+
   // Durante a comparação vale o resumo anterior: nada some nem aparece e move o botão.
   const [resumoFixo, setResumoFixo] = useState(0);
   useEffect(() => {
     if (!comparando) setResumoFixo(duplicatas);
   }, [comparando, duplicatas]);
   const noResumo = comparando ? resumoFixo : duplicatas;
+
+  const meses = preview ? opcoesDeMesDe(preview) : [];
+  const anos = [...new Set(meses.map((mes) => mes.slice(0, 4)))];
 
   return (
     <section className="aj-block" style={{ marginTop: 16 }}>
@@ -154,8 +198,9 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                 }
                 setIssuer(res.issuer);
                 setConfidence(res.confidence);
+                limparMes();
                 guardarPrevia(res.preview);
-                comparar(res.preview, cartaoId);
+                comparar(res.preview, cartaoId, null);
               });
             }}
           />
@@ -179,7 +224,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
               {erroComparacao ? (
                 <>
                   <Banner tipo="erro">{ERRO_COMPARACAO}</Banner>
-                  <MdOutlinedButton disabled={pending} onClick={() => comparar(preview, cartaoId)}>
+                  <MdOutlinedButton disabled={pending} onClick={() => comparar(preview, cartaoId, mesValido(preview))}>
                     Tentar de novo
                   </MdOutlinedButton>
                 </>
@@ -190,6 +235,27 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                   {`Todas as compras desta fatura já estão no cartão ${outroCartao}. Confira o cartão antes de confirmar.`}
                 </Banner>
               ) : null}
+            </div>
+          ) : null}
+
+          {meses.length > 0 ? (
+            <div className="imp-mes">
+              <Select
+                id={ID_MES}
+                rotulo="Mês desta fatura *"
+                placeholder="Escolha o mês"
+                valor={mesValido(preview)}
+                erro={erroMes ? ERRO_MES_FATURA : undefined}
+                desabilitado={pending}
+                onMudar={escolherMes}
+                grupos={anos.map((ano) => ({
+                  rotulo: ano,
+                  opcoes: meses
+                    .filter((mes) => mes.startsWith(ano))
+                    .map((mes) => ({ valor: mes, rotulo: textoMesAno(mes) })),
+                }))}
+              />
+              <p className="aj-help">Esta fatura só tem parcelas. Confirme o mês para importar.</p>
             </div>
           ) : null}
 
@@ -300,11 +366,15 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
             onClick={() => {
               start(async () => {
                 if (!(await comparacaoPronta()) || !previaAtual.current) return;
-                const res = await confirmPdfImportAction({
-                  cartaoId,
-                  preview: previaAtual.current,
-                  estornoMode,
-                });
+                const rows = previaAtual.current;
+                const mesFatura = mesValido(rows);
+                const gravar = rows.map((r) => linhaMarcada(r) && (!r.estorno || estornoMode === "R"));
+                if (faltaMes(rows, gravar, { diaFechamento: fechamentoDe(cartaoId), mesFatura })) {
+                  setErroMes(true);
+                  focarMes.current = true;
+                  return;
+                }
+                const res = await confirmPdfImportAction({ cartaoId, preview: rows, estornoMode, mesFatura });
                 if (!res.ok) {
                   setError(res.error);
                   return;

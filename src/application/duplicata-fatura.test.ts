@@ -44,10 +44,10 @@ async function ler(paginas: readonly (readonly string[])[]): Promise<PdfPreviewR
 
 const lerLinhas = (...linhas: string[]) => ler([[CABECALHO, ...linhas]]);
 
-type Opcoes = { cartaoId?: string; estornoMode?: "R" | "ignore"; conta?: string };
+type Opcoes = { cartaoId?: string; estornoMode?: "R" | "ignore"; conta?: string; mesFatura?: string };
 
-function confirmar(rows: PdfPreviewRow[], { cartaoId = "x", estornoMode = "ignore", conta = "a" }: Opcoes = {}) {
-  return commitImportPdf(db, conta, { cartaoId, rows, estornoMode });
+function confirmar(rows: PdfPreviewRow[], { cartaoId = "x", estornoMode = "ignore", conta = "a", mesFatura }: Opcoes = {}) {
+  return commitImportPdf(db, conta, { cartaoId, rows, estornoMode, mesFatura });
 }
 
 const comparar = (rows: PdfPreviewRow[], cartaoId = "x", conta = "a") =>
@@ -197,6 +197,8 @@ describe("fatura parcialmente igual", () => {
 });
 
 describe("parcelas", () => {
+  // Fatura só com a k/N pede o mês (055, R4).
+  const JUNHO = { mesFatura: "2026-06" };
   const parcelas = async () =>
     (await gravados()).map((l) => [l.parcelaN, l.valorCentavos]).sort((a, b) => a[0]! - b[0]!);
 
@@ -208,13 +210,13 @@ describe("parcelas", () => {
   });
 
   it("CA12: 3/3 e à vista não são duplicata da 2/3", async () => {
-    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`));
+    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`), JUNHO);
     expect((await comparar(await lerLinhas(`${ZETA} 03/03 33,33`))).duplicatas).toEqual([]);
     expect((await comparar(await lerLinhas(`${ZETA} 33,33`))).duplicatas).toEqual([]);
   });
 
   it("CA13: 1/3 depois da 2/3 grava só a 1/3 e a 3/3", async () => {
-    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`));
+    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`), JUNHO);
     expect((await confirmar(await lerLinhas(`${ZETA} 01/03 33,34`))).imported).toBe(2);
     expect(await parcelas()).toEqual([
       [1, 3334],
@@ -225,7 +227,7 @@ describe("parcelas", () => {
   });
 
   it("CA18: fora de ordem, com próximas faturas ignoradas", async () => {
-    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`));
+    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`), JUNHO);
     const rows = await lerLinhas(
       `${ZETA} 01/03 33,34`,
       "PRÓXIMAS FATURAS",
@@ -260,7 +262,7 @@ describe("parcelas", () => {
   });
 
   it("parcelas que faltam ficam no mês certo", async () => {
-    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`));
+    await confirmar(await lerLinhas(`${ZETA} 02/03 33,33`), JUNHO);
     await confirmar(await lerLinhas(`${ZETA} 01/03 33,34`));
     const meses = (await gravados()).filter((l) => l.parcelaN !== 2).map((l) => [l.parcelaN, l.competencia]);
     expect(meses).toEqual([

@@ -25,7 +25,7 @@ export function Select({ id, rotulo, valor, grupos, onMudar, placeholder = 'Esco
           </optgroup>
         ))}
       </select>
-      {temErro ? <span id={idErro} className="mo-campo__erro">{erro}</span> : null}
+      {temErro ? <span id={idErro} className="mo-campo__erro" role="alert">{erro}</span> : null}
     </div>
   );
 }

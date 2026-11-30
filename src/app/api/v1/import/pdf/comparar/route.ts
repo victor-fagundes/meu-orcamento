@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const ctx = await requireApiSession(request);
   if (isApiError(ctx)) return ctx;
 
-  let body: { cartaoId?: string; preview?: PdfPreviewRow[] };
+  let body: { cartaoId?: string; preview?: PdfPreviewRow[]; mesFatura?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -20,7 +20,13 @@ export async function POST(request: Request) {
   if (!body.preview?.length) return jsonError(400, "Prévia vazia.");
 
   try {
-    return jsonOk(await compararFatura(ctx.db, ctx.orcamento.id, { cartaoId: body.cartaoId, rows: body.preview }));
+    return jsonOk(
+      await compararFatura(ctx.db, ctx.orcamento.id, {
+        cartaoId: body.cartaoId,
+        rows: body.preview,
+        mesFatura: body.mesFatura,
+      }),
+    );
   } catch (e) {
     if (e instanceof ErroImportacaoPdf) return jsonError(e.status, e.message);
     throw e;

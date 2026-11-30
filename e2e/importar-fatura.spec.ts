@@ -139,10 +139,10 @@ async function enviarPdf(page: Page, cartao: string, paginas: readonly (readonly
   });
 }
 
-async function criarCartao(page: Page): Promise<string> {
+async function criarCartao(page: Page, diaFechamento = 2): Promise<string> {
   const apelido = `Fatura 052 ${Date.now()}-${criados.length}`;
   const resposta = await page.request.post("/api/v1/cartoes", {
-    data: { apelido, diaFechamento: 2, diaVencimento: 9, instituicao: "Teste", ultimos4: "0520" },
+    data: { apelido, diaFechamento, diaVencimento: 9, instituicao: "Teste", ultimos4: "0520" },
   });
   expect(resposta.ok()).toBeTruthy();
   return apelido;
@@ -273,8 +273,8 @@ function situacao(page: Page, n: number) {
   return linha(page, n).getByRole("cell").last();
 }
 
-async function novoCartao(page: Page): Promise<string> {
-  const apelido = await criarCartao(page);
+async function novoCartao(page: Page, diaFechamento?: number): Promise<string> {
+  const apelido = await criarCartao(page, diaFechamento);
   criados.push(apelido);
   return apelido;
 }
@@ -478,4 +478,144 @@ test("054: o botão não se move durante a comparação", async ({ page }) => {
   const durante = await page.getByRole("button", { name: CONFIRMAR }).evaluate((b) => b.getBoundingClientRect().top + scrollY);
   expect(durante).toBe(antes);
   await expect(page.getByText("Comparando com os lançamentos já gravados…")).toHaveCount(0, { timeout: 15_000 });
+});
+
+const CAMPO_MES = "Mês desta fatura *";
+const ERRO_MES = "Escolha o mês desta fatura.";
+
+function campoMes(page: Page) {
+  return page.getByLabel(CAMPO_MES);
+}
+
+/** Opções que a pessoa pode escolher, sem o texto de vazio. */
+async function opcoesDoMes(page: Page): Promise<string[]> {
+  return campoMes(page).locator("optgroup option").allTextContents();
+}
+
+async function soParcela(page: Page, cartao: string, data = "10/05/2026") {
+  const descricao = `LOJA ZETA ${Date.now()}`;
+  await enviarPdf(page, cartao, [[CABECALHO, `${data} ${descricao} 02/03 33,33`]]);
+  await expect(campoMes(page)).toBeVisible({ timeout: 30_000 });
+  return descricao;
+}
+
+test("055 CA11: fatura só de parcelas pede o mês, e sem ele não importa", async ({ page }) => {
+  const erros: string[] = [];
+  // Arquivo que falta (favicon) não é erro da tela.
+  page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load") && erros.push(m.text()));
+  page.on("pageerror", (e) => erros.push(e.message));
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  const descricao = await soParcela(page, cartao);
+  await expect(campoMes(page)).toHaveValue("");
+  await expect(campoMes(page).locator("option").first()).toHaveText("Escolha o mês");
+  expect(await opcoesDoMes(page)).toEqual(["maio de 2026", "junho de 2026", "julho de 2026"]);
+  await expect(page.getByText("Esta fatura só tem parcelas. Confirme o mês para importar.")).toBeVisible();
+
+  await confirmar(page);
+  await expect(page.getByRole("alert").filter({ hasText: ERRO_MES })).toBeVisible();
+  await expect(campoMes(page)).toHaveAttribute("aria-invalid", "true");
+  await expect(campoMes(page)).toBeFocused();
+  for (const mes of ["2026-05", "2026-06", "2026-07"]) expect(await doCartao(page, cartao, mes)).toEqual([]);
+
+  await campoMes(page).selectOption({ label: "junho de 2026" });
+  await expect(page.getByText(ERRO_MES)).toHaveCount(0);
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 1 · ignorados 0 · rejeitados 0", { exact: true })).toBeVisible();
+  expect(await doCartao(page, cartao, "2026-06")).toMatchObject([{ descricao, valorCentavos: 3333 }]);
+  expect(await doCartao(page, cartao, "2026-05")).toEqual([]);
+  expect(erros).toEqual([]);
+});
+
+test("055 CA11: cartão com fechamento 5 tem as suas opções", async ({ page }) => {
+  await entrar(page);
+  const cinco = await novoCartao(page, 5);
+  await soParcela(page, cinco);
+  expect(await opcoesDoMes(page)).toEqual(["junho de 2026", "julho de 2026", "agosto de 2026"]);
+});
+
+test("055 CA24: com referência não há campo; a parcela aparece em junho, não em maio", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  const descricao = `LOJA ZETA ${Date.now()}`;
+  await enviarPdf(page, cartao, [
+    [CABECALHO, "10/06/2026 MERCADO ALFA 150,90", `10/05/2026 ${descricao} 02/03 33,33`],
+  ]);
+  await expect(campo(page, 2)).toBeVisible({ timeout: 30_000 });
+  await expect(campoMes(page)).toHaveCount(0);
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 2 · ignorados 0 · rejeitados 0", { exact: true })).toBeVisible();
+  await page.goto("/app/lancamentos?mes=2026-06");
+  const naLista = page.getByRole("row").filter({ hasText: descricao });
+  await expect(naLista).toContainText("R$ 33,33");
+  await expect(naLista).toContainText("Fatura 06/2026");
+  await page.goto("/app/lancamentos?mes=2026-05");
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: descricao })).toHaveCount(0);
+});
+
+test("055 CA28: o mês refaz a comparação; trocar o cartão ou o PDF limpa a escolha", async ({ page }) => {
+  await entrar(page);
+  const x = await novoCartao(page, 20);
+  const y = await novoCartao(page, 20);
+  const descricao = `LOJA ZETA ${Date.now()}`;
+  await enviarPdf(page, x, [[CABECALHO, `10/05/2026 ${descricao} 01/03 33,34`]]);
+  await expect(campo(page, 1)).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByText(/importados 3/)).toBeVisible();
+
+  const pagina = [[CABECALHO, `10/06/2026 ${descricao} 02/03 33,33`]];
+  await enviarPdf(page, x, pagina);
+  await expect(campoMes(page)).toBeVisible({ timeout: 30_000 });
+  await expect(situacao(page, 1)).toHaveText("R$ 33,33");
+  await campoMes(page).selectOption({ label: "junho de 2026" });
+  await expect(situacao(page, 1)).toHaveText("Duplicata");
+  await campoMes(page).selectOption({ label: "julho de 2026" });
+  await expect(situacao(page, 1)).toHaveText("R$ 33,33");
+  await campoMes(page).selectOption({ label: "junho de 2026" });
+  await expect(situacao(page, 1)).toHaveText("Duplicata");
+
+  await page.getByLabel("Cartão destino *").selectOption({ label: y });
+  await expect(campoMes(page)).toHaveValue("");
+  await expect(situacao(page, 1)).toHaveText("R$ 33,33");
+  await campoMes(page).selectOption({ label: "junho de 2026" });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "fatura.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfComPaginas(pagina),
+  });
+  await expect(campoMes(page)).toHaveValue("", { timeout: 30_000 });
+
+  await page.getByLabel("Cartão destino *").selectOption({ label: x });
+  await campoMes(page).selectOption({ label: "junho de 2026" });
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 0 · ignorados 0 · rejeitados 0 · duplicatas 1")).toBeVisible();
+});
+
+test("055: editar a data tira a escolha que saiu das opções; desmarcar a parcela esconde o campo e guarda o mês", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  await soParcela(page, cartao);
+  await campoMes(page).selectOption({ label: "junho de 2026" });
+  await caixa(page, 1).uncheck();
+  await expect(campoMes(page)).toHaveCount(0);
+  await caixa(page, 1).check();
+  await expect(campoMes(page)).toHaveValue("2026-06");
+  await linha(page, 1).locator('input[type="date"]').fill("2026-09-10");
+  await expect(campoMes(page)).toHaveValue("");
+  expect(await opcoesDoMes(page)).toEqual(["setembro de 2026", "outubro de 2026", "novembro de 2026"]);
+});
+
+test("055: em 390 px o campo cabe na tela e funciona pelo teclado", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await soParcela(page, cartao);
+  const caixaDoCampo = (await campoMes(page).boundingBox())!;
+  expect(caixaDoCampo.x).toBeGreaterThanOrEqual(0);
+  expect(caixaDoCampo.x + caixaDoCampo.width).toBeLessThanOrEqual(390);
+  await expect(campoMes(page)).toBeEnabled();
+  await campoMes(page).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(campoMes(page)).not.toHaveValue("");
 });

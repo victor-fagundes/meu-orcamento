@@ -7,5 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function ImportarFaturaPage() {
   const { db, orcamento } = await requireSessionOrcamento();
   const rows = await listCartoesAtivos(db, orcamento.id);
-  return <ImportPdfPanel cartoes={rows.map((cartao) => ({ id: cartao.id, apelido: cartao.apelido }))} />;
+  return (
+    <ImportPdfPanel cartoes={rows.map(({ id, apelido, diaFechamento }) => ({ id, apelido, diaFechamento }))} />
+  );
 }

@@ -17,6 +17,8 @@ export type PdfPreviewRow = {
   estorno: boolean;
   /** a leitura marca o que não é compra (052, R6); depois, só a pessoa muda. Linha inválida fica fora por `ok` */
   ignore: boolean;
+  /** o que a leitura viu; marcar ou desmarcar não muda (055, R1). Prévia antiga não traz */
+  leitura?: "compra" | "naoCompra" | "faturaSeguinte";
   itemId: string | null;
   itemHint: string;
   /** já existe no cartão escolhido (054) */
@@ -106,7 +108,9 @@ function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
   const desc =
     (parcela ? compra.desc.replace(PARC_RE, "").replace(/\s+/g, " ").trim() : compra.desc) || "Sem descrição";
   const valCents = compra.valores.length === 1 ? compra.valores[0]! : 0;
-  const base = {
+  const naoCompra = compra.textoAntes || descricaoNaoECompra(desc);
+  const leitura = naoCompra ? "naoCompra" : compra.faturaSeguinte ? "faturaSeguinte" : "compra";
+  const base: Omit<PdfPreviewRow, "ok"> = {
     n,
     dt: compra.dt,
     desc,
@@ -115,7 +119,8 @@ function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
     parcelaN: parcela?.n ?? null,
     parcelaTotal: parcela?.total ?? null,
     estorno: compra.estorno || /estorno|cancelamento|ajuste\s*cr[eé]dito/i.test(desc),
-    ignore: compra.valores.length > 0 && (compra.textoAntes || compra.faturaSeguinte || descricaoNaoECompra(desc)),
+    ignore: compra.valores.length > 0 && leitura !== "compra",
+    leitura,
     itemId: null,
     itemHint: suggestItemHint(desc),
   };
