@@ -55,3 +55,17 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | id | title | priority | note |
 |----|-------|----------|------|
 | GAP-011 | Prévia da Vercel sem banco | P2 | Prévia da Vercel falha sem DATABASE_URL: a página /cadastro abre o banco durante a montagem do site. Corrigir para a página não depender do banco na montagem e avaliar um banco de teste para as prévias. Evidência: prévias da `rebuild-web` (23 nov) e do PR #2 (29 nov) com "DATABASE_URL ausente em produção." ao montar `/cadastro`. |
+
+### Decisões de 29 nov 2026
+
+| id | situação |
+|----|----------|
+| GAP-008 | Decidido: limite por categoria sai do cálculo. Entra na spec 050 |
+| GAP-009 | Auditoria feita. Correção em 8 lotes; o primeiro é a spec 051 |
+| GAP-010 | Spec 026 reescrita (`draft`) |
+| GAP-011 | A parte do código entra na spec 050. O banco de teste para as prévias fica aqui |
+
+| id | title | priority | note |
+|----|-------|----------|------|
+| GAP-012 | Reativar cartão desativado | P2 | Decidido (D-12). Entra na montagem de Ajustes, lote 6 |
+| GAP-013 | Copiar ano anterior de verdade | P2 | Decidido (D-12). Hoje só avisa (`src/domain/plano.ts`). Precisa estar pronto antes de janeiro de 2027 |

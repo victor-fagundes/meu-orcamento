@@ -4,7 +4,7 @@ description: Implementa uma spec com status ready, em fatia vertical, com testes
 argument-hint: <numero da spec>
 ---
 1. Abra só `specs/$ARGUMENTS*/spec.md`. Se o status não for `ready` (ou `implemented`, em correção), pare e avise.
-2. Mostre o plano (arquivos, testes, telas) antes de editar.
+2. Se existir `plano.md` aprovado na pasta da spec, siga as tarefas dele, na ordem. Se não existir, mostre o plano (arquivos, testes, telas) e espere a aprovação antes de editar.
 3. Escreva primeiro os testes das regras de negócio; veja-os falhar.
 4. Implemente banco, domínio, API e tela juntos. Dinheiro em centavos; outra conta responde 404.
 5. Tela: abra só o artboard citado na spec. Cubra os estados vazio, carregando, erro e sucesso.

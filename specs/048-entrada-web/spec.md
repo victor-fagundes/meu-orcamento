@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-23
 
-**Status**: verified
+**Status**: implemented (reaberta em 2026-11-29 pelo PM: a tela não está fiel à identidade visual. Ver `docs/auditoria-visual-2026-11/RELATORIO.md`. Volta a `verified` depois do lote de correção visual e da revisão do PM)
 
 **Input**: User description: "/speckit-specify 048"
 

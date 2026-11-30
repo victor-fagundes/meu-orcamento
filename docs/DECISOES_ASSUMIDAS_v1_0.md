@@ -73,3 +73,53 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 ---
 
 *08/11/2026 · complementado em 16/11/2026*
+
+---
+
+## Decisões do PM em 28 e 29/11/2026
+
+### D-10 · Plataforma e visual
+- Mobile novo em React Native/Expo, usando o mesmo design system. Começa depois da correção visual do web.
+- O Android nativo (`android/`, Material 3) fica como exceção até ser substituído. Não recebe correção visual.
+- Material 3 proibido no web e no mobile novo. A aparência segue `docs/identidade-visual`.
+
+### D-11 · Vocabulário
+- "Categoria" em todo lugar, nunca "grupo". Os artboards que dizem "grupo" serão corrigidos.
+- Em divergência entre a microcopy e o artboard, vale a microcopy. No computador, "Toque de novo" vira "Clique de novo". "Sair" usa cor neutra.
+
+### D-12 · Comportamento
+- Limite de alerta por categoria sai do produto e do cálculo. Vale só o limite global.
+- Sessão dura 30 dias e renova a cada uso.
+- Recuperação de senha: link de 30 minutos, uso único, pedido novo invalida os anteriores.
+- Cartão desativado pode ser reativado pela lista de inativos.
+- Banner de alerta do Resumo fica acima dos cartões.
+- Orçamento de conta nova: cartão de orientação no topo e itens zerados recolhidos.
+- Corrigir parcelamento: duas opções ("Só esta parcela", "Esta e as próximas"), dentro do painel.
+- Parcelar só no cartão.
+- Simulador de competência sai do menu de Ajustes.
+- Categorias fica dentro de Ajustes.
+- "Copiar ano anterior" deve copiar o plano do ano anterior.
+- Resumo sem botão "Filtros": seguem os chips do artboard.
+- "Aplicar também aos próximos meses" fica e entra no artboard do plano.
+- Coluna Pagamento mostra o apelido do cartão.
+- Data e lista de opções usam os controles do navegador.
+- Sessão expirada: e-mail já preenchido, só o campo de senha.
+- Sair e Excluir conta só no menu de Ajustes, sem repetir na página Conta. Conta fica no grupo Dia a dia.
+
+### D-13 · Larguras e tema
+- Conteúdo limitado a 960 px.
+- Em 390 px, os artboards do app valem para o site.
+- Telas de duas colunas (Entrada e menu de Ajustes ao lado da página) só a partir de 960 px. A barra lateral continua a partir de 720 px.
+- Painel de alertas: painel flutuante de 360 px no computador, folha de baixo no celular.
+- Tema escuro é proposta: validar depois que o claro estiver fiel. Padrão Claro.
+
+### D-14 · Regras visuais
+- Campo com 48 px de altura e borda com contraste mínimo de 3:1.
+- Botões de diálogo e de rodapé: à direita no computador, largura total no celular.
+- "Desfazer" na cor de ação.
+- Raio de cartão 16 no web; raio do seletor 12.
+- Tamanhos fora da escala nos artboards são arredondados para a escala. Título com peso 700.
+- Chips: seletor segmentado para escolha única (tipo no Orçamento, Realizado/Planejado no Ano, abas de Categorias); chip de filtro só nos filtros do Resumo.
+- Fonte Manrope confirmada.
+
+*29/11/2026*

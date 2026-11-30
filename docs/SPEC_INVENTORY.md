@@ -132,3 +132,25 @@ Substituições (as specs antigas ficam como histórico, sem reescrita):
 - Fase mobile: sem número definido. As citações a 051, 056 e 057 nas specs 047–049 estão obsoletas; o número sai quando a primeira spec mobile for criada.
 
 Branches: o rebuild do web está em `rebuild-web`; `legacy-front` marca o commit anterior ao rebuild.
+
+## Atualização 2026-11-29
+
+Specs reabertas pelo PM depois da auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`): passaram nos testes de comportamento, mas a tela não está fiel à identidade. Voltam a `verified` depois do lote de correção visual e da revisão do PM.
+
+| id | slug | status | nota |
+|----|------|--------|------|
+| 042 | 042-shell-web | implemented | Reaberta em 29 nov |
+| 043 | 043-resumo-web | implemented | Reaberta em 29 nov |
+| 044 | 044-orcamento-web | implemented | Reaberta em 29 nov |
+| 045 | 045-lancamentos-web | implemented | Reaberta em 29 nov |
+| 046 | 046-ano-web | implemented | Reaberta em 29 nov |
+| 047 | 047-ajustes-web | implemented | Reaberta em 29 nov. A troca de tema não foi encontrada na tela pela auditoria. Simulador sai do menu (D-12) |
+| 048 | 048-entrada-web | implemented | Reaberta em 29 nov |
+| 049 | 049-remocao-front-antigo | implemented | Parte técnica conferida na checagem de saúde. Volta a `verified` junto com 042–048 |
+| 026 | 026-reset-por-email | draft | Reescrita em 29 nov: Brevo, página de nova senha, link de 30 minutos |
+| 050 | 050-correcoes-pequenas | draft | Valor do PDF, dinheiro duplicado, limite por categoria fora, sessão de 30 dias, prévia da Vercel, avisos do lint |
+| 051 | 051-celular-utilizavel | draft | Lote 1 da correção visual: camadas, folha de baixo, aviso fixo, barra em 390 px, Ajustes pelo menu |
+
+Exceção registrada: `android/` usa Material 3 e fica como está até o mobile em React Native substituí-lo (D-10).
+
+Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe número quando a primeira spec dela for criada.

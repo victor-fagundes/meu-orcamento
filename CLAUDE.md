@@ -31,7 +31,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Ao mudar status de spec, atualize `docs/SPEC_INVENTORY.md`.
 - Arquivos do projeto ficam no repositório, nunca soltos em Downloads ou na pasta pessoal.
 - Snapshots visuais só são atualizados após aprovação do PM.
-- `/nova-spec` cria a spec; `/implementar-spec <n>` implementa; `/revisar-tela <nome>` audita.
+- Fluxo SDD: `/nova-spec` cria → `/conferir-spec <n>` confere → PM marca `ready` → `/planejar-spec <n>` (histórias grandes) → PM aprova o plano → `/implementar-spec <n>` → `/revisar-tela <nome>` → PM marca `verified`.
 - Tarefa grande: mostre o plano antes de editar.
 
 ## Comandos

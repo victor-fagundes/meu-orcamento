@@ -1,75 +1,50 @@
-# Spec: 026 — Link para redefinir a senha (MO-101)
+# 026 · Recuperar a senha por e-mail
 
-**Status:** `draft`  
-**Release:** A  
-**Sprint:** —  
-**Histórias:** MO-101  
-**PRD:** 5.11
+Status: draft · Reescrita: 2026-11-29 (a versão anterior, de 17/11, está no histórico do git) · Depende de: 001, 024, 048
 
-## Context
+## Objetivo
+Quem esqueceu a senha recebe um link por e-mail, escolhe uma senha nova e volta a entrar, sem perder o orçamento. Hoje, em produção, nenhum e-mail sai e não existe a página da senha nova.
 
-A spec 001 aceitou a recuperação como stub: o link cai no terminal. A spec 024, em produção, proíbe gravar esse link e manda a tela dizer que o envio ainda não existe. O app já está no ar. Quem esquece a senha no celular não tem o terminal.
+## Regras de negócio
+- **R1.** Esqueci a senha (048) mostra a mesma confirmação com ou sem conta para o e-mail. Sem conta, nenhum e-mail sai.
+- **R2.** Com conta, sai um e-mail pelo Brevo (plano gratuito). Assunto "Redefinir senha do Meu Orçamento", remetente "Meu Orçamento", uma frase e o link. O e-mail nunca leva senha.
+- **R3.** O link vale 30 minutos e funciona uma vez. Um pedido novo invalida os links anteriores da mesma conta.
+- **R4.** No máximo 3 envios por e-mail a cada hora. Além disso, a confirmação aparece igual e nada sai.
+- **R5.** O link abre a página Nova senha, na moldura da Entrada (048): campos "Nova senha" e "Confirmar senha" e botão "Salvar nova senha".
+- **R6.** Senha com menos de 8 caracteres: "Use pelo menos 8 caracteres." Campos diferentes: "As senhas não são iguais." Nos dois casos nada muda e o link continua valendo. Espaço conta na senha.
+- **R7.** Senha aceita: troca a senha, encerra todas as sessões da conta em todos os aparelhos e abre Entrar com o aviso "Senha alterada. Entre com a nova senha." O orçamento não muda.
+- **R8.** Link vencido, já usado ou substituído: a página mostra "Este link não vale mais. Peça um novo." e o botão "Pedir novo link", que abre Esqueci a senha.
+- **R9.** Falha do Brevo: a pessoa vê a mesma confirmação da R1, para não revelar que a conta existe. A falha é registrada sem e-mail, sem link e sem senha.
+- **R10.** Em desenvolvimento, sem chave do Brevo, o link aparece no terminal. Em produção, sem chave, nada é gravado em registro.
+- **R11.** Nenhum registro de erro ou de telemetria guarda senha, link completo ou e-mail.
 
-Esta história é o envio que a 024 deixou para depois. O e-mail leva um link para escolher outra senha. A senha atual e a senha nova não aparecem na mensagem. O fornecedor é o Brevo no plano gratuito (300 envios por dia, sem cartão e sem domínio próprio). O detalhe está em `design.md`.
+## Critérios de aceite
+- **CA1.** Conta existente: o pedido gera um e-mail com o link, sem senha no corpo (R2). Teste com o envio substituído, sem rede.
+- **CA2.** E-mail sem conta: mesma confirmação e nenhum envio (R1).
+- **CA3.** Quarto pedido na mesma hora: mesma confirmação e nenhum envio (R4).
+- **CA4.** Link aberto em até 30 minutos mostra a página Nova senha. Com 31 minutos mostra "Este link não vale mais. Peça um novo." (R3, R8).
+- **CA5.** Senha de 7 caracteres ou confirmação diferente: mensagem do campo, senha antiga ainda entra e o link continua valendo (R6).
+- **CA6.** Senha aceita: a nova entra, a antiga falha, a sessão aberta em outro navegador é encerrada, e itens e lançamentos continuam iguais (R7).
+- **CA7.** Link já usado, ou anterior a um pedido mais novo: "Este link não vale mais. Peça um novo." (R3, R8).
+- **CA8.** Brevo recusa o envio: a tela mostra a confirmação da R1 e o registro não contém o e-mail nem o link (R9, R11).
+- **CA9.** Link de outra conta não troca a senha desta conta (isolamento).
 
-Enquanto não houver credencial de envio, o comportamento da 024 permanece: em produção a tela avisa que o link não sai, e o servidor não grava a URL.
+## Telas
+- Esqueci a senha e link enviado: artboards `web-esqueci` e `web-esqueci-enviado`, já usados na 048.
+- Nova senha e link inválido: **não têm artboard.** Primeiro passo da implementação: desenhar os dois na identidade, a partir de `web-esqueci`, e pedir a aprovação do PM antes de montar a tela.
+- Estados: enviando (botão com carregando), erro de campo, link inválido, sucesso (aviso em Entrar).
+- Diferenças intencionais: nenhuma.
 
-## Goals
+## O que o PM precisa fazer
+1. Criar uma conta gratuita no Brevo e verificar o e-mail remetente.
+2. Gerar a chave de envio.
+3. Colocar a chave na Vercel, no ambiente de produção. O Claude Code diz o nome exato da variável.
 
-1. Com o envio configurado, pedir reset em Esqueci a senha dispara um e-mail com um link, quando a conta existe.
-2. A tela mostra a mesma frase se a conta existe ou não.
-3. O link abre uma página para gravar a nova senha. A senha antiga deixa de entrar. Os lançamentos não mudam.
-4. Sem credencial de envio, produção continua na regra da 024. No ambiente local, o link pode seguir no terminal.
+## Fora de escopo
+Trocar a senha estando logado, entrar com Google, trocar o e-mail da conta, entrar só pelo link, domínio próprio.
 
-## Non-goals
+## Perguntas abertas
+- **Falha do Brevo (R9):** mostrar a confirmação normal protege a privacidade, mas a pessoa espera um e-mail que não chega. A alternativa seria avisar a falha, o que revela que a conta existe. **Recomendação:** manter a R9. Num app pessoal o risco é baixo, mas o comportamento fica igual ao de qualquer serviço sério, e o limite de 300 envios por dia dificilmente será atingido.
 
-- Colocar a senha, antiga ou nova, no e-mail ou no log.
-- Alerta de orçamento, newsletter ou qualquer outro e-mail.
-- Entrar com Google, editar nome ou trocar o e-mail da conta.
-- Trocar a senha estando logado, sem passar pelo link.
-- Magic link no lugar da senha.
-
-## Domain rules
-
-| Caso | Entrada | Resultado |
-|---|---|---|
-| Conta existente, envio configurado | E-mail da conta | Parte um e-mail. O corpo tem o link e não tem senha |
-| Conta inexistente | E-mail que não está cadastrado | A mesma frase de confirmação. Nenhum e-mail |
-| Sem credencial, produção | Qualquer e-mail | A frase da spec 024. A URL não vai para log |
-| Sem credencial, local | Conta existente | O link pode aparecer no terminal. A senha não |
-| Link válido | Aberto dentro de 60 minutos, ainda não usado | Página para a nova senha |
-| Link vencido ou já usado | Depois de 60 minutos, ou depois de um reset concluído | Mensagem de link inválido e volta para Esqueci a senha |
-| Link mais novo | Segundo pedido para a mesma conta | O link anterior deixa de valer |
-| Senha curta | Menos de 8 caracteres | Recusa. O link continua válido |
-| Confirmação diferente | Os dois campos não coincidem | Recusa. O link continua válido |
-| Senha aceita | 8 caracteres ou mais, campos iguais | A senha nova entra. A antiga não. O orçamento permanece |
-| Log | Qualquer ambiente | Senha e URL completa do reset não são gravadas quando o e-mail sai |
-| Falha do Brevo | Conta existente e a API recusa ou não responde | A tela diz que o envio falhou e pede para tentar de novo. Não afirma que o link saiu |
-
-A frase única, com ou sem conta, é: “Se este e-mail tiver conta, enviamos o link para redefinir a senha.”
-
-O assunto do e-mail é “Redefinir senha do Meu Orçamento”. O remetente visível é Meu Orçamento. O texto tem uma frase e o link. O link abre a página de nova senha desta aplicação, em HTTPS em produção (`BETTER_AUTH_URL`).
-
-## Acceptance criteria
-
-- [ ] AC-026.1 Com envio configurado e conta existente, o pedido gera um e-mail cujo corpo contém o link e não contém a senha.
-- [ ] AC-026.2 E-mail sem conta mostra a mesma frase e não envia mensagem.
-- [ ] AC-026.3 Sem credencial, produção mantém o aviso da spec 024 e não grava o link.
-- [ ] AC-026.4 O link abre a página de nova senha. Senha com menos de 8 caracteres, ou campos diferentes, não troca a senha e não queima o link.
-- [ ] AC-026.5 Senha nova aceita entra no login. A senha anterior falha. Itens e lançamentos continuam iguais.
-- [ ] AC-026.6 Link com mais de 60 minutos, link já usado, ou link anterior a um pedido mais novo, não troca a senha.
-- [ ] AC-026.7 Se o Brevo recusar o envio de uma conta existente, a tela avisa a falha e não usa a frase de “enviamos o link”.
-
-## Test plan
-
-Unit: o texto do e-mail (assunto, corpo, ausência de senha) numa função pura, com o link injetado.  
-O adaptador de envio entra por uma função que os testes substituem: grava destinatário e URL, não chama a rede.  
-E2E: não nesta história. A prova manual é pedir o reset na conta real, abrir o link, entrar com a senha nova e falhar com a antiga.
-
-## Open questions
-
-Nenhuma. O fornecedor é o Brevo, plano Free, decidido em 17/11/2026. Resend ficou de fora: no gratuito só alcança qualquer destinatário depois de um domínio verificado, e domínio próprio continua fora (spec 024).
-
-## Design técnico
-
-`specs/026-reset-por-email/design.md`. A spec segue `draft` até o PM marcar `ready`.
+## Verificação
+Preenchido pelo PM: data e resultado. Prova manual: pedir o link com a conta real, abrir no celular, salvar a senha nova, entrar com ela e falhar com a antiga.
