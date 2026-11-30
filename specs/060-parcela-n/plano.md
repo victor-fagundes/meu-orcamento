@@ -1,6 +1,6 @@
 # Plano · 060 Compra parcelada em andamento
 
-Aguardando aprovação do PM.
+Aprovado pelo PM em 30/11/2026.
 
 ## Resumo para o PM
 Ao parcelar, você escolhe em qual parcela o lançamento começa; as anteriores não são criadas.
