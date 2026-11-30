@@ -183,3 +183,11 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - PDFs fictícios no formato do Inter, sem ano nas compras. A fatura real do Inter traz o ano, então a 056 não é urgente: substitui o prazo "antes de janeiro de 2027" da D-15 e fica depois da 053 na ordem.
 
 *30/11/2026*
+
+### D-21 · Plano por ano e Copiar ano anterior (spec 059)
+- O plano passa a ser por ano (substitui a D-08). O atual vale para 2026 e para os anos anteriores com lançamento; 2027 começa zerado, sem herança.
+- "Copiar ano anterior" troca os 12 meses do item e pergunta antes se já houver valor diferente. A tela Ano ganha "Copiar planejamento de 2026", para todos os itens.
+- Planilha e dados de exemplo gravam no ano atual.
+- O Android antigo grava sem ano, e vale o atual. Risco aceito: em dezembro de 2026, o PM não edita o plano pelo app Android.
+
+*30/11/2026*
