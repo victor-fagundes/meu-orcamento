@@ -6,7 +6,7 @@ Valem em `src/app`, `src/components` e `packages/design-system`.
 - **Estrutura:** componentes e tokens deste pacote. Não criar componente de interface fora dele. Valor novo entra em `src/core/tokens.ts` e depois `npm run gen:css`; `tokens.css` não se edita à mão.
 - Proibido hex, px, rem ou dp soltos em estilo, e Material 3.
 - **Textos:** `docs/identidade-visual/decisoes/MICROCOPY.md`. Saldos: "Disponível neste mês" e "Sobra no ano".
-- **Web:** lateral de 240 px a partir de 720 px; barra inferior abaixo disso; sem botão flutuante; formulário em painel lateral de 460 px; diálogo centralizado só para confirmação. **Mobile:** formulário em folha de baixo.
+- **Web:** lateral de 240 px a partir de 720 px; barra inferior abaixo disso; sem botão flutuante. Formulário em painel lateral sobreposto de 460 px a partir de 720 px e em folha de baixo abaixo disso (spec 051); diálogo centralizado só para confirmação. **Mobile:** formulário em folha de baixo.
 - **Estados:** vazio (título, frase e ação); erro com `role="alert"`; carregando sem mostrar vazio ou zero falso; sucesso com aviso.
 - Saldo principal sempre com botão de ocultar valores.
 - **Antes de entregar:** passe o `CHECKLIST.md` deste pacote e compare a captura da tela com o artboard (1280 px e 390 px, claro e escuro). Usar componente do design system não garante ficar igual ao artboard: só a comparação visual garante. Registre na spec qualquer diferença intencional.

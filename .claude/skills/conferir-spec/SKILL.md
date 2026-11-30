@@ -13,5 +13,9 @@ argument-hint: <numero da spec>
    e. Tela sem artboard citado, ou sem os estados vazio, carregando, erro e sucesso.
    f. Mais de 8 KB, ou regra escrita mais de uma vez.
    g. Número, status e dependências batem com o inventário.
-4. Entregue uma tabela (item, problema, onde, sugestão) e um veredito: "pronta para ready" ou "ajustar antes". Escreva para o PM, em linguagem simples.
-5. Não altere a spec sem o PM pedir.
+4. Classifique cada achado em uma de duas listas:
+   - **Impede o ready:** a implementação faria a coisa errada, um critério não tem como passar, ou falta uma decisão de produto.
+   - **Resolver no plano:** precisão de teste, nome de arquivo, caso-limite que quem implementa decide sem mudar o produto. Esses vão para o `plano.md` ou para a implementação, não voltam para a spec.
+5. Veredito: se a primeira lista estiver vazia, "pronta para ready", mesmo com itens na segunda. Se não, "ajustar antes".
+6. Se a spec já tiver passado por uma conferência (veja a linha de status), só a primeira lista impede o ready.
+7. Escreva para o PM, em linguagem simples. Marque quais itens são escolha de produto. Não altere a spec sem o PM pedir.

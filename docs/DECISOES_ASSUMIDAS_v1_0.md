@@ -89,8 +89,8 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 
 ### D-12 · Comportamento
 - Limite de alerta por categoria sai do produto e do cálculo. Vale só o limite global.
-- Sessão dura 30 dias e renova a cada uso, no máximo uma vez por dia.
-- Recuperação de senha: link de 30 minutos, uso único, pedido novo invalida os anteriores.
+- Sessão dura 30 dias e, quando usada, renova se já passaram 24 horas da última renovação.
+- Recuperação de senha: link de 30 minutos, gasto só ao salvar a senha. Só um pedido aceito pelo Brevo invalida os links anteriores.
 - Cartão desativado pode ser reativado pela lista de inativos.
 - Banner de alerta do Resumo fica acima dos cartões.
 - Orçamento de conta nova: cartão de orientação no topo e itens zerados recolhidos.
