@@ -25,7 +25,7 @@ import {
 } from "@/app/actions/lancamentos";
 import { planDeleteLancamento, type DeleteScope } from "@/domain/delete-lancamento";
 import type { LancamentoRow } from "@/domain/edit-lancamento";
-import { buildLancamentoDraft } from "@/domain/lancamentos";
+import { buildLancamentoDraft, ERRO_PARCELA_ZERADA, ERRO_PARCELAS, erroParcelaInicial } from "@/domain/lancamentos";
 import {
   filtrarLancamentos,
   textoData,
@@ -103,6 +103,7 @@ type Erros = {
   data?: string;
   cartao?: string;
   parcelas?: string;
+  parcelaInicial?: string;
   acao?: string;
 };
 
@@ -211,6 +212,11 @@ function cartoesComALinha(ativos: readonly CartaoTela[], linha: LinhaTela | null
   ];
 }
 
+/** Só dígitos. Vazio, sinal, vírgula ou letra: NaN. */
+function lerInteiro(texto: string): number {
+  return /^\d+$/.test(texto.trim()) ? Number(texto) : Number.NaN;
+}
+
 function fraseSaem(quantidade: number): string {
   return quantidade === 1 ? "1 lançamento sai da lista." : `${quantidade} lançamentos saem da lista.`;
 }
@@ -247,6 +253,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
   const [cartaoId, setCartaoId] = useState<string | null>(null);
   const [parcelar, setParcelar] = useState(false);
   const [parcelasTexto, setParcelasTexto] = useState("2");
+  const [inicialTexto, setInicialTexto] = useState("1");
   const [erros, setErros] = useState<Erros>({});
   const [gravando, setGravando] = useState(false);
   const [escopoEditar, setEscopoEditar] = useState<"one" | "future" | null>(null);
@@ -328,6 +335,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     setCartaoId(null);
     setParcelar(false);
     setParcelasTexto("2");
+    setInicialTexto("1");
     setErros({});
   }
 
@@ -345,6 +353,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     setCartaoId(linha.cartaoId);
     setParcelar(false);
     setParcelasTexto("2");
+    setInicialTexto("1");
     setErros({});
   }
 
@@ -361,12 +370,9 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     if (!dataValida(data)) achados.data = "Data inválida.";
     if (pagamento === "credito" && !cartaoId) achados.cartao = "Selecione o cartão.";
     if (novo && pagamento === "credito" && parcelar) {
-      if (!/^\d+$/.test(parcelasTexto.trim())) {
-        achados.parcelas = "Parcelas devem ser entre 1 e 60.";
-      } else {
-        const n = Number(parcelasTexto);
-        if (n < 1 || n > 60) achados.parcelas = "Parcelas devem ser entre 1 e 60.";
-      }
+      if (!parcelasValidas) achados.parcelas = ERRO_PARCELAS;
+      else if (!inicialValida) achados.parcelaInicial = erroParcelaInicial(quantidadeParcelas);
+      if (parcelasValidas && valor != null && valor > 0 && valor < quantidadeParcelas) achados.valor = ERRO_PARCELA_ZERADA;
     }
     return Object.keys(achados).length > 0 ? achados : null;
   }
@@ -379,7 +385,6 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     }
     const item = itensForm.find((atual) => atual.id === itemId);
     if (!item || valor == null) return;
-    const n = pagamento === "credito" && parcelar ? Number(parcelasTexto) : 1;
     setGravando(true);
     const res = await criarLancamentoAction({
       itemId: item.id,
@@ -387,7 +392,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
       valorBRL: centavosParaEntrada(valor),
       dataISO: data,
       pagamento: pagamento === "credito" ? (cartaoId ?? "") : pagamento,
-      parcelas: n,
+      parcelas: quantidadeParcelas,
+      parcelaInicial,
     });
     setGravando(false);
     if (!res.ok) {
@@ -497,9 +503,12 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
 
   const itemSelecionado = itensForm.find((item) => item.id === itemId) ?? null;
   const cartaoSelecionado = cartoesForm.find((cartao) => cartao.id === cartaoId) ?? null;
-  const quantidadeParcelas = novo && pagamento === "credito" && parcelar ? Number(parcelasTexto) : 1;
-  const parcelasValidas = Number.isInteger(quantidadeParcelas) && quantidadeParcelas >= 1 && quantidadeParcelas <= 60;
-  const draft = novo && itemSelecionado && valor != null && valor > 0 && dataValida(data) && parcelasValidas && (pagamento !== "credito" || cartaoId)
+  const parcelando = novo && pagamento === "credito" && parcelar;
+  const quantidadeParcelas = parcelando ? lerInteiro(parcelasTexto) : 1;
+  const parcelaInicial = parcelando ? lerInteiro(inicialTexto) : 1;
+  const parcelasValidas = quantidadeParcelas >= 1 && quantidadeParcelas <= 60;
+  const inicialValida = parcelaInicial >= 1 && parcelaInicial <= quantidadeParcelas;
+  const draft = novo && itemSelecionado && valor != null && valor > 0 && dataValida(data) && parcelasValidas && inicialValida && (pagamento !== "credito" || cartaoId)
     ? buildLancamentoDraft({
         itemId: itemSelecionado.id,
         itemNome: itemSelecionado.nome,
@@ -509,6 +518,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
         dataISO: data,
         pagamento: pagamento === "credito" ? (cartaoId ?? "") : pagamento,
         parcelas: quantidadeParcelas,
+        parcelaInicial,
         diaFechamentoCartao: cartaoSelecionado?.diaFechamento ?? null,
       })
     : null;
@@ -630,6 +640,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
             rotulo="Valor (R$)"
             valor={valor}
             erro={erros.valor}
+            ajuda={parcelando && inicialValida && parcelaInicial > 1 ? "Valor total da compra, com as parcelas anteriores." : undefined}
             onMudar={(centavos) => {
               setValor(centavos);
               setErros((atual) => ({ ...atual, valor: undefined, acao: undefined }));
@@ -666,7 +677,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
                 setCartaoId(null);
                 setParcelar(false);
               }
-              setErros((atual) => ({ ...atual, cartao: undefined, parcelas: undefined, acao: undefined }));
+              setErros((atual) => ({ ...atual, cartao: undefined, parcelas: undefined, parcelaInicial: undefined, acao: undefined }));
             }}
           />
           {pagamento === "credito" ? (
@@ -693,11 +704,12 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
           {novo && pagamento === "credito" ? (
             <Switch id="parcelar" rotulo="Parcelar" marcado={parcelar} onMudar={(marcado) => {
               setParcelar(marcado);
-              if (marcado) setParcelasTexto("2");
-              setErros((atual) => ({ ...atual, parcelas: undefined, acao: undefined }));
+              setParcelasTexto("2");
+              setInicialTexto("1");
+              setErros((atual) => ({ ...atual, parcelas: undefined, parcelaInicial: undefined, acao: undefined }));
             }} />
           ) : null}
-          {novo && pagamento === "credito" && parcelar ? (
+          {parcelando ? (
             <Campo
               id="parcelas"
               rotulo="Parcelas"
@@ -706,7 +718,20 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
               erro={erros.parcelas}
               onMudar={(valorEscolhido) => {
                 setParcelasTexto(valorEscolhido);
-                setErros((atual) => ({ ...atual, parcelas: undefined, acao: undefined }));
+                setErros((atual) => ({ ...atual, valor: undefined, parcelas: undefined, parcelaInicial: undefined, acao: undefined }));
+              }}
+            />
+          ) : null}
+          {parcelando ? (
+            <Campo
+              id="parcela-inicial"
+              rotulo="Começa na parcela"
+              valor={inicialTexto}
+              teclado="numerico"
+              erro={erros.parcelaInicial}
+              onMudar={(valorEscolhido) => {
+                setInicialTexto(valorEscolhido);
+                setErros((atual) => ({ ...atual, parcelaInicial: undefined, acao: undefined }));
               }}
             />
           ) : null}

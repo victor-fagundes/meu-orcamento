@@ -4,6 +4,7 @@
 - Teste antes do código: escreva o teste, veja falhar, depois implemente.
 - Centavos inteiros em toda conta. Conversão entre R$ e centavos só nas bordas (formulário, leitor de arquivo, formatador).
 - Parcelas: de 1 a 60; o resto vai para as primeiras. 10000 em 3 = 3334, 3333, 3333.
+- Compra em andamento (060, D-22): data e valor são os da compra; divide por N, calcula os N meses e grava de k a N. Total menor que N centavos é recusado, com qualquer k. Grupo e k/N saem do total N, não da quantidade gravada.
 - Competência:
   - débito, PIX e dinheiro: mês da data;
   - cartão: mês da fatura; fechamento de 1 a 28; compra no dia do fechamento vai para a fatura do mês seguinte;

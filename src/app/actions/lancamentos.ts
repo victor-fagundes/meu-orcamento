@@ -26,7 +26,8 @@ export async function criarLancamentoAction(input: {
   dataISO: string;
   pagamento: string;
   parcelas?: number;
-}): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
+  parcelaInicial?: number;
+}): Promise<{ ok: true; count: number } | FalhaLancamento> {
   try {
     const { db, orcamento } = await requireSessionOrcamento();
     const res = await createLancamentos(db, orcamento.id, input);

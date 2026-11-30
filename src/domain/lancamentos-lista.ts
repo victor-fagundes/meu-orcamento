@@ -16,6 +16,8 @@ export type LinhaFiltro = {
 };
 
 export type PreviaParcela = {
+  /** Total de parcelas da compra, mesmo com as primeiras fora (060). */
+  total?: number;
   competencia: string;
   valorCentavos: number;
 };
@@ -113,7 +115,9 @@ export function textoPrevia(
     ? iguais
       ? `Prévia: ${parcelas.length} parcelas de ${textoValor(primeira.valorCentavos)}`
       : `Prévia: ${parcelas.length} parcelas`
-    : null;
+    : (primeira.total ?? 1) > 1
+      ? `Prévia: 1 parcela de ${textoValor(primeira.valorCentavos)}`
+      : null;
   const linhas = parcelas.map(
     (parcela) => `${textoCompetenciaCurta(parcela.competencia)} · ${textoValor(parcela.valorCentavos)}`,
   );

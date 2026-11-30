@@ -62,6 +62,8 @@ export interface CampoMoedaProps {
   readonly valor: number | null;
   readonly onMudar: (centavos: number | null) => void;
   readonly erro?: string;
+  /** Frase de apoio. O erro, quando há, ocupa o lugar dela. */
+  readonly ajuda?: string;
   readonly desabilitado?: boolean;
 }
 

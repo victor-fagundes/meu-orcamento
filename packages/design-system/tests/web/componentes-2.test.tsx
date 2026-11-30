@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Campo } from '../../src/web/campo.tsx';
 import { CampoMoeda } from '../../src/web/campo-moeda.tsx';
 import { Checkbox } from '../../src/web/checkbox.tsx';
 import { Chips } from '../../src/web/chips.tsx';
@@ -30,6 +31,26 @@ describe('CampoMoeda (web)', () => {
   it('mostra o valor inicial em centavos formatado sem R$', () => {
     render(<CampoMoeda id="valor" rotulo="Valor (R$)" valor={18640} onMudar={() => undefined} />);
     expect(screen.getByLabelText('Valor (R$)')).toHaveValue('186,40');
+  });
+  it('liga a ajuda ao campo e a troca pelo erro, anunciado como alerta', () => {
+    const { rerender } = render(<CampoMoeda id="valor" rotulo="Valor (R$)" valor={null} onMudar={() => undefined} ajuda="Valor total." />);
+    expect(screen.getByLabelText('Valor (R$)')).toHaveAccessibleDescription('Valor total.');
+    expect(screen.queryByRole('alert')).toBeNull();
+    rerender(<CampoMoeda id="valor" rotulo="Valor (R$)" valor={null} onMudar={() => undefined} ajuda="Valor total." erro="Informe um valor." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Informe um valor.');
+    expect(screen.getByLabelText('Valor (R$)')).toHaveAccessibleDescription('Informe um valor.');
+    expect(screen.queryByText('Valor total.')).toBeNull();
+  });
+  it('sem ajuda, não acrescenta nada ao campo', () => {
+    render(<CampoMoeda id="valor" rotulo="Valor (R$)" valor={null} onMudar={() => undefined} />);
+    expect(screen.getByLabelText('Valor (R$)')).not.toHaveAttribute('aria-describedby');
+  });
+});
+
+describe('Campo (web)', () => {
+  it('anuncia a frase de erro como alerta', () => {
+    render(<Campo id="parcelas" rotulo="Parcelas" valor="61" onMudar={() => undefined} erro="Parcelas devem ser entre 1 e 60." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Parcelas devem ser entre 1 e 60.');
   });
 });
 

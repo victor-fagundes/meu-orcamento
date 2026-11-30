@@ -21,18 +21,16 @@ export async function createLancamentos(
     descricao?: string;
     parcelas?: number;
   },
-): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
+): Promise<{ ok: true; count: number } | FalhaLancamento> {
   const [item] = await db
     .select()
     .from(itens)
     .where(and(eq(itens.id, input.itemId), eq(itens.orcamentoId, orcamentoId)))
     .limit(1);
-
-  if (!item || !isItemAtivoParaLancamento(item.arquivado)) {
-    return { ok: false, error: "Item inválido ou arquivado." };
-  }
+  if (!item) return naoEncontrado("Item não encontrado.");
 
   let diaFechamento: number | null = null;
+  let cartaoInativo = false;
   const pagamento = input.pagamento;
   if (pagamento !== "deb" && pagamento !== "pix" && pagamento !== "din") {
     const [card] = await db
@@ -40,11 +38,15 @@ export async function createLancamentos(
       .from(cartoes)
       .where(and(eq(cartoes.id, pagamento), eq(cartoes.orcamentoId, orcamentoId)))
       .limit(1);
-    if (!card || !isCartaoAtivo(card.ativo)) {
-      return { ok: false, error: "Cartão inválido ou inativo." };
-    }
+    if (!card) return naoEncontrado("Cartão não encontrado.");
+    cartaoInativo = !isCartaoAtivo(card.ativo);
     diaFechamento = card.diaFechamento;
   }
+
+  if (!isItemAtivoParaLancamento(item.arquivado)) {
+    return { ok: false, error: "Item inválido ou arquivado." };
+  }
+  if (cartaoInativo) return { ok: false, error: "Cartão inválido ou inativo." };
 
   const draft = buildLancamentoDraft({
     ...input,
@@ -52,9 +54,11 @@ export async function createLancamentos(
     itemTipo: item.tipo,
     diaFechamentoCartao: diaFechamento,
   });
-  if (!draft.ok) return draft;
+  if (!draft.ok) return { ok: false, error: draft.error };
 
-  const grupoId = draft.parcelas.length > 1 ? crypto.randomUUID() : null;
+  // Pelo total da compra: começando na 10 de 10 há uma linha só, e ela continua sendo parcela (060, R6).
+  const parcelada = (draft.parcelas[0]?.total ?? 1) > 1;
+  const grupoId = parcelada ? crypto.randomUUID() : null;
   const rows = draft.parcelas.map((p) => ({
     id: crypto.randomUUID(),
     orcamentoId,
@@ -65,8 +69,8 @@ export async function createLancamentos(
     dataTransacao: draft.dataTransacao,
     competencia: p.competencia,
     meio: draft.meio === "cartao" ? "cartao" : draft.meio,
-    parcelaN: draft.parcelas.length > 1 ? p.n : null,
-    parcelaTotal: draft.parcelas.length > 1 ? p.total : null,
+    parcelaN: parcelada ? p.n : null,
+    parcelaTotal: parcelada ? p.total : null,
     grupoParcelaId: grupoId,
   }));
 
