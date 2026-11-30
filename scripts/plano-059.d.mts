@@ -12,6 +12,8 @@ export type Resultado = {
 };
 export type RegistroDePublicacao = { pr: number; merge: string; publicacao: string | null; alvo: string | null };
 
+export class ErroConhecido extends Error {}
+export function motivo(erro: unknown): string;
 export function conectar(endereco: string): Sql;
 export function enderecoDoTerminal(): string;
 export function lerTudo(sql: Sql): Promise<Tabela[]>;

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import EmbeddedPostgres from "embedded-postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { abrir, conectar, conferir, lerTudo, mostrar, restaurar } from "./plano-059.mjs";
+import { abrir, conectar, conferir, ErroConhecido, lerTudo, mostrar, motivo, restaurar } from "./plano-059.mjs";
 
 const DRIZZLE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "drizzle");
 const ANTES = ["0000_deep_malice.sql", "0001_categorias.sql"];
@@ -62,9 +62,9 @@ export async function bancoTemporario() {
 
 /** Restaura, converte pelo mesmo caminho da produção, confere e repete a conversão (garantia 1). */
 export async function ensaiar(sql, copia) {
-  if (copia.tabelas.some((t) => t.nome === "planos")) throw new Error("Esta cópia já está convertida.");
+  if (copia.tabelas.some((t) => t.nome === "planos")) throw new ErroConhecido("Esta cópia já está convertida.");
   const migracoes = copia.tabelas.find((t) => t.nome === "__drizzle_migrations")?.linhas.length ?? 0;
-  if (migracoes !== ANTES.length) throw new Error(`Esperadas ${ANTES.length} migrações na cópia; há ${migracoes}.`);
+  if (migracoes !== ANTES.length) throw new ErroConhecido(`Esperadas ${ANTES.length} migrações na cópia; há ${migracoes}.`);
   await restaurar(sql, copia);
 
   const converter = () => migrate(drizzle({ client: sql }), { migrationsFolder: DRIZZLE });
@@ -84,7 +84,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const pasta = process.argv[2];
   let banco = null;
   try {
-    if (!pasta) throw new Error("Informe a pasta da cópia.");
+    if (!pasta) throw new ErroConhecido("Informe a pasta da cópia.");
     const copia = abrir(pasta);
     banco = await bancoTemporario();
     const resultado = await ensaiar(banco.sql, copia);
@@ -92,7 +92,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     mostrar(resultado);
     if (resultado.diferencas.length > 0) process.exitCode = 1;
   } catch (e) {
-    console.error(`PARE. ${e instanceof Error ? e.message : "Falha no ensaio."}`);
+    console.error(`PARE. ${motivo(e)}`);
     process.exitCode = 1;
   } finally {
     await banco?.parar();

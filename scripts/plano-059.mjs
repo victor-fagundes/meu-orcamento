@@ -10,6 +10,21 @@ import postgres from "postgres";
 const ANO_DA_CONVERSAO = 2026;
 const ZEROS = Array(12).fill(0);
 
+/** Erro escrito aqui: o texto dele pode ser mostrado. */
+export class ErroConhecido extends Error {}
+
+/**
+ * O que mostrar de um erro. De erro do sistema ou do banco, só o código: o texto traz host, usuário ou
+ * endereço. Quando o host tem vários endereços, o erro vem sem texto, com um código por tentativa.
+ */
+export function motivo(erro) {
+  if (erro instanceof ErroConhecido) return erro.message;
+  if (!(erro instanceof Error)) return "Código: desconhecido.";
+  const partes = erro instanceof AggregateError && erro.errors.length > 0 ? erro.errors : [erro];
+  const codigos = partes.map((e) => e?.code ?? e?.name ?? "desconhecido");
+  return `Código: ${[...new Set(codigos)].join(", ")}.`;
+}
+
 /** @param {string} endereco */
 export function conectar(endereco) {
   const url = new URL(endereco);
@@ -22,6 +37,7 @@ export function conectar(endereco) {
     database: decodeURIComponent(url.pathname.slice(1)),
     ssl: local ? false : "verify-full",
     max: 1,
+    connect_timeout: 15,
     prepare: false,
     onnotice: () => undefined,
     connection: { TimeZone: "UTC", application_name: "plano-059" },
@@ -31,7 +47,7 @@ export function conectar(endereco) {
 /** O endereço vem só do terminal de quem roda; não é lido de arquivo nem mostrado. */
 export function enderecoDoTerminal() {
   const endereco = process.env.DATABASE_URL_UNPOOLED?.trim();
-  if (!endereco) throw new Error("Falta DATABASE_URL_UNPOOLED neste terminal.");
+  if (!endereco) throw new ErroConhecido("Falta DATABASE_URL_UNPOOLED neste terminal.");
   return endereco;
 }
 
@@ -49,7 +65,7 @@ export async function lerTudo(sql) {
     for (const { schema, nome } of nomes) {
       const linhas = await tx.unsafe(`SELECT row_to_json(t)::text AS linha FROM ${nomeSql(schema, nome)} AS t`);
       const [{ n }] = await tx.unsafe(`SELECT count(*)::int AS n FROM ${nomeSql(schema, nome)}`);
-      if (n !== linhas.length) throw new Error(`Cópia incompleta em ${nome}.`);
+      if (n !== linhas.length) throw new ErroConhecido(`Cópia incompleta em ${nome}.`);
       tabelas.push({ schema, nome, linhas: linhas.map((l) => l.linha).sort() });
     }
     return tabelas;
@@ -61,7 +77,7 @@ const resumo = (conteudo) => createHash("sha256").update(conteudo).digest("hex")
 /** Grava a cópia e confere o arquivo gravado. Devolve a pasta. */
 export async function copiar(sql, raiz, agora = new Date()) {
   const tabelas = await lerTudo(sql);
-  if (!tabelas.some((t) => t.nome === "itens")) throw new Error("Este banco não tem a tabela de itens.");
+  if (!tabelas.some((t) => t.nome === "itens")) throw new ErroConhecido("Este banco não tem a tabela de itens.");
   const pasta = path.join(raiz, agora.toISOString().slice(0, 19).replace(/:/g, "-"));
   mkdirSync(pasta, { recursive: true });
   const conteudo = JSON.stringify({ criadaEm: agora.toISOString(), tabelas });
@@ -73,7 +89,7 @@ export async function copiar(sql, raiz, agora = new Date()) {
 export function abrir(pasta) {
   const conteudo = readFileSync(path.join(pasta, "copia.json"), "utf8");
   if (resumo(conteudo) !== readFileSync(path.join(pasta, "copia.sha256"), "utf8").trim()) {
-    throw new Error("A cópia foi alterada ou está incompleta.");
+    throw new ErroConhecido("A cópia foi alterada ou está incompleta.");
   }
   return JSON.parse(conteudo);
 }
@@ -98,7 +114,7 @@ export async function restaurar(sql, copia) {
     const depois = (voltou.get(`${schema}.${nome}`) ?? []).map(canonica);
     const antes = linhas.map(canonica);
     if (JSON.stringify(antes.sort()) !== JSON.stringify(depois.sort())) {
-      throw new Error(`A tabela ${nome} não voltou igual à cópia.`);
+      throw new ErroConhecido(`A tabela ${nome} não voltou igual à cópia.`);
     }
   }
 }
@@ -112,7 +128,7 @@ function plano12(json) {
   if (json === undefined) return ZEROS;
   const valores = JSON.parse(json);
   if (!Array.isArray(valores) || valores.length !== 12 || !valores.every(Number.isInteger)) {
-    throw new Error("Plano fora do formato de 12 valores inteiros.");
+    throw new ErroConhecido("Plano fora do formato de 12 valores inteiros.");
   }
   return valores;
 }
