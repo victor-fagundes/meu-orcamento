@@ -150,7 +150,7 @@ Specs reabertas pelo PM depois da auditoria visual (`docs/auditoria-visual-2026-
 | 026 | 026-reset-por-email | draft | Reescrita em 29 nov: Brevo, página de nova senha, link de 30 minutos |
 | 050 | 050-correcoes-pequenas | verified | PM, 30 nov., testada pelo PM no site local. Valor do PDF, dinheiro duplicado, limite por categoria fora, sessão de 30 dias, prévia da Vercel, avisos do lint |
 | 051 | 051-celular-utilizavel | ready | PM, 29 nov. Lote 1 da correção visual: camadas, folha de baixo, aviso fixo, barra em 390 px, Ajustes pelo menu |
-| 052 | 052-leitura-fatura-pdf | verified | PM, 30 nov., testada pelo PM com duas faturas reais no site local. Criada a partir do GAP-017. Traz todas as compras de cada página da fatura em PDF. Perguntas respondidas (D-15) |
+| 052 | 052-leitura-fatura-pdf | implemented | Falta: teste do PM com fatura real, no final do trabalho. Criada a partir do GAP-017. Traz todas as compras de cada página da fatura em PDF. Perguntas respondidas (D-15) |
 
 Exceção registrada: `android/` usa Material 3 e fica como está até o mobile em React Native substituí-lo (D-10).
 
@@ -176,9 +176,9 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 | 024 | 024-producao-nuvem | implemented | Falta: conferir conta nova e se os dados sobrevivem a uma publicação, em produção. O aviso de Esqueci a senha voltou em 30 nov |
 | 025 | 025-chegar-no-mes | implemented | Falta: a verificação do PM. O Resumo novo não tem o card Total gasto; vale o destino da importação |
 | 040 | 040-ds-integrado-next | implemented | Vira `verified` junto com 042–048 (PM, 30 nov) |
-| 054 | 054-fatura-duplicada | verified | PM, 30 nov., testada pelo PM com fatura real importada duas vezes. Criada a partir da D-15 e do GAP-019. Conferida, com 2 ajustes (D-16) |
-| 055 | 055-mes-da-parcela | verified | PM, 30 nov., testada pelo PM com fatura real num cartão novo. Criada em 30 nov a partir do GAP-022: parcela k/N importada sozinha no mês certo, nos dois formatos de data. Sem referência na fatura, a prévia pede o mês. Perguntas respondidas (D-17) |
+| 054 | 054-fatura-duplicada | implemented | Falta: teste do PM com fatura real, no final do trabalho. Criada a partir da D-15 e do GAP-019. Conferida, com 2 ajustes (D-16) |
+| 055 | 055-mes-da-parcela | implemented | Falta: teste do PM com fatura real, no final do trabalho. Criada em 30 nov a partir do GAP-022: parcela k/N importada sozinha no mês certo, nos dois formatos de data. Sem referência na fatura, a prévia pede o mês. Perguntas respondidas (D-17) |
 
 Números reservados (PM, 30 nov): **053** setas de mês em Orçamento e Lançamentos (GAP-020); **054** fatura importada em dobro e parcela 2/N já lançada (D-15, GAP-019); **055** parcela k/N importada sozinha no mês certo (GAP-022, P1); **056** compra sem ano na data (GAP-018, P1, antes de janeiro de 2027); **057** editar só recalcula o mês quando a data muda (GAP-026, P1), feita antes da 056. As citações antigas a 053, 054, 055 e 056 como specs mobile estão obsoletas.
 
-Ordem de implementação (PM, 30 nov): **054, 055, 057, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app** (052, 054 e 055 concluídas). Parcela N é o GAP-023; Copiar ano anterior, o GAP-013; Vai sobrar/Vai faltar, o GAP-024. Os lotes são os da correção visual.
+Ordem de implementação (PM, 30 nov): **054, 055, 057, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app** (052, 054 e 055 em produção, à espera do teste do PM com fatura real, no final do trabalho; voltaram de verified em 30 nov). Parcela N é o GAP-023; Copiar ano anterior, o GAP-013; Vai sobrar/Vai faltar, o GAP-024. Os lotes são os da correção visual.
