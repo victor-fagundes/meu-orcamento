@@ -36,3 +36,6 @@ android/.idea/
 
 # Auditoria visual: capturas, scripts e cópias do banco ficam só no disco (relatórios em docs/auditoria-visual-2026-11/)
 auditoria-visual/
+
+# Fatura real nunca entra no projeto (052, R11)
+*.pdf

@@ -1,7 +1,7 @@
-import { buildPdfPreview } from "@/domain/import-pdf";
+import { lerFaturaPdf } from "@/application/import-pdf";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonError, jsonOk } from "@/lib/api-v1";
-import { extractPdfText, MAX_PDF_BYTES } from "@/lib/parse-pdf";
+import { MAX_PDF_BYTES } from "@/lib/parse-pdf";
 
 export const dynamic = "force-dynamic";
 
@@ -18,15 +18,9 @@ export async function POST(request: Request) {
   }
 
   const buf = await file.arrayBuffer();
-  const extracted = await extractPdfText(buf);
-  if (!extracted.ok) return jsonError(400, extracted.error);
+  const leitura = await lerFaturaPdf(buf);
+  if (!leitura.ok) return jsonError(400, leitura.error);
 
-  const { issuer, rows, confidence } = buildPdfPreview(extracted.text);
-  return jsonOk({
-    issuer,
-    confidence,
-    pages: extracted.pages,
-    preview: rows,
-    meta: { pages: extracted.pages, issuer, lineCount: rows.length },
-  });
+  const { issuer, confidence, pages, preview } = leitura;
+  return jsonOk({ issuer, confidence, pages, preview, meta: { pages, issuer, lineCount: preview.length } });
 }

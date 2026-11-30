@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { commitImportPdf } from "@/application/import-pdf";
-import { buildPdfPreview, type PdfPreviewRow } from "@/domain/import-pdf";
-import { extractPdfText, MAX_PDF_BYTES } from "@/lib/parse-pdf";
+import { commitImportPdf, lerFaturaPdf } from "@/application/import-pdf";
+import type { PdfPreviewRow } from "@/domain/import-pdf";
+import { MAX_PDF_BYTES } from "@/lib/parse-pdf";
 import { requireSessionOrcamento } from "@/lib/session";
 import { track } from "@/lib/telemetry";
 
@@ -29,15 +29,14 @@ export async function parsePdfFaturaAction(formData: FormData): Promise<ParsePdf
     }
 
     const buf = await file.arrayBuffer();
-    const extracted = await extractPdfText(buf);
-    if (!extracted.ok) return { ok: false, error: extracted.error };
-
-    const { issuer, rows, confidence } = buildPdfPreview(extracted.text);
+    const leitura = await lerFaturaPdf(buf);
+    if (!leitura.ok) return leitura;
+    const { issuer, confidence, pages, preview } = leitura;
     // Log só metadados (PRD 5.13) — sem conteúdo da fatura
     track("import_pdf_iniciada", {
       issuer,
-      pages: extracted.pages,
-      lineCount: rows.length,
+      pages,
+      lineCount: preview.length,
       confidence,
     });
 
@@ -45,9 +44,9 @@ export async function parsePdfFaturaAction(formData: FormData): Promise<ParsePdf
       ok: true,
       issuer,
       confidence,
-      pages: extracted.pages,
-      preview: rows,
-      meta: { pages: extracted.pages, issuer, lineCount: rows.length },
+      pages,
+      preview,
+      meta: { pages, issuer, lineCount: preview.length },
     };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Falha ao ler PDF" };

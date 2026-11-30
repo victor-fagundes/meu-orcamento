@@ -5,6 +5,7 @@ import {
   detectPdfScan,
   parseParcelaFromDesc,
 } from "./import-pdf";
+import { paginaDeTexto } from "@/test/pdf";
 
 describe("import pdf", () => {
   it("detecta emissor e scan", () => {
@@ -25,9 +26,9 @@ Fatura Inter
 12/05/2026 ESTORNO LOJA 20,00-
 TOTAL FATURA 1000,00
 `;
-    const { issuer, rows, confidence } = buildPdfPreview(text);
+    const { issuer, rows, confidence } = buildPdfPreview([paginaDeTexto(text)]);
     expect(issuer).toBe("inter");
-    expect(rows.filter((r) => r.ok).length).toBeGreaterThanOrEqual(2);
+    expect(rows.filter((r) => r.ok)).toHaveLength(3);
     const uber = rows.find((r) => /UBER/i.test(r.desc));
     expect(uber?.parcelaTotal).toBe(12);
     expect(uber?.valCents).toBe(4500);

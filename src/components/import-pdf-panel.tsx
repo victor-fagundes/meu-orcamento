@@ -116,7 +116,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                 </tr>
               </thead>
               <tbody>
-                {preview.slice(0, 100).map((r) => (
+                {preview.map((r) => (
                   <tr key={r.n} className={r.ok && !r.ignore ? "ok" : "er"}>
                     <td>
                       <input

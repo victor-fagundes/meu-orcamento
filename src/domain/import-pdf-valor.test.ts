@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPdfPreview, type PdfPreviewRow } from "./import-pdf";
+import { paginaDeTexto } from "@/test/pdf";
 import { aplicarData, aplicarValor, textoDoValor, valorComSinal } from "./import-pdf-valor";
 
 function linha(patch: Partial<PdfPreviewRow> = {}): PdfPreviewRow {
@@ -86,7 +87,7 @@ describe("valor da linha da fatura", () => {
   it("plano 5: desmarcada continua desmarcada; a que veio inválida entra ao corrigir", () => {
     const desmarcada = linha({ ignore: true });
     expect(aplicarValor(aplicarValor(desmarcada, "abc"), "10,00").ignore).toBe(true);
-    const { rows } = buildPdfPreview("12/11/2026 LOJA 0,00");
+    const { rows } = buildPdfPreview([paginaDeTexto("12/11/2026 LOJA 0,00")]);
     expect(rows[0]).toMatchObject({ ok: false, ignore: false });
     expect(aplicarValor(rows[0]!, "10,00")).toMatchObject({ ok: true, ignore: false });
   });
