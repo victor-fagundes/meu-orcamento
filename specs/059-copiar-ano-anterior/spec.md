@@ -1,6 +1,6 @@
 # 059 · Plano por ano e Copiar ano anterior
 
-Status: implemented · Ready (por ordem do PM), criada, conferida e implementada: 2026-11-30 · Depende de: 004, 015, 017, 022, 044, 046, 047 · Origem: GAP-013, D-12, D-21 · História: MO-203 (PRD 5.6)
+Status: verified (PM, 30/11/2026) · Ready (por ordem do PM), criada, conferida e implementada: 2026-11-30 · Depende de: 004, 015, 017, 022, 044, 046, 047 · Origem: GAP-013, D-12, D-21 · História: MO-203 (PRD 5.6)
 
 ## Objetivo
 Em 2027, a pessoa traz o plano de 2026 com um toque e o ajusta, sem mudar o de 2026.
@@ -75,5 +75,5 @@ O app Android grava sem o ano: em dezembro de 2026, editar por ele um mês de 20
 Nenhuma. O PM aceitou as 6 recomendações em 30/11/2026 (D-21).
 
 ## Verificação
-Produção convertida em 30/11/2026, com 0 diferença (T9 do plano). Telas aprovadas pelo PM na mesma data. Antes do `verified`: o PM compara o Ano com a captura e vê 2027 vazio.
+Produção convertida em 30/11/2026, com 0 diferença (T9 do plano). Telas aprovadas pelo PM na mesma data. Verified (PM, 30/11/2026): o PM comparou o Ano 2026 com a captura de antes (igual) e viu 2027 vazio, com o botão de copiar.
 Diferenças: aviso dentro do painel (no artboard, acima da lista); campo "1800,00" e painel abaixo da lista já eram assim (lote 5).
