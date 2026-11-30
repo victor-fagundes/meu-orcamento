@@ -24,7 +24,7 @@ import {
   type TipoOrcamentoLista,
 } from "@/components/orcamento-query";
 import { indiceMesAberto } from "@/components/arquivar-rotulo";
-import { bannerFromAlertas, limiteDaCategoria, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
+import { bannerFromAlertas, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
 import { AcoesNoCabecalho } from "@/components/slot-cabecalho";
 import { validarNomeCategoria } from "@/domain/categorias";
 import { categoriasDoTipo, textoDemaisAlertas, totalDoTipo } from "@/domain/orcamento-lista";
@@ -284,7 +284,7 @@ export function OrcamentoTela({
             />
           ) : (
             categorias.map((categoria) => {
-              const limite = limiteDaCategoria(limites, categoria.nome);
+              const limite = limites.globalPct;
               return (
                 <GrupoComMedidor
                   key={categoria.nome}

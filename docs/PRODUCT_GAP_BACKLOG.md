@@ -70,3 +70,11 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-012 | Reativar cartão desativado | P2 | Decidido (D-12). Entra na montagem de Ajustes, lote 6 |
 | GAP-013 | Copiar ano anterior de verdade | P2 | Decidido (D-12). Hoje só avisa (`src/domain/plano.ts`). Precisa estar pronto antes de janeiro de 2027 |
 | GAP-014 | Estorno do PDF sem escolha de item | P2 | A 016 (AC-902.2) prevê que a pessoa indique o item do estorno; a tela usa 'Outros' ou o primeiro item de receita. |
+
+## Atualização 2026-11-30
+
+| id | title | priority | note |
+|----|-------|----------|------|
+| GAP-015 | 6 testes de navegador falham também na `main` | P2 | Na `main` (`a56587b`) e na `spec-050`: `ano.spec.ts` "doze meses em realizado, sem seta de mês"; `casca.spec.ts` "cinco áreas e sessão anônima"; `casca.spec.ts` "lateral no largo e inferior no estreito"; `lancamentos.spec.ts` "mês na casca e tabela com linha Editar"; `orcamento.spec.ts` "Fixas abre em Categorias e itens"; `resumo.spec.ts` "ocultar valores mascara e sobrevive ao recarregar". Causas não investigadas. Como os testes rodam em série, uma falha impede os seguintes do mesmo arquivo de rodar. |
+| GAP-016 | Erro "ArrayBuffer is not detachable" no banco local | P3 | Aparece ao subir o site local com PGlite, na página `/`, na `main` e na `spec-050`. Causa não investigada. Produção não foi conferida; lá o banco é o Neon, sem PGlite. |
+| GAP-017 | Leitura da fatura em PDF traz uma compra por página | P1 | Confirmado em 30/11 com PDFs fictícios e o leitor real (`fixtures/` não tem PDF). `src/lib/parse-pdf.ts` junta a página inteira em uma linha, e `src/domain/import-pdf.ts` procura uma compra por linha. 6 compras em 1 página: 1 lida; em 2 páginas (3+3): 2 lidas; uma por página: 6 lidas. A linha lida sai errada: data da primeira compra, valor da última e as outras dentro da descrição; com total no fim, o valor lido é o total da fatura (R$ 558,30 = 55830). A confiança mostrada é 100%, então a tela não avisa. O teste atual não pega porque usa texto já com quebras de linha. Falta conferir com uma fatura real. Afeta a 016 (AC-901.1 e AC-902.1). |

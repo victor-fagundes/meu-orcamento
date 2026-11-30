@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db";
 import * as schema from "@/db/schema";
 import { limitesAlerta } from "@/db/schema";
-import { salvarLimiteGlobal } from "./limites";
+import { getLimites, salvarLimiteGlobal } from "./limites";
 
 const clients: PGlite[] = [];
 
@@ -62,5 +62,19 @@ describe("salvarLimiteGlobal", () => {
     const [row] = await db.select().from(limitesAlerta).where(eq(limitesAlerta.orcamentoId, "a"));
     expect(row?.globalPct).toBe(100);
     expect(row?.catsJson).toBe('{"Habitação":70}');
+    expect(await getLimites(db, "a")).toEqual({ globalPct: 100 });
+  });
+
+  it("050 CA8: salvar na conta A não muda a conta B; 101 mantém o salvo", async () => {
+    const db = await banco();
+    for (const id of ["a", "b"]) {
+      await db.insert(schema.user).values({ id: `user-${id}`, name: id, email: `${id}@test.local`, emailVerified: true });
+      await db.insert(schema.orcamentos).values({ id, userId: `user-${id}` });
+    }
+    await salvarLimiteGlobal(db, "b", 90);
+    await salvarLimiteGlobal(db, "a", 70);
+    expect((await salvarLimiteGlobal(db, "a", 101)).ok).toBe(false);
+    expect((await getLimites(db, "a")).globalPct).toBe(70);
+    expect((await getLimites(db, "b")).globalPct).toBe(90);
   });
 });

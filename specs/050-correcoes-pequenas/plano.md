@@ -42,16 +42,16 @@ Sem migração. `cats_json` fica sem uso.
 - CA12: lint, tipos, testes e reimportação em `e2e/importar-planilha.spec.ts`.
 
 ## Tarefas
-- T1. Leitura do valor e regras da linha (R1; CA1–CA4).
-- T2. Campo e Status da prévia (R1; CA1–CA4).
-- T3. `formatarBRL` em tudo; remover os antigos (R2; CA5).
-- T4. Limite global no cálculo, Orçamento, renomear, ação e API (R3; CA6–CA8).
-- T5. Sessão: 30 dias, 24 h, páginas só leem, `RenovaSessao` (R4; CA9, CA10).
-- T5a. Garantia do PM: a chamada de renovação só grava no banco e no cookie quando já passaram 24 h da última renovação; nas outras, só lê. Teste (`auth.test.ts`): duas chamadas seguidas fazem no máximo uma gravação (R4; CA9).
-- T5b. Garantia do PM: o relógio adiantado só vale no servidor de teste; com `NODE_ENV=production` é ignorado, mesmo com a variável definida. Teste (`relogio.test.ts`): variável definida e `NODE_ENV=production`, relógio real (R4; CA10).
-- T6. `force-dynamic` em `/`, `/login`, `/cadastro` e no layout de `/app` (R5; CA11).
-- T7. Lint: depender de `fileHash`; tirar campos sem criar variáveis (R6; CA12).
-- T8. Rodar tudo, atualizar spec e inventário para `implemented`, abrir o PR.
+- [x] T1. Leitura do valor e regras da linha (R1; CA1–CA4).
+- [x] T2. Campo e Status da prévia (R1; CA1–CA4).
+- [x] T3. `formatarBRL` em tudo; remover os antigos (R2; CA5).
+- [x] T4. Limite global no cálculo, Orçamento, renomear, ação e API (R3; CA6–CA8).
+- [x] T5. Sessão: 30 dias, 24 h, páginas só leem, `RenovaSessao` (R4; CA9, CA10).
+- [x] T5a. Garantia do PM: a chamada de renovação só grava no banco e no cookie quando já passaram 24 h da última renovação; nas outras, só lê. Teste (`auth.test.ts`): duas chamadas seguidas fazem no máximo uma gravação (R4; CA9).
+- [x] T5b. Garantia do PM: o relógio adiantado só vale no servidor de teste; com `NODE_ENV=production` é ignorado, mesmo com a variável definida. Teste (`relogio.test.ts`): variável definida e `NODE_ENV=production`, relógio real (R4; CA10).
+- [x] T6. `force-dynamic` em `/`, `/login`, `/cadastro` e no layout de `/app` (R5; CA11).
+- [x] T7. Lint: depender de `fileHash`; tirar campos sem criar variáveis (R6; CA12).
+- [x] T8. Rodar tudo, atualizar spec e inventário para `implemented`, abrir o PR.
 
 ## Riscos
 - Sessão: uma chamada leve a mais por navegação; com falha de rede, só deixa de renovar daquela vez.

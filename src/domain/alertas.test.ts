@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   alertasDoMes,
   ERRO_LIMITE_PCT,
-  limiteDaCategoria,
   validarLimitePct,
   validateGlobalPct,
 } from "./alertas";
@@ -19,16 +18,21 @@ describe("alertas", () => {
     expect(() => validateGlobalPct(0)).toThrow(ERRO_LIMITE_PCT);
   });
 
-  it("global 80 e override de categoria", () => {
-    expect(validateGlobalPct(80)).toBe(80);
-    expect(limiteDaCategoria({ globalPct: 80, cats: { Habitação: 70 } }, "Habitação")).toBe(70);
-    expect(limiteDaCategoria({ globalPct: 80, cats: {} }, "Habitação")).toBe(80);
+  it("050 CA6: só o limite global decide o preventivo da categoria", () => {
+    const comLimiteAntigo = { globalPct: 80, cats: { Habitação: 50 } };
+    const categoria = (realizado: number) => [{ grupo: "Habitação", plano: 10000, realizado }];
+    expect(alertasDoMes(10000, 6000, categoria(6000), comLimiteAntigo)).toEqual([]);
+    expect(alertasDoMes(10000, 8000, categoria(8000), comLimiteAntigo)).toContainEqual({
+      nivel: "wa",
+      escopo: "cat",
+      cat: "Habitação",
+      msg: "Habitação: 80% do planejado (limite 80%)",
+    });
   });
 
   it("gera wa e er", () => {
     const als = alertasDoMes(10000, 8500, [{ grupo: "Moradia", plano: 5000, realizado: 5000 }], {
       globalPct: 80,
-      cats: {},
     });
     expect(als.some((a) => a.escopo === "total" && a.nivel === "wa")).toBe(true);
     expect(als.some((a) => a.escopo === "cat" && a.nivel === "er")).toBe(true);

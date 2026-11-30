@@ -148,7 +148,7 @@ Specs reabertas pelo PM depois da auditoria visual (`docs/auditoria-visual-2026-
 | 048 | 048-entrada-web | implemented | Reaberta em 29 nov |
 | 049 | 049-remocao-front-antigo | implemented | Parte técnica conferida na checagem de saúde. Volta a `verified` junto com 042–048 |
 | 026 | 026-reset-por-email | draft | Reescrita em 29 nov: Brevo, página de nova senha, link de 30 minutos |
-| 050 | 050-correcoes-pequenas | ready | PM, 29 nov. Valor do PDF, dinheiro duplicado, limite por categoria fora, sessão de 30 dias, prévia da Vercel, avisos do lint |
+| 050 | 050-correcoes-pequenas | implemented | 30 nov. Valor do PDF, dinheiro duplicado, limite por categoria fora, sessão de 30 dias, prévia da Vercel, avisos do lint |
 | 051 | 051-celular-utilizavel | ready | PM, 29 nov. Lote 1 da correção visual: camadas, folha de baixo, aviso fixo, barra em 390 px, Ajustes pelo menu |
 
 Exceção registrada: `android/` usa Material 3 e fica como está até o mobile em React Native substituí-lo (D-10).

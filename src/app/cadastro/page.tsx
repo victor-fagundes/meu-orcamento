@@ -1,11 +1,11 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { CriarContaForm } from "@/components/criar-conta-form";
-import { getAuth } from "@/lib/auth";
+import { lerSessao } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function CadastroPage() {
-  const auth = await getAuth();
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await lerSessao();
   if (session) redirect("/app/resumo");
   return <CriarContaForm />;
 }

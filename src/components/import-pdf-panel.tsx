@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { formatarBRL } from "@meu-orcamento/design-system";
 import { confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
-import { formatBRL } from "@/domain/money";
+import { aplicarData, aplicarValor, textoDoValor, valorComSinal } from "@/domain/import-pdf-valor";
 import { FileField } from "@/components/file-field";
 import { MdFilledButton, MdOption, MdOutlinedButton, MdSelect } from "@/components/controles-ajuste";
 
@@ -17,10 +18,12 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   const [issuer, setIssuer] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
   const [preview, setPreview] = useState<PdfPreviewRow[] | null>(null);
+  const [rascunho, setRascunho] = useState<{ n: number; texto: string } | null>(null);
   const [report, setReport] = useState<string | null>(null);
 
   function reset() {
     setPreview(null);
+    setRascunho(null);
     setIssuer(null);
     setConfidence(null);
     setReport(null);
@@ -29,6 +32,10 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
 
   function updateRow(n: number, patch: Partial<PdfPreviewRow>) {
     setPreview((prev) => prev?.map((r) => (r.n === n ? { ...r, ...patch } : r)) ?? null);
+  }
+
+  function replaceRow(nova: PdfPreviewRow) {
+    setPreview((prev) => prev?.map((r) => (r.n === nova.n ? nova : r)) ?? null);
   }
 
   return (
@@ -126,10 +133,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         type="date"
                         value={r.dt || ""}
                         onChange={(e) =>
-                          updateRow(r.n, {
-                            dt: e.target.value || null,
-                            ok: !!e.target.value && r.valCents > 0,
-                          })
+                          replaceRow(aplicarData(r, e.target.value || null))
                         }
                       />
                     </td>
@@ -145,18 +149,22 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                     <td>
                       <input
                         className="imp-inline"
-                        value={(r.valCents / 100).toFixed(2)}
-                        onChange={(e) => {
-                          const n = Number(e.target.value.replace(",", "."));
-                          const cents = Number.isFinite(n) ? Math.round(Math.abs(n) * 100) : 0;
-                          updateRow(r.n, {
-                            valCents: cents,
-                            totalCents: cents,
-                            ok: !!r.dt && cents > 0,
-                            why: cents > 0 ? undefined : "Valor inválido",
-                          });
+                        aria-label={`Valor da linha ${r.n}`}
+                        aria-invalid={r.erroValor ? true : undefined}
+                        aria-describedby={r.erroValor ? `erro-valor-${r.n}` : undefined}
+                        value={rascunho?.n === r.n ? rascunho.texto : textoDoValor(r)}
+                        onChange={(e) => setRascunho({ n: r.n, texto: e.target.value })}
+                        onBlur={() => {
+                          if (rascunho?.n !== r.n) return;
+                          if (rascunho.texto !== textoDoValor(r)) replaceRow(aplicarValor(r, rascunho.texto));
+                          setRascunho(null);
                         }}
                       />
+                      {r.erroValor && rascunho?.n !== r.n ? (
+                        <span id={`erro-valor-${r.n}`} className="sheet-error" role="alert">
+                          {r.erroValor}
+                        </span>
+                      ) : null}
                     </td>
                     <td>
                       {r.parcelaN && r.parcelaTotal
@@ -164,7 +172,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         : "—"}
                       {r.estorno ? " · estorno" : ""}
                     </td>
-                    <td>{!r.ok ? r.why : r.ignore ? "Ignorada" : formatBRL(r.valCents)}</td>
+                    <td>{statusDaLinha(r)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -211,4 +219,10 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
       ) : null}
     </section>
   );
+}
+
+function statusDaLinha(row: PdfPreviewRow): string {
+  if (row.ignore || row.erroValor) return "Ignorada";
+  if (!row.ok) return row.why ?? "Ignorada";
+  return formatarBRL(valorComSinal(row));
 }

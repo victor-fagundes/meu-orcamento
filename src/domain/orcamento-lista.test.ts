@@ -32,7 +32,8 @@ describe("lista do orçamento", () => {
     expect(total.planejado).toBe("de R$ 2.080 planejados");
   });
 
-  it("usa a frase do consumo e o limite da categoria", () => {
+  it("usa a frase do consumo e o limite recebido", () => {
+    expect(fraseDaLinha(6000, 10000, 80)).toBe("Dentro do planejado");
     expect(fraseDaLinha(7900, 10000, 80)).toBe("Dentro do planejado");
     expect(fraseDaLinha(8000, 10000, 80)).toBe("Perto do limite · 80%");
     expect(fraseDaLinha(8790, 10000, 80)).toBe("Perto do limite · 87%");

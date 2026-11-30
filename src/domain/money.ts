@@ -20,17 +20,6 @@ export function toCents(input: string | number): number {
   return Math.max(0, Math.round(n * 100));
 }
 
-export function fromCents(cents: number): number {
-  return Math.trunc(cents) / 100;
-}
-
-export function formatBRL(cents: number): string {
-  return fromCents(cents).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
-
 /**
  * Divisão exata em centavos (PRD 5.8).
  * As primeiras `resto` parcelas recebem base + 1.

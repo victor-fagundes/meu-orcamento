@@ -164,6 +164,33 @@ test("editar à vista fecha o painel e excluir desfaz sem reabrir", async ({ pag
   await expect(conteudo(page).getByRole("table").getByRole("button", { name: "Excluir" })).toHaveCount(0);
 });
 
+test("050 CA5: registrar e editar R$ 1.234,56", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/app/lancamentos?mes=2026-11");
+  const descricao = `Valor 050 ${Date.now()}`;
+  await registrarVista(page, descricao);
+  const linha = conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+  await expect(linha).toContainText("R$ 186,40");
+  await linha.click();
+  const edicao = page.getByRole("dialog", { name: "Editar lançamento" });
+  await edicao.getByLabel("Valor (R$)").fill("1.234,56");
+  await edicao.getByRole("button", { name: "Salvar" }).click();
+  await expect(edicao).toHaveCount(0);
+  await expect(linha).toContainText("R$ 1.234,56");
+
+  const outra = `${descricao} novo`;
+  await page.locator("#registrar").click();
+  const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
+  await painel.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
+  await painel.getByLabel("Valor (R$)").fill("1.234,56");
+  await painel.getByLabel("Data").fill("2026-11-12");
+  await painel.getByLabel("Descrição").fill(outra);
+  await painel.getByLabel("Pagamento").selectOption({ label: "Débito" });
+  await painel.getByRole("button", { name: "Salvar" }).click();
+  await expect(painel).toHaveCount(0);
+  await expect(conteudo(page).getByRole("row", { name: `Editar ${outra}` })).toContainText("R$ 1.234,56");
+});
+
 test("mês vazio, claro e escuro, sem botão flutuante", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/lancamentos?mes=2010-01");

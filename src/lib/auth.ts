@@ -6,7 +6,9 @@ import { getDb, runDb } from "@/db";
 import * as schema from "@/db/schema";
 import { assertProductionConfig, DEV_AUTH_SECRET } from "@/lib/production-env";
 
-function createAuth(db: Awaited<ReturnType<typeof getDb>>) {
+const DIA_EM_SEGUNDOS = 24 * 60 * 60;
+
+export function criarAuth(db: Awaited<ReturnType<typeof getDb>>) {
   assertProductionConfig();
   const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
   const secret = process.env.BETTER_AUTH_SECRET ?? DEV_AUTH_SECRET;
@@ -31,6 +33,10 @@ function createAuth(db: Awaited<ReturnType<typeof getDb>>) {
         if (process.env.NODE_ENV === "production") return;
         console.info("[auth] reset password", user.email, url);
       },
+    },
+    session: {
+      expiresIn: 30 * DIA_EM_SEGUNDOS,
+      updateAge: DIA_EM_SEGUNDOS,
     },
     user: {
       deleteUser: {
@@ -68,7 +74,7 @@ function createAuth(db: Awaited<ReturnType<typeof getDb>>) {
   });
 }
 
-type AuthInstance = ReturnType<typeof createAuth>;
+type AuthInstance = ReturnType<typeof criarAuth>;
 
 const globalAuth = globalThis as unknown as {
   __meuOrcAuth?: AuthInstance;
@@ -81,7 +87,7 @@ export async function getAuth(): Promise<AuthInstance> {
   if (!globalAuth.__meuOrcAuthReady) {
     globalAuth.__meuOrcAuthReady = (async () => {
       const db = await getDb();
-      const instance = createAuth(db);
+      const instance = criarAuth(db);
       globalAuth.__meuOrcAuth = instance;
       return instance;
     })();

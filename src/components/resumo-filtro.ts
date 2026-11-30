@@ -1,4 +1,4 @@
-import { formatBRL } from "@/domain/money";
+import { formatarBRL } from "@meu-orcamento/design-system";
 import type { ItemDoMes } from "@/domain/resumo-mes";
 import { totaisDoMes } from "@/domain/resumo-mes";
 import {
@@ -20,7 +20,7 @@ export function textoFiltroResumo(input: {
   rotuloFiltro: string;
 }): string | null {
   if (!input.ativo) return null;
-  return `No ${input.rotuloFiltro} foram ${formatBRL(input.gastoRecorteCentavos)}. O mês inteiro ainda pode gastar ${formatBRL(input.saldoMesCentavos)}.`;
+  return `No ${input.rotuloFiltro} foram ${formatarBRL(input.gastoRecorteCentavos)}. O mês inteiro ainda pode gastar ${formatarBRL(input.saldoMesCentavos)}.`;
 }
 
 export function hrefOrcamentoMes(mes: string, tipo: string): string {
