@@ -142,7 +142,7 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Lançamento com data, valor ou descrição mudados depois da importação volta como novo.
 - Mesma fatura em outro cartão: avisa, sem bloquear.
 - Parcela: exceção à D-05, com diferença de até N−1 centavos e o mesmo k/N.
-- Parcela 2/N é reconhecida pela data original da compra. O PM confere nas faturas dele e avisa se algum banco mostrar outra data.
+- Parcela 2/N é reconhecida pela data original da compra. A data é testada com PDFs fictícios na 055 (PM, 30/11).
 - Parcela 1/N depois da k/N: grava só as parcelas que faltam.
 - Parcelas antecipadas: a 1/N não gera a parcela que já está em outra linha marcada da mesma fatura.
 - Compra sem ano na data (GAP-018): spec 056, depois da 055.

@@ -17,7 +17,7 @@ Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, nã
 - **R6. Prévia.** A duplicata vem desmarcada, com o status "Duplicata". Marcar a caixa da linha é "importar mesmo assim": ela é gravada como se nada existisse, e o status vira "Duplicata · será importada". Trocar o cartão ou editar data, valor ou descrição refaz a comparação.
 - **R7. Servidor decide.** Site e API refazem a comparação na confirmação, com a prévia inteira recebida. Duplicata sem o pedido explícito daquela linha não é gravada, mesmo que a prévia não a tenha marcado. Duas confirmações ao mesmo tempo não gravam em dobro.
 - **R8. Tudo ou nada.** Duplicata não é erro. O que não é duplicata continua tudo ou nada (052). Nada existente é alterado ou apagado.
-- **R9. Outro cartão.** Não é duplicata e não bloqueia. Se todas as compras da prévia (válidas, não ignoradas, sem estornos) já estão em um só outro cartão do orçamento, aparece o aviso da seção Telas.
+- **R9. Outro cartão.** Não é duplicata e não bloqueia. Se todas as compras da prévia (válidas, não ignoradas, sem estornos) já estão em um só outro cartão do orçamento, aparece o aviso (Telas).
 - **R10. Isolamento.** Só entram na comparação, no aviso e nas contagens os lançamentos e cartões do orçamento da sessão.
 
 ## Critérios de aceite
@@ -66,7 +66,7 @@ Servidor:
 Mudar a duplicata da planilha (014); apagar duplicatas já gravadas; ano de compra sem ano (GAP-018); item do estorno (GAP-014); mês da parcela k/N importada sozinha (GAP-022, spec 055); tela do Android nativo.
 
 ## Perguntas abertas
-Nenhuma. O PM aceitou as 6 recomendações e os 2 ajustes da conferência em 30/11/2026 (D-16). O PM ainda confere a data da parcela 2/N nas faturas dele; se algum banco mostrar outra data, a R4 volta para revisão.
+Nenhuma. O PM aceitou as 6 recomendações e os 2 ajustes da conferência em 30/11/2026 (D-16). A data da parcela 2/N é testada com PDFs fictícios na 055.
 
 ## Verificação
 Preenchido pelo PM: data e resultado.
