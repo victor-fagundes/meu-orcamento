@@ -36,3 +36,24 @@ TOTAL FATURA 1000,00
     expect(confidence).toBeGreaterThan(50);
   });
 });
+
+describe("descrição da parcela (058 CA4)", () => {
+  const linhaDe = (desc: string) => buildPdfPreview([paginaDeTexto(`12/06/2026 ${desc} 33,33`)]).rows[0];
+
+  it.each(["(Parcela 03 de 12)", "(03/12)", "Parcela 03/12", "parc. 03/12", "(parc. 3/12)", "03/12"])("%s", (marca) => {
+    expect(linhaDe(`LOJA ZETA ${marca}`)).toMatchObject({ desc: "LOJA ZETA", parcelaN: 3, parcelaTotal: 12 });
+  });
+
+  it.each(["LOJA (Parcela )", "CURSO PARCELA UNICA", "LOJA (Parcela 13 de 12)"])("%s não muda", (desc) => {
+    expect(linhaDe(desc)).toMatchObject({ desc, parcelaN: null, parcelaTotal: null });
+  });
+
+  it("ponto 3: a forma escrita tem preferência", () => {
+    expect(linhaDe("LOJA 24/48 (Parcela 03 de 12)")).toMatchObject({ desc: "LOJA 24/48", parcelaN: 3, parcelaTotal: 12 });
+    expect(linhaDe("LOJA 02/03 04/05")).toMatchObject({ desc: "LOJA 04/05", parcelaN: 2, parcelaTotal: 3 });
+  });
+
+  it("parêntese que não é da marca fica", () => {
+    expect(linhaDe("LOJA (SP 03/12)")).toMatchObject({ desc: "LOJA (SP )", parcelaN: 3 });
+  });
+});

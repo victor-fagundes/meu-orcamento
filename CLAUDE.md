@@ -24,6 +24,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Alterou arquivo de tela (`.tsx`, `.css`)? Siga as regras de tela, mesmo que a tarefa não pareça visual.
 - Interface só com a identidade visual (`docs/identidade-visual`) e o design system, no web e no mobile. Material 3 proibido.
 - Proibido `any`, `console.log` e `TODO` no código entregue.
+- Não busque no histórico de outras sessões sem o PM pedir.
 
 ## Processo
 - Uma spec por vez. Status: draft → ready → implemented → verified. **Só o PM marca verified.**

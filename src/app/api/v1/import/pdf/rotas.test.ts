@@ -2,9 +2,11 @@ import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db";
 import { cartoes, itens, lancamentos } from "@/db/schema";
+import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { lerFaturaPdf } from "@/application/import-pdf";
 import { bancoDeTeste, contaDeTeste } from "@/test/banco";
 import { CABECALHO, FATURA_F } from "../../../../../../e2e/apoio/fatura-f";
+import { FATURA_I, LINHAS_I, PAGINA_BOLETO, TITULO_BOLETO } from "../../../../../../e2e/apoio/fatura-i";
 import { pdfComPaginas } from "../../../../../../e2e/apoio/pdf";
 
 const sessao = vi.hoisted(() => ({ requireApiSession: vi.fn() }));
@@ -191,5 +193,38 @@ describe("API da fatura (055)", () => {
     );
     await confirmar(confirmacao({ cartaoId: "c20", preview }));
     expect(await zeta()).toEqual([[3333, "2026-06"]]);
+  });
+});
+
+describe("API da fatura (058)", () => {
+  async function previa() {
+    const resposta = await ler(envio(pdfComPaginas(FATURA_I)));
+    expect(resposta.status).toBe(200);
+    return (await resposta.json()) as { preview: PdfPreviewRow[]; confidence: number };
+  }
+
+  it("CA18: lê e grava I como o site; a conta B recebe 404", async () => {
+    const { preview, confidence } = await previa();
+    expect(confidence).toBe(100);
+    expect(preview.map((r) => [r.dt, r.desc, r.valCents, r.estorno, r.ignore])).toEqual(LINHAS_I);
+
+    entrarComo("b");
+    expect((await confirmar(confirmacao({ cartaoId: "cartao", preview }))).status).toBe(404);
+    expect(await db.select().from(lancamentos)).toHaveLength(0);
+
+    entrarComo("a");
+    const resposta = await confirmar(confirmacao({ cartaoId: "cartao", preview }));
+    expect(await resposta.json()).toEqual({ imported: 6, skipped: 7, rejected: 0, duplicates: 0 });
+    const gravados = await db.select().from(lancamentos);
+    expect(gravados.reduce((total, l) => total + l.valorCentavos, 0)).toBe(28928);
+    expect(gravados.some((l) => /manual|parcela/i.test(l.descricao))).toBe(false);
+  });
+
+  it("CA7: só o boleto abre ignorado; sem nenhuma data responde 400", async () => {
+    const boleto = await (await ler(envio(pdfComPaginas([PAGINA_BOLETO])))).json();
+    expect(boleto.preview.map((r: PdfPreviewRow) => r.ignore)).toEqual([true, true, true]);
+    const titulo = [CABECALHO, "Banco Inter", TITULO_BOLETO];
+    expect((await ler(envio(pdfComPaginas([titulo])))).status).toBe(400);
+    expect(await db.select().from(lancamentos)).toHaveLength(0);
   });
 });

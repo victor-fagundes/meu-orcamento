@@ -1,5 +1,6 @@
 import { comprasDaLinha, descricaoNaoECompra, tituloDeFaturasSeguintes, type CompraLida } from "./pdf-compras";
-import { iniciosDeColuna, linhasDaPagina, separarColunas, type TextoPdf } from "./pdf-linhas";
+import { inicioDoBoleto } from "./pdf-inter";
+import { iniciosDeColuna, linhasDaPagina, separarColunas, type LinhaPdf, type TextoPdf } from "./pdf-linhas";
 
 export type PdfIssuer = "inter" | "nubank" | "itau" | "bradesco" | "c6" | "generico";
 
@@ -30,13 +31,16 @@ export type PdfPreviewRow = {
   erroValor?: string;
 };
 
+export const SEM_DESCRICAO = "Sem descrição";
+
 export const ERRO_SEM_COMPRAS = "Nenhuma compra encontrada neste PDF. Confira o arquivo ou lance manualmente.";
 
 export const ERRO_PDF_IMAGEM =
   "Este PDF parece ser uma imagem. Baixe o PDF original no app do banco (com texto selecionável) ou lance manualmente.";
 
-const PARC_RE =
-  /(?:parc\.?\s*)?(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/i;
+/** A forma escrita ("Parcela 03 de 12") vale antes do primeiro k/N da descrição. */
+const PARCELA_ESCRITA = /(?<![a-zà-ú])parc(?:ela)?\.?\s*(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})(?!\d)/i;
+const PARC_RE = /(?:parc\.?\s*)?(\d{1,2})\s*(?:\/|de)\s*(\d{1,2})/i;
 
 export function detectPdfIssuer(text: string): PdfIssuer {
   const t = text.toLowerCase();
@@ -61,13 +65,33 @@ export function detectPdfScan(text: string): boolean {
   return letterRatio < 0.15 || (digitRatio > 0.5 && letterRatio < 0.25);
 }
 
+type ParcelaLida = { n: number; total: number; inicio: number; fim: number };
+
+function lerParcela(desc: string): ParcelaLida | null {
+  for (const forma of [PARCELA_ESCRITA, PARC_RE]) {
+    const m = forma.exec(desc);
+    if (!m) continue;
+    const n = Number(m[1]);
+    const total = Number(m[2]);
+    if (n >= 1 && n <= total && total <= 60) return { n, total, inicio: m.index, fim: m.index + m[0].length };
+  }
+  return null;
+}
+
 export function parseParcelaFromDesc(desc: string): { n: number; total: number } | null {
-  const m = desc.match(PARC_RE);
-  if (!m) return null;
-  const n = Number(m[1]);
-  const total = Number(m[2]);
-  if (!n || !total || n < 1 || total < 1 || n > total || total > 60) return null;
-  return { n, total };
+  const parcela = lerParcela(desc);
+  return parcela && { n: parcela.n, total: parcela.total };
+}
+
+/** A marca sai inteira, com o par de parênteses em volta dela (058, R3). */
+function semMarcaDaParcela(desc: string, parcela: ParcelaLida): string {
+  let antes = desc.slice(0, parcela.inicio);
+  let depois = desc.slice(parcela.fim);
+  if (/\(\s*$/.test(antes) && /^\s*\)/.test(depois)) {
+    antes = antes.replace(/\(\s*$/, "");
+    depois = depois.replace(/^\s*\)/, "");
+  }
+  return `${antes}${depois}`.replace(/\s+/g, " ").trim();
 }
 
 /** Sugestão simples de item por palavra-chave na descrição. */
@@ -82,12 +106,17 @@ export function suggestItemHint(desc: string): string {
   return "Importado";
 }
 
-type CompraNaPagina = CompraLida & { faturaSeguinte: boolean };
+type CompraNaPagina = CompraLida & { faturaSeguinte: boolean; boleto: boolean };
 
-/** Compras da página, coluna a coluna, na ordem da fatura (R8). */
-function comprasDaPagina(textos: readonly TextoPdf[], ano: number): CompraNaPagina[] {
+/**
+ * Compras da página, coluna a coluna, na ordem da fatura (R8). Na fatura do Inter, o que está na altura
+ * do boleto ou abaixo é boleto, em todas as colunas, e não serve para achar as colunas (058, R6).
+ */
+function comprasDaPagina(textos: readonly TextoPdf[], ano: number, inter: boolean): CompraNaPagina[] {
   const linhas = linhasDaPagina(textos);
-  const alinhamentos = linhas.flatMap((linha) =>
+  const inicio = inter ? linhas.find((linha) => inicioDoBoleto(linha.texto)) : undefined;
+  const noBoleto = (linha: LinhaPdf) => inicio !== undefined && linha.y >= inicio.y;
+  const alinhamentos = linhas.filter((linha) => !noBoleto(linha)).flatMap((linha) =>
     comprasDaLinha(linha.texto, ano)
       .slice(1)
       .map((compra) => linha.xs[compra.inicio]!),
@@ -98,17 +127,16 @@ function comprasDaPagina(textos: readonly TextoPdf[], ano: number): CompraNaPagi
     return coluna.flatMap((linha) => {
       const compras = comprasDaLinha(linha.texto, ano);
       if (compras.length === 0 && tituloDeFaturasSeguintes(linha.texto)) faturaSeguinte = true;
-      return compras.map((compra) => ({ ...compra, faturaSeguinte }));
+      return compras.map((compra) => ({ ...compra, faturaSeguinte, boleto: noBoleto(linha) }));
     });
   });
 }
 
 function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
-  const parcela = parseParcelaFromDesc(compra.desc);
-  const desc =
-    (parcela ? compra.desc.replace(PARC_RE, "").replace(/\s+/g, " ").trim() : compra.desc) || "Sem descrição";
+  const parcela = lerParcela(compra.desc);
+  const desc = (parcela ? semMarcaDaParcela(compra.desc, parcela) : compra.desc) || SEM_DESCRICAO;
   const valCents = compra.valores.length === 1 ? compra.valores[0]! : 0;
-  const naoCompra = compra.textoAntes || descricaoNaoECompra(desc);
+  const naoCompra = compra.boleto || compra.textoAntes || descricaoNaoECompra(desc);
   const leitura = naoCompra ? "naoCompra" : compra.faturaSeguinte ? "faturaSeguinte" : "compra";
   const base: Omit<PdfPreviewRow, "ok"> = {
     n,
@@ -119,7 +147,7 @@ function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
     parcelaN: parcela?.n ?? null,
     parcelaTotal: parcela?.total ?? null,
     estorno: compra.estorno || /estorno|cancelamento|ajuste\s*cr[eé]dito/i.test(desc),
-    ignore: compra.valores.length > 0 && leitura !== "compra",
+    ignore: (compra.boleto || compra.valores.length > 0) && leitura !== "compra",
     leitura,
     itemId: null,
     itemHint: suggestItemHint(desc),
@@ -134,13 +162,14 @@ export function buildPdfPreview(
   paginas: readonly (readonly TextoPdf[])[],
   hoje = new Date(),
 ): { issuer: PdfIssuer; rows: PdfPreviewRow[]; confidence: number } {
+  const issuer = detectPdfIssuer(textoDasPaginas(paginas));
   const rows = paginas
-    .flatMap((textos) => comprasDaPagina(textos, hoje.getFullYear()))
+    .flatMap((textos) => comprasDaPagina(textos, hoje.getFullYear(), issuer === "inter"))
     .map((compra, i) => linhaDaPrevia(compra, i + 1));
   const contadas = rows.filter((r) => !r.ignore);
   const validas = contadas.filter((r) => r.ok).length;
   return {
-    issuer: detectPdfIssuer(textoDasPaginas(paginas)),
+    issuer,
     rows,
     confidence: contadas.length === 0 ? 0 : Math.round((validas / contadas.length) * 100),
   };
