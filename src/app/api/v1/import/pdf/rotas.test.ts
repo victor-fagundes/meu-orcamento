@@ -13,6 +13,7 @@ vi.mock("@/lib/api-session", () => ({
   isApiError: (r: unknown) => r instanceof Response,
 }));
 
+import { POST as comparar } from "./comparar/route";
 import { POST as confirmar } from "./confirm/route";
 import { POST as ler } from "./parse/route";
 
@@ -75,12 +76,55 @@ describe("API da fatura (052)", () => {
 
     entrarComo("a");
     const resposta = await confirmar(confirmacao({ cartaoId: "cartao", preview }));
-    expect(await resposta.json()).toEqual({ imported: 7, skipped: 1, rejected: 0 });
+    expect(await resposta.json()).toEqual({ imported: 7, skipped: 1, rejected: 0, duplicates: 0 });
     const gravados = await db.select().from(lancamentos);
     expect(gravados).toHaveLength(7);
     expect(gravados.reduce((total, l) => total + l.valorCentavos, 0)).toBe(152471);
     expect(new Set(gravados.map((l) => `${l.orcamentoId}/${l.cartaoId}/${l.competencia}`))).toEqual(
       new Set(["a/cartao/2026-06"]),
     );
+  });
+});
+
+describe("API da fatura (054)", () => {
+  async function previa() {
+    return (await (await ler(envio(pdfComPaginas(FATURA_F)))).json()).preview;
+  }
+
+  it("compara e devolve as duplicatas sem gravar", async () => {
+    const preview = await previa();
+    await confirmar(confirmacao({ cartaoId: "cartao", preview }));
+    const resposta = await comparar(confirmacao({ cartaoId: "cartao", preview }));
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toEqual({ duplicatas: [1, 2, 3, 4, 5, 6, 7], outroCartao: null });
+    expect(await db.select().from(lancamentos)).toHaveLength(7);
+  });
+
+  it("CA16: prévia sem marcas (aplicativo antigo) não grava e informa 7 duplicatas", async () => {
+    const preview = await previa();
+    await confirmar(confirmacao({ cartaoId: "cartao", preview }));
+    const resposta = await confirmar(confirmacao({ cartaoId: "cartao", preview }));
+    expect(await resposta.json()).toEqual({ imported: 0, skipped: 1, rejected: 0, duplicates: 7 });
+    expect(await db.select().from(lancamentos)).toHaveLength(7);
+  });
+
+  it("CA15: a conta B recebe 404 na comparação e na confirmação, sem marca nem contagem", async () => {
+    const preview = await previa();
+    await confirmar(confirmacao({ cartaoId: "cartao", preview }));
+    entrarComo("b");
+    for (const rota of [comparar, confirmar]) {
+      const resposta = await rota(confirmacao({ cartaoId: "cartao", preview }));
+      expect(resposta.status).toBe(404);
+      expect(await resposta.json()).toEqual({ error: "Cartão inválido ou inativo." });
+    }
+    const inexistente = await comparar(confirmacao({ cartaoId: "nao-existe", preview }));
+    expect(await inexistente.json()).toEqual({ error: "Cartão inválido ou inativo." });
+    expect(await db.select().from(lancamentos)).toHaveLength(7);
+  });
+
+  it("cartão inativo responde 400 na comparação", async () => {
+    const preview = await previa();
+    await db.update(cartoes).set({ ativo: 0 });
+    expect((await comparar(confirmacao({ cartaoId: "cartao", preview }))).status).toBe(400);
   });
 });

@@ -1,7 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { commitImportPdf, lerFaturaPdf } from "@/application/import-pdf";
+import {
+  commitImportPdf,
+  compararFatura,
+  lerFaturaPdf,
+  type ComparacaoFatura,
+  type RelatorioImportacao,
+} from "@/application/import-pdf";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { MAX_PDF_BYTES } from "@/lib/parse-pdf";
 import { requireSessionOrcamento } from "@/lib/session";
@@ -53,12 +59,26 @@ export async function parsePdfFaturaAction(formData: FormData): Promise<ParsePdf
   }
 }
 
+const ERRO_COMPARACAO = "Não foi possível comparar com os lançamentos já gravados. Tente de novo.";
+
+export async function compararFaturaAction(input: {
+  cartaoId: string;
+  preview: PdfPreviewRow[];
+}): Promise<({ ok: true } & ComparacaoFatura) | { ok: false; error: string }> {
+  try {
+    const { db, orcamento } = await requireSessionOrcamento();
+    return { ok: true, ...(await compararFatura(db, orcamento.id, { cartaoId: input.cartaoId, rows: input.preview })) };
+  } catch {
+    return { ok: false, error: ERRO_COMPARACAO };
+  }
+}
+
 export async function confirmPdfImportAction(input: {
   cartaoId: string;
   preview: PdfPreviewRow[];
   estornoMode: "R" | "ignore";
 }): Promise<
-  | { ok: true; imported: number; skipped: number; rejected: number }
+  | ({ ok: true } & RelatorioImportacao)
   | { ok: false; error: string }
 > {
   try {
@@ -77,6 +97,7 @@ export async function confirmPdfImportAction(input: {
       imported: report.imported,
       skipped: report.skipped,
       rejected: report.rejected,
+      duplicates: report.duplicates,
     });
     return { ok: true, ...report };
   } catch (e) {

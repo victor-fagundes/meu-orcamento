@@ -57,7 +57,7 @@ describe("importar fatura", () => {
 
   it("CA3: estorno entra como receita de 4000 ou é ignorado", async () => {
     const estorno = aplicarValor(linha(), "-40,00");
-    expect(await importar([estorno], "ignore")).toEqual({ imported: 0, skipped: 1, rejected: 0 });
+    expect(await importar([estorno], "ignore")).toEqual({ imported: 0, skipped: 1, rejected: 0, duplicates: 0 });
     expect(await db.select().from(lancamentos)).toHaveLength(0);
     await importar([estorno], "R");
     expect(await db.select().from(lancamentos)).toMatchObject([{ valorCentavos: 4000, itemId: "receita" }]);
@@ -65,12 +65,13 @@ describe("importar fatura", () => {
 
   it("CA4: a inválida conta como ignorada; corrigida, entra", async () => {
     const invalida = aplicarValor(linha({ n: 2 }), "abc");
-    expect(await importar([linha(), invalida])).toEqual({ imported: 1, skipped: 1, rejected: 0 });
+    expect(await importar([linha(), invalida])).toEqual({ imported: 1, skipped: 1, rejected: 0, duplicates: 0 });
     await db.delete(lancamentos);
     expect(await importar([linha(), aplicarValor(invalida, "10,00")])).toEqual({
       imported: 2,
       skipped: 0,
       rejected: 0,
+      duplicates: 0,
     });
   });
 
@@ -92,7 +93,7 @@ describe("importar fatura", () => {
     expect(await db.select().from(lancamentos)).toHaveLength(0);
 
     await db.execute(sql`DROP TRIGGER falha ON lancamentos`);
-    expect(await importar(linhas(301))).toEqual({ imported: 301, skipped: 0, rejected: 0 });
+    expect(await importar(linhas(301))).toEqual({ imported: 301, skipped: 0, rejected: 0, duplicates: 0 });
     const gravados = await db.select().from(lancamentos);
     expect(gravados).toHaveLength(301);
     expect(gravados.reduce((total, l) => total + l.valorCentavos, 0)).toBe(45451);
@@ -105,7 +106,7 @@ describe("importar fatura", () => {
 
   it("052 CA11: IOF ignorada não grava; marcada, entra com 320", async () => {
     const iof = linha({ desc: "IOF", valCents: 320, totalCents: 320, ignore: true });
-    expect(await importar([iof])).toEqual({ imported: 0, skipped: 1, rejected: 0 });
+    expect(await importar([iof])).toEqual({ imported: 0, skipped: 1, rejected: 0, duplicates: 0 });
     await importar([{ ...iof, ignore: false }]);
     expect(await db.select().from(lancamentos)).toMatchObject([{ valorCentavos: 320 }]);
   });
