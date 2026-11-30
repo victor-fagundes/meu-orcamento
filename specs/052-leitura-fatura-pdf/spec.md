@@ -81,7 +81,7 @@ Nenhuma. O PM aceitou as 7 recomendações em 30/11/2026 (D-15) e as 2 da confer
 
 ## Verificação
 Antes do `verified`, o PM testa no site local com faturas reais de ao menos 2 bancos, sem copiar os arquivos para o projeto.
-Implementação, 30/11/2026: 284 de 284 testes de código; tipos e lint limpos; 54 testes de navegador passam e 1 está pulado (spec 053). A gravação é tudo ou nada (garantia do PM, T7a).
+Implementação, 30/11/2026: 285 de 285 testes de código; tipos e lint limpos; 54 testes de navegador passam e 1 está pulado (spec 053). A gravação é tudo ou nada (garantia do PM, T7a).
 Escolhas do plano: hífen solto antes do valor ("LOJA - R$ 20,00") é separador, não estorno; PDF com compra lida nunca é tratado como imagem; cartão de outra conta responde 404 na API.
 Não verificado: faturas reais; tempo de 301 linhas no Neon; aplicativo Android. Em 390 px, o campo Valor da prévia aparece cortado (já era assim).
 A preencher pelo PM.
