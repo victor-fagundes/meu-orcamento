@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db";
-import { categorias, itens, limitesAlerta } from "@/db/schema";
+import { categorias, itens } from "@/db/schema";
 import type { TipoOrcamento } from "@/domain/catalog";
 import {
   ERRO_CATEGORIA_NAO_ENCONTRADA,
@@ -246,31 +246,6 @@ export async function renomearCategoria(
           eq(itens.grupo, atual.nome),
         ),
       );
-
-    const [limite] = await tx
-      .select()
-      .from(limitesAlerta)
-      .where(eq(limitesAlerta.orcamentoId, orcamentoId))
-      .limit(1);
-    if (limite) {
-      let cats: Record<string, unknown> = {};
-      try {
-        const parsed = JSON.parse(limite.catsJson) as unknown;
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          cats = parsed as Record<string, unknown>;
-        }
-      } catch {
-        cats = {};
-      }
-      if (Object.prototype.hasOwnProperty.call(cats, atual.nome)) {
-        cats[nome.nome] = cats[atual.nome];
-        delete cats[atual.nome];
-        await tx
-          .update(limitesAlerta)
-          .set({ catsJson: JSON.stringify(cats), updatedAt: new Date() })
-          .where(eq(limitesAlerta.orcamentoId, orcamentoId));
-      }
-    }
 
     return {
       ok: true as const,

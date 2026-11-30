@@ -18,10 +18,12 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
   const [issuer, setIssuer] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
   const [preview, setPreview] = useState<PdfPreviewRow[] | null>(null);
+  const [rascunho, setRascunho] = useState<{ n: number; texto: string } | null>(null);
   const [report, setReport] = useState<string | null>(null);
 
   function reset() {
     setPreview(null);
+    setRascunho(null);
     setIssuer(null);
     setConfidence(null);
     setReport(null);
@@ -145,7 +147,24 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                       <span className="aj-help">{r.itemHint}</span>
                     </td>
                     <td>
-                      <CampoValor row={r} onSair={(texto) => replaceRow(aplicarValor(r, texto))} />
+                      <input
+                        className="imp-inline"
+                        aria-label={`Valor da linha ${r.n}`}
+                        aria-invalid={r.erroValor ? true : undefined}
+                        aria-describedby={r.erroValor ? `erro-valor-${r.n}` : undefined}
+                        value={rascunho?.n === r.n ? rascunho.texto : textoDoValor(r)}
+                        onChange={(e) => setRascunho({ n: r.n, texto: e.target.value })}
+                        onBlur={() => {
+                          if (rascunho?.n !== r.n) return;
+                          if (rascunho.texto !== textoDoValor(r)) replaceRow(aplicarValor(r, rascunho.texto));
+                          setRascunho(null);
+                        }}
+                      />
+                      {r.erroValor && rascunho?.n !== r.n ? (
+                        <span id={`erro-valor-${r.n}`} className="sheet-error" role="alert">
+                          {r.erroValor}
+                        </span>
+                      ) : null}
                     </td>
                     <td>
                       {r.parcelaN && r.parcelaTotal
@@ -199,37 +218,6 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
         </MdOutlinedButton>
       ) : null}
     </section>
-  );
-}
-
-/** Enquanto a pessoa digita, o texto fica como ela escreveu. Só lê ao sair. */
-function CampoValor({ row, onSair }: { row: PdfPreviewRow; onSair: (texto: string) => void }) {
-  const [rascunho, setRascunho] = useState<string | null>(null);
-  const exibido = textoDoValor(row);
-  const erroId = `erro-valor-${row.n}`;
-  const erro = rascunho === null ? row.erroValor : undefined;
-
-  return (
-    <>
-      <input
-        className="imp-inline"
-        inputMode="text"
-        aria-label={`Valor da linha ${row.n}`}
-        aria-invalid={erro ? true : undefined}
-        aria-describedby={erro ? erroId : undefined}
-        value={rascunho ?? exibido}
-        onChange={(e) => setRascunho(e.target.value)}
-        onBlur={() => {
-          if (rascunho !== null && rascunho !== exibido) onSair(rascunho);
-          setRascunho(null);
-        }}
-      />
-      {erro ? (
-        <span id={erroId} className="sheet-error" role="alert">
-          {erro}
-        </span>
-      ) : null}
-    </>
   );
 }
 

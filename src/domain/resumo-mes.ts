@@ -1,7 +1,7 @@
+import { formatarBRL } from "../../packages/design-system/src/core/formatters.ts";
 import type { TipoOrcamento } from "./catalog";
 import { textoConsumoDespesa, textoConsumoReceita } from "./consumo";
 import { ordenarGrupos } from "./item-unico";
-import { formatBRL } from "./money";
 
 const TIPOS: TipoOrcamento[] = ["R", "F", "V", "E"];
 
@@ -37,8 +37,8 @@ export type TotalGrupo = {
 
 function fraseDe(tipo: string, plano: number, realizado: number): string {
   return tipo === "R"
-    ? textoConsumoReceita(realizado, plano, formatBRL)
-    : textoConsumoDespesa(realizado, plano, formatBRL);
+    ? textoConsumoReceita(realizado, plano, formatarBRL)
+    : textoConsumoDespesa(realizado, plano, formatarBRL);
 }
 
 export type TotaisMes = {
@@ -120,11 +120,12 @@ function ordenarPorTipo(rows: TotalGrupo[]): TotalGrupo[] {
     const doTipo = rows.filter((row) => row.tipo === tipo);
     return ordenarGrupos(
       doTipo.map((row) => ({
-        ...row,
+        original: row,
+        grupo: row.grupo,
         plano: row.planoCentavos,
         realizado: row.realizadoCentavos,
       })),
-    ).map(({ plano: _plano, realizado: _realizado, ...row }) => row);
+    ).map((ordenado) => ordenado.original);
   });
   const outros = rows.filter((row) => !TIPOS.includes(row.tipo as TipoOrcamento));
   return [...byTipo, ...outros];

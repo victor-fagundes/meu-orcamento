@@ -1,5 +1,3 @@
-import { formatBRL } from "@/domain/money";
-
 export function parsePlano(json: string): number[] {
   try {
     const arr = JSON.parse(json) as unknown;
@@ -14,5 +12,3 @@ export function planoMesAtual(json: string, date = new Date()): number {
   const plano = parsePlano(json);
   return plano[date.getMonth()] ?? 0;
 }
-
-export { formatBRL };

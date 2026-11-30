@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { textoConsumoDespesa, textoConsumoReceita } from "./consumo";
-import { formatBRL } from "./money";
+import { formatarBRL } from "../../packages/design-system/src/core/formatters.ts";
 import { totaisDoMes, type ItemDoMes, type LancamentoDoMes } from "./resumo-mes";
 
 function item(partial: Partial<ItemDoMes> & Pick<ItemDoMes, "id" | "tipo" | "grupo">): ItemDoMes {
@@ -75,9 +75,9 @@ describe("totaisDoMes", () => {
         aindaCabeCentavos: 1_200,
       },
     ]);
-    expect(totais.porGrupo[0]?.frase).toBe(textoConsumoDespesa(500, 1_700, formatBRL));
+    expect(totais.porGrupo[0]?.frase).toBe(textoConsumoDespesa(500, 1_700, formatarBRL));
     expect(totais.porTipo.find((t) => t.tipo === "R")?.frase).toBe(
-      textoConsumoReceita(0, 0, formatBRL),
+      textoConsumoReceita(0, 0, formatarBRL),
     );
   });
 

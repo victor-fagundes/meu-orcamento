@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBRL } from "@/domain/money";
+import { formatarBRL } from "@meu-orcamento/design-system";
 import type { ItemDoMes } from "@/domain/resumo-mes";
 import {
   cartoesDoResumo,
@@ -20,8 +20,8 @@ describe("textoFiltroResumo", () => {
       gastoRecorteCentavos: 64_000,
       rotuloFiltro: "PIX",
     });
-    expect(frase).toContain(formatBRL(102_400));
-    expect(frase).toContain(formatBRL(64_000));
+    expect(frase).toContain(formatarBRL(102_400));
+    expect(frase).toContain(formatarBRL(64_000));
     expect(frase).toContain("PIX");
   });
 
@@ -33,8 +33,8 @@ describe("textoFiltroResumo", () => {
       rotuloFiltro: "Mercado",
     });
     expect(frase).toContain("Mercado");
-    expect(frase).toContain(formatBRL(0));
-    expect(frase).toContain(formatBRL(1_500));
+    expect(frase).toContain(formatarBRL(0));
+    expect(frase).toContain(formatarBRL(1_500));
   });
 
   it("sem filtro não há frase de recorte", () => {

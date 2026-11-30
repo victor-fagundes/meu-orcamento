@@ -61,7 +61,7 @@ export function totalDoTipo(itens: readonly ItemDaLista[]): TotalDoTipo {
   };
 }
 
-/** Frase da linha. Reusa a conta do pacote, com o limite da categoria quando houver. */
+/** Frase da linha. Reusa a conta do pacote, com o limite global da conta. */
 export function fraseDaLinha(realizadoCentavos: number, planejadoCentavos: number, limiteAtencao = 80): string {
   return fraseDoEstado(realizadoCentavos, planejadoCentavos, limiteAtencao);
 }

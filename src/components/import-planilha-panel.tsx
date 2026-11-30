@@ -19,8 +19,8 @@ import {
   type LayoutKind,
   type PreviewRow,
 } from "@/domain/import-planilha";
-import { formatBRL } from "@/domain/money";
 import { competenciaDestinoImport, textoDestinoImport } from "@/domain/navegacao-mes";
+import { formatarBRL } from "@meu-orcamento/design-system";
 import { FileField } from "@/components/file-field";
 import { MdFilledButton, MdOption, MdOutlinedButton, MdSelect } from "@/components/controles-ajuste";
 
@@ -109,14 +109,16 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
 
   const defaultMeio = cartaoId || "pix";
 
+  const fileHash = meta?.fileHash ?? null;
+
   useEffect(() => {
-    if (!meta) {
+    if (fileHash === null) {
       setSeenBefore(false);
       return;
     }
-    setSeenBefore(loadHashes().includes(meta.fileHash));
+    setSeenBefore(loadHashes().includes(fileHash));
     setReimportOk(false);
-  }, [meta?.fileHash]);
+  }, [fileHash]);
 
   useEffect(() => {
     if (!meta || (meta.kind !== "vf" && meta.kind !== "plano")) {
@@ -546,7 +548,7 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
                     <td>{r.dt || "—"}</td>
                     <td>{r.competencia || "—"}</td>
                     <td>{r.desc}</td>
-                    <td>{r.valCents ? formatBRL(r.valCents) : "—"}</td>
+                    <td>{r.valCents ? formatarBRL(r.valCents) : "—"}</td>
                     <td>{!r.ok ? r.why : r.duplicate ? "Duplicata" : "OK"}</td>
                   </tr>
                 ))}

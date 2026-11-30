@@ -7,9 +7,21 @@ import { ensureCatalog } from "@/application/catalog";
 import { reconcileTabNameDuplicates } from "@/application/item-unico";
 import { getAuth } from "@/lib/auth";
 
-export async function requireSessionOrcamento() {
+/**
+ * Lê a sessão. Página não grava cookie, então só lê: quem renova é o RenovaSessao.
+ * Ação do site grava cookie e pode renovar.
+ */
+export async function lerSessao() {
+  const cabecalhos = await headers();
   const auth = await getAuth();
-  const session = await auth.api.getSession({ headers: await headers() });
+  return auth.api.getSession({
+    headers: cabecalhos,
+    query: { disableRefresh: !cabecalhos.has("next-action") },
+  });
+}
+
+export async function requireSessionOrcamento() {
+  const session = await lerSessao();
   if (!session) redirect("/login?sessao=expirada");
 
   return runDb(async (db) => {

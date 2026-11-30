@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBRL, fromCents, splitParcelas, toCents } from "./money";
+import { splitParcelas, toCents } from "./money";
 
 describe("toCents", () => {
   it("converte string pt-BR", () => {
@@ -10,13 +10,6 @@ describe("toCents", () => {
 
   it("não aceita negativo", () => {
     expect(toCents("-10")).toBe(0);
-  });
-});
-
-describe("fromCents / formatBRL", () => {
-  it("round-trip básico", () => {
-    expect(fromCents(10000)).toBe(100);
-    expect(formatBRL(3334)).toMatch(/33,34/);
   });
 });
 

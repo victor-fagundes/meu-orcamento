@@ -7,6 +7,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // Testes de aplicação abrem um PGlite cada; no conjunto completo passam de 5 s.
     testTimeout: 15000,
+    hookTimeout: 30000,
   },
   resolve: {
     alias: {

@@ -208,7 +208,7 @@ describe("categorias", () => {
     expect(deB.some((cat) => cat.id === criada.id)).toBe(false);
   });
 
-  it("renomear leva os itens do tipo, o limite e não mexe no lançamento", async () => {
+  it("renomear leva os itens do tipo e não mexe no limite nem no lançamento", async () => {
     const db = await banco();
     await conta(db, "a");
     await conta(db, "b");
@@ -266,7 +266,7 @@ describe("categorias", () => {
     expect(lanc?.valorCentavos).toBe(100);
     expect(lanc?.competencia).toBe("2026-11");
     const [limite] = await db.select().from(limitesAlerta);
-    expect(JSON.parse(limite?.catsJson ?? "{}")).toEqual({ Casa: 70 });
+    expect(JSON.parse(limite?.catsJson ?? "{}")).toEqual({ Moradia: 70 });
 
     const alheia = await renomearCategoria(db, "b", criada.id, "Outra");
     expect(alheia).toEqual({

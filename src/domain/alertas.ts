@@ -1,10 +1,8 @@
+import { formatarBRL } from "../../packages/design-system/src/core/formatters.ts";
 import { consumoPct, LIMITE_PREVENTIVO_PADRAO } from "./consumo";
-import { formatBRL } from "./money";
 
 export type LimitesConfig = {
   globalPct: number;
-  /** override por nome de categoria/grupo */
-  cats: Record<string, number>;
 };
 
 export type AlertaNivel = "wa" | "er";
@@ -17,21 +15,7 @@ export type AlertaMes = {
 };
 
 export function defaultLimites(): LimitesConfig {
-  return { globalPct: LIMITE_PREVENTIVO_PADRAO, cats: {} };
-}
-
-export function parseCatsJson(json: string): Record<string, number> {
-  try {
-    const o = JSON.parse(json) as unknown;
-    if (!o || typeof o !== "object") return {};
-    const out: Record<string, number> = {};
-    for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
-      if (typeof v === "number" && v >= 1 && v <= 100) out[k] = Math.trunc(v);
-    }
-    return out;
-  } catch {
-    return {};
-  }
+  return { globalPct: LIMITE_PREVENTIVO_PADRAO };
 }
 
 export const ERRO_LIMITE_PCT = "Informe um inteiro de 1 a 100.";
@@ -49,11 +33,6 @@ export function validateGlobalPct(n: number): number {
   const parsed = validarLimitePct(n);
   if (!parsed.ok) throw new Error(parsed.error);
   return parsed.valor;
-}
-
-export function limiteDaCategoria(cfg: LimitesConfig, grupo: string): number {
-  const override = cfg.cats[grupo];
-  return override != null ? override : cfg.globalPct;
 }
 
 export type CatAgg = { grupo: string; plano: number; realizado: number };
@@ -76,7 +55,7 @@ export function alertasDoMes(
       out.push({
         nivel: "er",
         escopo: "total",
-        msg: `Despesas do mês estourou o planejado (${formatBRL(totalRealDespesas)} de ${formatBRL(totalPlanoDespesas)})`,
+        msg: `Despesas do mês estourou o planejado (${formatarBRL(totalRealDespesas)} de ${formatarBRL(totalPlanoDespesas)})`,
       });
     } else if (pct >= lim) {
       out.push({
@@ -99,20 +78,19 @@ export function alertasDoMes(
     }
     if (c.plano <= 0) continue;
     const pct = consumoPct(c.realizado, c.plano);
-    const limCat = limiteDaCategoria(cfg, c.grupo);
     if (pct >= 100) {
       out.push({
         nivel: "er",
         escopo: "cat",
         cat: c.grupo,
-        msg: `${c.grupo}: estourou (${formatBRL(c.realizado)} de ${formatBRL(c.plano)})`,
+        msg: `${c.grupo}: estourou (${formatarBRL(c.realizado)} de ${formatarBRL(c.plano)})`,
       });
-    } else if (pct >= limCat) {
+    } else if (pct >= lim) {
       out.push({
         nivel: "wa",
         escopo: "cat",
         cat: c.grupo,
-        msg: `${c.grupo}: ${pct.toFixed(0)}% do planejado (limite ${limCat}%)`,
+        msg: `${c.grupo}: ${pct.toFixed(0)}% do planejado (limite ${lim}%)`,
       });
     }
   }

@@ -123,7 +123,6 @@ describe("MO-1102 reconciliação §6", () => {
 
     const als = alertasDoMes(10000, 8000, [{ grupo: "X", plano: 0, realizado: 2000 }], {
       globalPct: 80,
-      cats: {},
     });
     expect(als.some((a) => a.nivel === "wa" && a.escopo === "total")).toBe(true);
     expect(als.some((a) => a.msg.includes("sem orçamento"))).toBe(true);

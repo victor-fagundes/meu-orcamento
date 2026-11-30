@@ -79,6 +79,28 @@ test("vencimento 32 não grava e o formulário continua aberto", async ({ page }
   await expect(dialogo).toBeVisible();
 });
 
+test("050 CA8: limite global salva, recusa 101 e reabre com o salvo", async ({ page }) => {
+  await entrar(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const campo = page.getByLabel("Limite global (%)");
+  const salvar = page.getByRole("button", { name: "Salvar limites" });
+  await abrir(page, "/app/ajustes/limites");
+  await campo.fill("70");
+  await salvar.click();
+  await expect(page.getByText("Limites salvos.")).toBeVisible();
+  await abrir(page, "/app/ajustes/limites");
+  await expect(campo).toHaveValue("70");
+  await campo.fill("101");
+  await salvar.click();
+  await expect(page.getByText("Fora de 1 a 100. O valor salvo foi mantido.")).toBeVisible();
+  await expect(campo).toHaveValue("101");
+  await abrir(page, "/app/ajustes/limites");
+  await expect(campo).toHaveValue("70");
+  await campo.fill("80");
+  await salvar.click();
+  await expect(page.getByText("Limites salvos.")).toBeVisible();
+});
+
 test("teclado abre e cancela sair da conta", async ({ page }) => {
   await entrar(page);
   await page.setViewportSize({ width: 1280, height: 800 });
