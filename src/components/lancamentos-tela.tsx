@@ -23,7 +23,6 @@ import {
   excluirLancamentoAction,
   type RemovedLancamentoDTO,
 } from "@/app/actions/lancamentos";
-import { competenciaMeio, type MeioPagamento } from "@/domain/competencia";
 import { planDeleteLancamento, type DeleteScope } from "@/domain/delete-lancamento";
 import type { LancamentoRow } from "@/domain/edit-lancamento";
 import { buildLancamentoDraft } from "@/domain/lancamentos";
@@ -408,8 +407,6 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
       setDialogo(null);
       return;
     }
-    const cartao = cartoesForm.find((atual) => atual.id === cartaoId);
-    const meio: MeioPagamento = pagamento === "credito" ? "cartao" : pagamento;
     setGravando(true);
     const res = await editarLancamentoAction({
       id: linhaEdit.id,
@@ -426,8 +423,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
       setDialogo(null);
       return;
     }
-    const competenciaNova = competenciaMeio(data, meio, cartao?.diaFechamento ?? null);
-    focoPendente.current = competenciaNova === competencia ? `lancamento-${linhaEdit.id}` : "registrar";
+    focoPendente.current = res.competencia === competencia ? `lancamento-${linhaEdit.id}` : "registrar";
     setDialogo(null);
     setPainel(null);
     mostrarSalvo();

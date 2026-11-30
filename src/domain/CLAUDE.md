@@ -9,7 +9,7 @@
   - cartão: mês da fatura; fechamento de 1 a 28; compra no dia do fechamento vai para a fatura do mês seguinte;
   - cartão sem fechamento: mês da compra;
   - mudar o fechamento não recalcula lançamento já gravado.
-- Edição por escopo: "só esta" ou "esta e as próximas". Dia 31 em mês mais curto vai para o último dia do mês.
+- Edição por escopo: "só esta" ou "esta e as próximas". Dia 31 em mês mais curto vai para o último dia do mês. Editar sem data nova mantém mês e data de cada parcela; data nova recalcula pela data; só o pagamento novo: à vista, mês da data no pagamento novo; parcela, anda a mesma diferença (057, D-18).
 - Plano: 12 valores por item e ano. Sobrescrever um mês não muda os outros nem o histórico.
 - Alertas: limite global inteiro de 1 a 100 (padrão 80). Preventivo ao chegar no limite; atingido em 100%.
 - Saldos: "Disponível neste mês" = planejado de despesas − gasto de despesas. "Sobra no ano" = receitas − despesas.

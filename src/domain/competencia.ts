@@ -73,6 +73,18 @@ export function competenciaMeio(
   return toCompetencia(dt.y, dt.m);
 }
 
+/** Meses de `de` até `ate`; negativo quando `ate` vem antes. */
+export function diferencaMeses(de: Competencia, ate: Competencia): number {
+  const [y0, m0] = de.split("-").map(Number);
+  const [y1, m1] = ate.split("-").map(Number);
+  return (y1 - y0) * 12 + (m1 - m0);
+}
+
+export function somarMeses(competencia: Competencia, meses: number): Competencia {
+  const [y, m] = competencia.split("-").map(Number);
+  return toCompetencia(y, m - 1 + meses);
+}
+
 /** Parcelas: cada parcela avança 1 mês de competência a partir da 1ª. */
 export function competenciasParcelas(
   dataISO: string,
