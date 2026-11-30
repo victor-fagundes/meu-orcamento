@@ -3,6 +3,8 @@ export const FRASE_EMAIL_USADO = "Já existe uma conta com esse e-mail.";
 export const FRASE_FALHA = "Não foi possível salvar. Os campos continuam preenchidos.";
 export const FRASE_SESSAO = "Sua sessão expirou. Entre de novo para continuar. Nada do que você digitou foi perdido.";
 export const FRASE_LINK_CONVITE = "Enviaremos um link para você criar uma nova senha.";
+/** Até a spec 026. Igual para todos, com ou sem conta. */
+export const FRASE_LINK_INDISPONIVEL = "A recuperação de senha por e-mail ainda não está disponível.";
 export const FRASE_LINK_PRAZO = "O link vale por 30 minutos. Se não chegar, você pode pedir outro.";
 
 export function fraseLinkEnviado(email: string): string {

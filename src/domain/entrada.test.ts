@@ -4,6 +4,7 @@ import {
   FRASE_EMAIL_USADO,
   FRASE_FALHA,
   FRASE_LINK_CONVITE,
+  FRASE_LINK_INDISPONIVEL,
   FRASE_LINK_PRAZO,
   FRASE_SESSAO,
   emailAparado,
@@ -42,6 +43,7 @@ describe("entrada", () => {
     expect(FRASE_FALHA).toBe("Não foi possível salvar. Os campos continuam preenchidos.");
     expect(FRASE_SESSAO).toBe("Sua sessão expirou. Entre de novo para continuar. Nada do que você digitou foi perdido.");
     expect(FRASE_LINK_CONVITE).toBe("Enviaremos um link para você criar uma nova senha.");
+    expect(FRASE_LINK_INDISPONIVEL).toBe("A recuperação de senha por e-mail ainda não está disponível.");
     expect(FRASE_LINK_PRAZO).toBe("O link vale por 30 minutos. Se não chegar, você pode pedir outro.");
     expect(fraseLinkEnviado("victor@email.com")).toBe("Enviamos o link para victor@email.com. Confira também o spam.");
   });
