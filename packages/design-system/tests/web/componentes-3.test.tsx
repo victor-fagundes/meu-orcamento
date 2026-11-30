@@ -26,6 +26,7 @@ describe('Select (web)', () => {
     render(<Select id="item" rotulo="Item" valor="aluguel" grupos={grupos} onMudar={onMudar} erro="Escolha um item." />);
     const select = screen.getByLabelText('Item');
     expect(select).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert').textContent).toBe('Escolha um item.');
     fireEvent.change(select, { target: { value: 'salario' } });
     expect(onMudar).toHaveBeenCalledWith('salario');
   });

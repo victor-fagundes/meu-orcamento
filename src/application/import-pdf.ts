@@ -1,8 +1,8 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, or } from "drizzle-orm";
 import type { Db } from "@/db";
 import { cartoes, itens, lancamentos } from "@/db/schema";
 import { isCartaoAtivo } from "@/domain/cartoes";
-import { competenciaCartao, competenciasParcelas } from "@/domain/competencia";
+import { competenciasParcelas, type Competencia } from "@/domain/competencia";
 import {
   casarLinhas,
   geraParcelas,
@@ -22,6 +22,14 @@ import {
   type PdfIssuer,
   type PdfPreviewRow,
 } from "@/domain/import-pdf";
+import {
+  avancarMes,
+  ERRO_MES_FATURA,
+  faltaMes,
+  lerMesFatura,
+  linhaKN,
+  mesesDasLinhas,
+} from "@/domain/mes-parcela";
 import { extractPdfText } from "@/lib/parse-pdf";
 import { isItemAtivoParaLancamento } from "@/domain/itens";
 
@@ -74,6 +82,7 @@ type Destino = { orcamentoId: string; cartaoId: string; itemId: string; diaFecha
 function lancamentosDaLinha(
   row: PdfPreviewRow,
   destino: Destino,
+  mes: Competencia | null,
   cobertas: ReadonlySet<number>,
 ): NovoLancamento[] | null {
   if (!row.dt || !(row.valCents > 0)) return null;
@@ -87,17 +96,16 @@ function lancamentosDaLinha(
   };
 
   // 1/N na fatura: gera as N parcelas a partir do valor da linha × N (aproximação MVP)
-  // k/N intermediária: só esta parcela, com os metadados
+  // k/N intermediária: só esta parcela, no mês da fatura (055), com os metadados
   if (!geraParcelas(row)) {
-    const competencia = competenciaCartao(row.dt, destino.diaFechamento);
-    if (!competencia) return null;
+    if (!mes) return null;
     const intermediaria = (row.parcelaTotal ?? 1) > 1;
     return [
       {
         ...base,
         id: crypto.randomUUID(),
         valorCentavos: row.valCents,
-        competencia,
+        competencia: mes,
         parcelaN: intermediaria ? row.parcelaN : null,
         parcelaTotal: intermediaria ? row.parcelaTotal : null,
         grupoParcelaId: null,
@@ -124,19 +132,34 @@ function lancamentosDaLinha(
 
 type Leitor = Pick<Db, "select">;
 
-/** Lançamentos no cartão, nas datas da fatura, só do orçamento da sessão (R10). */
-async function existentesNasDatas(
+/** Meses em que pode haver parcela já lançada: os das k/N e os das que a 1/N geraria (055, R6). */
+function mesesDeParcelas(rows: readonly PdfPreviewRow[], meses: readonly (Competencia | null)[]): Competencia[] {
+  const todos = rows.flatMap((row, i) => {
+    const mes = meses[i];
+    if (!mes) return [];
+    if (linhaKN(row)) return [mes];
+    if (!geraParcelas(row)) return [];
+    return Array.from({ length: (row.parcelaTotal ?? 1) - 1 }, (_, k) => avancarMes(mes, k + 1));
+  });
+  return [...new Set(todos)];
+}
+
+/** Lançamentos no cartão, nas datas da fatura ou parcelas dos meses dela, só do orçamento da sessão (R10). */
+async function lancamentosDaFatura(
   leitor: Leitor,
   orcamentoId: string,
   rows: readonly PdfPreviewRow[],
+  meses: readonly (Competencia | null)[],
   cartaoId?: string,
 ): Promise<LancamentoExistente[]> {
   const datas = [...new Set(rows.flatMap((row) => (row.dt ? [row.dt] : [])))];
   if (datas.length === 0) return [];
+  const mesesComParcela = mesesDeParcelas(rows, meses);
   const achados = await leitor
     .select({
       id: lancamentos.id,
       data: lancamentos.dataTransacao,
+      competencia: lancamentos.competencia,
       valorCentavos: lancamentos.valorCentavos,
       descricao: lancamentos.descricao,
       cartaoId: lancamentos.cartaoId,
@@ -150,7 +173,12 @@ async function existentesNasDatas(
       and(
         eq(lancamentos.orcamentoId, orcamentoId),
         eq(lancamentos.meio, "cartao"),
-        inArray(lancamentos.dataTransacao, datas),
+        or(
+          inArray(lancamentos.dataTransacao, datas),
+          mesesComParcela.length > 0
+            ? and(inArray(lancamentos.competencia, mesesComParcela), gt(lancamentos.parcelaTotal, 1))
+            : undefined,
+        ),
         cartaoId ? eq(lancamentos.cartaoId, cartaoId) : undefined,
       ),
     )
@@ -174,19 +202,25 @@ export type ComparacaoFatura = {
 export async function compararFatura(
   db: Db,
   orcamentoId: string,
-  input: { cartaoId: string; rows: readonly PdfPreviewRow[] },
+  input: { cartaoId: string; rows: readonly PdfPreviewRow[]; mesFatura?: unknown },
 ): Promise<ComparacaoFatura> {
   const cards = await db
-    .select({ id: cartoes.id, apelido: cartoes.apelido, ativo: cartoes.ativo })
+    .select({ id: cartoes.id, apelido: cartoes.apelido, ativo: cartoes.ativo, diaFechamento: cartoes.diaFechamento })
     .from(cartoes)
     .where(eq(cartoes.orcamentoId, orcamentoId))
     .orderBy(asc(cartoes.apelido), asc(cartoes.id));
-  exigirCartaoAtivo(cards.find((c) => c.id === input.cartaoId));
+  const card = cards.find((c) => c.id === input.cartaoId);
+  exigirCartaoAtivo(card);
 
-  const existentes = await existentesNasDatas(db, orcamentoId, input.rows);
+  const meses = mesesDasLinhas(input.rows, {
+    diaFechamento: card?.diaFechamento ?? null,
+    mesFatura: lerMesFatura(input.mesFatura),
+  });
+  const existentes = await lancamentosDaFatura(db, orcamentoId, input.rows, meses);
   const casadas = casarLinhas(
     input.rows,
     existentes.filter((l) => l.cartaoId === input.cartaoId),
+    meses,
   );
   const outro = outroCartaoComTudo(
     input.rows,
@@ -213,6 +247,8 @@ export async function commitImportPdf(
     cartaoId: string;
     rows: PdfPreviewRow[];
     estornoMode: ModoEstorno;
+    /** só vale em fatura sem compra de referência (055, R4) */
+    mesFatura?: unknown;
   },
 ): Promise<RelatorioImportacao> {
   try {
@@ -230,10 +266,13 @@ export async function commitImportPdf(
       const ativos = todos.filter((i) => isItemAtivoParaLancamento(i.arquivado));
       const padrao = { R: itemPadrao(ativos, "R"), V: itemPadrao(ativos, "V") };
 
-      const existentes = await existentesNasDatas(tx, orcamentoId, input.rows, input.cartaoId);
-      const casadas = casarLinhas(input.rows, existentes);
+      const contexto = { diaFechamento, mesFatura: lerMesFatura(input.mesFatura) };
+      const meses = mesesDasLinhas(input.rows, contexto);
+      const existentes = await lancamentosDaFatura(tx, orcamentoId, input.rows, meses, input.cartaoId);
+      const casadas = casarLinhas(input.rows, existentes, meses);
       const gravar = linhasParaGravar(input.rows, casadas, input.estornoMode);
-      const cobertas = parcelasJaCobertas(input.rows, casadas, gravar, existentes);
+      if (faltaMes(input.rows, gravar, contexto)) throw new ErroImportacaoPdf(ERRO_MES_FATURA, 400);
+      const cobertas = parcelasJaCobertas(input.rows, casadas, gravar, existentes, meses);
 
       let skipped = 0;
       let duplicates = 0;
@@ -248,7 +287,12 @@ export async function commitImportPdf(
         const escolhido = ativos.find((item) => item.id === row.itemId)?.id;
         const itemId = escolhido ?? padrao[row.estorno ? "R" : "V"];
         const daLinha = itemId
-          ? lancamentosDaLinha(row, { orcamentoId, cartaoId: input.cartaoId, itemId, diaFechamento }, cobertas[i]!)
+          ? lancamentosDaLinha(
+              row,
+              { orcamentoId, cartaoId: input.cartaoId, itemId, diaFechamento },
+              meses[i]!,
+              cobertas[i]!,
+            )
           : null;
         if (!daLinha) throw new ErroImportacaoPdf(ERRO_IMPORTACAO, 400);
         novos.push(...daLinha);

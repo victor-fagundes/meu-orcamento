@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     cartaoId?: string;
     preview?: PdfPreviewRow[];
     estornoMode?: "R" | "ignore";
+    mesFatura?: unknown;
   };
   try {
     body = await request.json();
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
       cartaoId: body.cartaoId,
       rows: body.preview,
       estornoMode: body.estornoMode ?? "ignore",
+      mesFatura: body.mesFatura,
     });
     return jsonOk(report);
   } catch (e) {

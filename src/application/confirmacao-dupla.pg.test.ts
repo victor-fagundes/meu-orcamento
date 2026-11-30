@@ -54,8 +54,8 @@ afterEach(async () => {
   await vigia.sql`SELECT pg_advisory_unlock_all()`;
 });
 
-const confirmar = (conexao: Conexao, cartaoId = "x") =>
-  commitImportPdf(conexao.db, "a", { cartaoId, rows, estornoMode: "ignore" });
+const confirmar = (conexao: Conexao, cartaoId = "x", linhas = rows) =>
+  commitImportPdf(conexao.db, "a", { cartaoId, rows: linhas, estornoMode: "ignore" });
 
 /** `evento` "advisory": parada na gravação, já com a trava do cartão. */
 async function esperarBloqueadas(total: number, evento = "%"): Promise<void> {
@@ -119,4 +119,24 @@ it("outro cartão não espera a trava deste: as duas gravam 7", async () => {
   await soltar();
   expect((await emX).imported).toBe(7);
   expect((await emY).imported).toBe(7);
+});
+
+it("055: a mesma parcela com datas diferentes, ao mesmo tempo, entra uma vez", async () => {
+  const fatura = async (dataDaParcela: string) => {
+    const pagina = ["Fatura do cartão de crédito do banco de teste", "10/06/2026 MERCADO ALFA 150,90"];
+    const pdf = pdfComPaginas([[...pagina, `${dataDaParcela} LOJA ZETA 02/03 33,33`]]);
+    const leitura = await lerFaturaPdf(new Uint8Array(pdf).buffer);
+    if (!leitura.ok) throw new Error(leitura.error);
+    return leitura.preview;
+  };
+  const primeira = confirmar(a, "x", await fatura("10/05/2026"));
+  await esperarBloqueadas(1);
+  const segunda = confirmar(b, "x", await fatura("10/06/2026"));
+  await esperarBloqueadas(2);
+  await soltar();
+
+  expect(await primeira).toMatchObject({ imported: 2, duplicates: 0 });
+  expect(await segunda).toMatchObject({ imported: 0, duplicates: 2 });
+  const parcelas = (await vigia.db.select().from(lancamentos)).filter((l) => l.parcelaN === 2);
+  expect(parcelas).toMatchObject([{ valorCentavos: 3333, competencia: "2026-06" }]);
 });

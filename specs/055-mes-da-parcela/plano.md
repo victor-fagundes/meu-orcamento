@@ -45,15 +45,15 @@ Sem migração. A trava da 054 continua.
 - CA25: rodar tudo e varrer `.pdf`.
 
 ## Tarefas
-- [ ] T1. Marca `leitura` (R1, R8; CA12).
-- [ ] T2. Período e mês da k/N (R1 a R3, R7; CA1 a CA10, CA13, CA15).
-- [ ] T3. Sem referência e próximas faturas (R4, R5; CA11, CA14, CA26, CA27).
-- [ ] T4. Duplicata pelo mês (R6; CA17 a CA22).
-- [ ] T5. Gravação e comparação no servidor (R4, R6 a R8; CA1 a CA23, CA28).
-- [ ] T6. API e aplicativo antigo (R4, R8; CA11, CA23, CA24).
-- [ ] T7. Campo na tela e estados (R4; CA11, CA16, CA28).
-- [ ] T8. Navegador, 390 px, claro e escuro (CA24).
-- [ ] T9. Rodar tudo, spec e inventário `implemented`, resumo, PR.
+- [x] T1. Marca `leitura` (R1, R8; CA12).
+- [x] T2. Período e mês da k/N (R1 a R3, R7; CA1 a CA10, CA13, CA15).
+- [x] T3. Sem referência e próximas faturas (R4, R5; CA11, CA14, CA26, CA27).
+- [x] T4. Duplicata pelo mês (R6; CA17 a CA22).
+- [x] T5. Gravação e comparação no servidor (R4, R6 a R8; CA1 a CA23, CA28).
+- [x] T6. API e aplicativo antigo (R4, R8; CA11, CA23, CA24).
+- [x] T7. Campo na tela e estados (R4; CA11, CA16, CA28).
+- [x] T8. Navegador, 390 px, claro e escuro (CA24).
+- [x] T9. Rodar tudo, spec e inventário `implemented`, resumo, PR.
 
 ## Riscos
 - **Editar em Lançamentos** ainda desfaz o mês, até a 057.
@@ -65,3 +65,11 @@ Sem migração. A trava da 054 continua.
 
 ## O que depende do PM
 Aprovar este plano e as capturas do campo (não há artboard). No fim, a fatura real no site local.
+
+## Verificação (30/11/2026)
+- 416 testes de código, 5 de PostgreSQL, tipos e lint limpos; 67 de navegador passam, 1 pulado (spec 053).
+- Seletor: 36 de 36 arquivos iguais byte a byte antes e depois (Lançamentos, Categorias, Resumo, Simulador; 1280 e 390 px; claro e escuro; com painel e erro).
+- Mudou do plano: `src/app/api/v1/README.md` não descreve esta API e não foi alterado.
+- Não verificado: fatura real (PM); cartão sem fechamento no navegador (coberto com banco); Android; Neon; leitor de tela real.
+- Navegador: Chrome instalado, porque o Chromium do Playwright não está na máquina.
+- Achado fora do escopo: `POST /api/v1/cartoes` grava fechamento 1 quando ele não é enviado.

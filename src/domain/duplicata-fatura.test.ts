@@ -44,6 +44,7 @@ function existente(patch: Partial<LancamentoExistente> = {}): LancamentoExistent
     receita: false,
     parcelaN: null,
     parcelaTotal: null,
+    competencia: "2026-05",
     ...patch,
   };
 }
@@ -52,8 +53,8 @@ function zeta(k: number, valCents: number, patch: Partial<PdfPreviewRow> = {}): 
   return linha({ dt: "2026-05-10", desc: "LOJA ZETA", valCents, parcelaN: k, parcelaTotal: 3, ...patch });
 }
 
-function zetaGravada(k: number, valorCentavos: number): LancamentoExistente {
-  return existente({ data: "2026-05-10", descricao: "LOJA ZETA", valorCentavos, parcelaN: k, parcelaTotal: 3 });
+function zetaGravada(k: number, valorCentavos: number, patch: Partial<LancamentoExistente> = {}): LancamentoExistente {
+  return existente({ data: "2026-05-10", descricao: "LOJA ZETA", valorCentavos, parcelaN: k, parcelaTotal: 3, ...patch });
 }
 
 const marcas = (rows: PdfPreviewRow[], existentes: LancamentoExistente[]) =>
@@ -212,5 +213,65 @@ describe("marcas da prévia (R6)", () => {
   it("resumo no singular e no plural", () => {
     expect(resumoDuplicatas(1)).toBe("1 compra desta fatura já está neste cartão e veio desmarcada.");
     expect(resumoDuplicatas(7)).toBe("7 compras desta fatura já estão neste cartão e vieram desmarcadas.");
+  });
+});
+
+describe("duplicata pelo mês (055, R6)", () => {
+  const JUNHO = { dt: "2026-06-10" };
+  const gravadaEmJunho = (valor: number, patch: Partial<LancamentoExistente> = {}) =>
+    zetaGravada(2, valor, { competencia: "2026-06", ...patch });
+
+  it("casa com outra data no mesmo mês, e só parcela k/N", () => {
+    const g = gravadaEmJunho(3334);
+    expect(casarLinhas([zeta(2, 3333, JUNHO)], [g], ["2026-06"])).toEqual([g.id]);
+    expect(casarLinhas([zeta(2, 3333, JUNHO)], [g], ["2026-07"])).toEqual([null]);
+    expect(casarLinhas([zeta(2, 3333, JUNHO)], [g], [null])).toEqual([null]);
+    expect(casarLinhas([zeta(2, 3333, JUNHO)], [g])).toEqual([null]);
+    expect(casarLinhas([zeta(2, 3331, JUNHO)], [g], ["2026-06"])).toEqual([null]);
+    expect(casarLinhas([zeta(3, 3333, JUNHO)], [g], ["2026-06"])).toEqual([null]);
+    const avista = existente({ competencia: "2026-06" });
+    expect(casarLinhas([linha(JUNHO)], [avista], ["2026-06"])).toEqual([null]);
+    const primeira = zetaGravada(1, 3334, { competencia: "2026-06" });
+    expect(casarLinhas([zeta(1, 3334, JUNHO)], [primeira], ["2026-06"])).toEqual([null]);
+  });
+
+  it("data igual tem preferência, mesmo com valor só próximo", () => {
+    const mesmaData = gravadaEmJunho(3334, { data: "2026-06-10" });
+    const outraData = gravadaEmJunho(3333);
+    const rows = [zeta(2, 3333), zeta(2, 3333, JUNHO)];
+    expect(casarLinhas(rows, [outraData, mesmaData], ["2026-06", "2026-06"])).toEqual([outraData.id, mesmaData.id]);
+    const invertidas = [zeta(2, 3333, { dt: "2026-06-11" }), zeta(2, 3333, JUNHO)];
+    expect(casarLinhas(invertidas, [mesmaData], ["2026-06", "2026-06"])).toEqual([null, mesmaData.id]);
+  });
+
+  it("CA21: um lançamento casa com uma linha só", () => {
+    const rows = [zeta(2, 3333, JUNHO), zeta(2, 3333, JUNHO)];
+    const g = gravadaEmJunho(3334);
+    expect(casarLinhas(rows, [g], ["2026-06", "2026-06"])).toEqual([g.id, null]);
+  });
+
+  function cobertasNoMes(rows: PdfPreviewRow[], existentes: LancamentoExistente[], meses: (string | null)[]) {
+    const casadas = casarLinhas(rows, existentes, meses);
+    const gravar = linhasParaGravar(rows, casadas, "R");
+    return parcelasJaCobertas(rows, casadas, gravar, existentes, meses).map((c) => [...c].sort());
+  }
+
+  it("CA20: a 1/3 não gera a parcela já gravada com outra data", () => {
+    const g = gravadaEmJunho(3333, { data: "2026-06-10" });
+    expect(cobertasNoMes([zeta(1, 3334)], [g], ["2026-05"])).toEqual([[2]]);
+    expect(cobertasNoMes([zeta(1, 3334)], [{ ...g, competencia: "2026-08" }], ["2026-05"])).toEqual([[]]);
+  });
+
+  it("a 1/3 não gera a 2/3 marcada na mesma fatura com outra data", () => {
+    const rows = [zeta(1, 3334), zeta(2, 3333, JUNHO)];
+    expect(cobertasNoMes(rows, [], ["2026-05", "2026-06"])).toEqual([[2], []]);
+    const desmarcada = [rows[0]!, { ...rows[1]!, ignore: true }];
+    expect(cobertasNoMes(desmarcada, [], ["2026-05", "2026-06"])).toEqual([[], []]);
+  });
+
+  it("uma 1/3 não toma pelo mês a parcela que é da outra pela data", () => {
+    const rows = [zeta(1, 3334, { dt: "2026-05-11" }), zeta(1, 3334)];
+    const g = gravadaEmJunho(3334);
+    expect(cobertasNoMes(rows, [g], ["2026-05", "2026-05"])).toEqual([[], [2]]);
   });
 });

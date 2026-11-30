@@ -63,10 +63,12 @@ export async function parsePdfFaturaAction(formData: FormData): Promise<ParsePdf
 export async function compararFaturaAction(input: {
   cartaoId: string;
   preview: PdfPreviewRow[];
+  mesFatura: string | null;
 }): Promise<({ ok: true } & ComparacaoFatura) | { ok: false; error: string }> {
   try {
     const { db, orcamento } = await requireSessionOrcamento();
-    return { ok: true, ...(await compararFatura(db, orcamento.id, { cartaoId: input.cartaoId, rows: input.preview })) };
+    const { cartaoId, preview: rows, mesFatura } = input;
+    return { ok: true, ...(await compararFatura(db, orcamento.id, { cartaoId, rows, mesFatura })) };
   } catch {
     return { ok: false, error: ERRO_COMPARACAO };
   }
@@ -76,6 +78,7 @@ export async function confirmPdfImportAction(input: {
   cartaoId: string;
   preview: PdfPreviewRow[];
   estornoMode: "R" | "ignore";
+  mesFatura: string | null;
 }): Promise<
   | ({ ok: true } & RelatorioImportacao)
   | { ok: false; error: string }
@@ -87,6 +90,7 @@ export async function confirmPdfImportAction(input: {
       cartaoId: input.cartaoId,
       rows: input.preview,
       estornoMode: input.estornoMode,
+      mesFatura: input.mesFatura,
     });
     revalidatePath("/app/lancamentos");
     revalidatePath("/app/orcamento");

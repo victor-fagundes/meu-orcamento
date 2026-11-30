@@ -177,7 +177,7 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 | 025 | 025-chegar-no-mes | implemented | Falta: a verificação do PM. O Resumo novo não tem o card Total gasto; vale o destino da importação |
 | 040 | 040-ds-integrado-next | implemented | Vira `verified` junto com 042–048 (PM, 30 nov) |
 | 054 | 054-fatura-duplicada | verified | PM, 30 nov., testada pelo PM com fatura real importada duas vezes. Criada a partir da D-15 e do GAP-019. Conferida, com 2 ajustes (D-16) |
-| 055 | 055-mes-da-parcela | ready | PM, 30 nov. Conferida. Criada em 30 nov a partir do GAP-022: parcela k/N importada sozinha no mês certo, nos dois formatos de data. Sem referência na fatura, a prévia pede o mês. Perguntas respondidas (D-17) |
+| 055 | 055-mes-da-parcela | implemented | Falta: teste do PM com fatura real. Criada em 30 nov a partir do GAP-022: parcela k/N importada sozinha no mês certo, nos dois formatos de data. Sem referência na fatura, a prévia pede o mês. Perguntas respondidas (D-17) |
 
 Números reservados (PM, 30 nov): **053** setas de mês em Orçamento e Lançamentos (GAP-020); **054** fatura importada em dobro e parcela 2/N já lançada (D-15, GAP-019); **055** parcela k/N importada sozinha no mês certo (GAP-022, P1); **056** compra sem ano na data (GAP-018, P1, antes de janeiro de 2027); **057** editar só recalcula o mês quando a data muda (GAP-026, P1), feita antes da 056. As citações antigas a 053, 054, 055 e 056 como specs mobile estão obsoletas.
 
