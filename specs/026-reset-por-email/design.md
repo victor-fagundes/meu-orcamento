@@ -1,3 +1,5 @@
+> **Histórico.** Este design é da versão de 17/11/2026. Os critérios AC-026.x e o prazo de 60 minutos foram substituídos pela spec reescrita em 29/11 (link de 30 minutos). Vale `spec.md`. Os nomes `BREVO_API_KEY` e `BREVO_SENDER_EMAIL` continuam valendo.
+
 # Design: 026 — Envio do link pelo Brevo
 
 **Spec:** `specs/026-reset-por-email/spec.md`  

@@ -154,3 +154,10 @@ Specs reabertas pelo PM depois da auditoria visual (`docs/auditoria-visual-2026-
 Exceção registrada: `android/` usa Material 3 e fica como está até o mobile em React Native substituí-lo (D-10).
 
 Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe número quando a primeira spec dela for criada.
+
+### Substituições registradas em 29/11 (após /conferir-spec)
+
+- 011 (AC-401.5) e 044 (limite próprio da categoria na frase de consumo): substituídos pela 050 (R3), conforme D-12.
+- 044 e 045 ("largura do conteúdo" abaixo de 720 px), 045 (Corrigir parcelamento como diálogo) e 047 (Ajustes abrindo em Categorias no celular; Simulador no menu): substituídos pela 051.
+- 048 (FR-013) na falha do Brevo: substituído pela 026 (R9). Falha de internet ou do servidor continua como na 048.
+- 026: `design.md` marcado como histórico da versão de 17/11.
