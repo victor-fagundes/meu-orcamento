@@ -1,6 +1,6 @@
 # 055 · Mês da parcela k/N importada da fatura em PDF
 
-Status: implemented · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 006, 016, 052, 054 · Origem: GAP-022, D-16, D-17 · História: MO-302, MO-902, MO-903 (PRD 5.7, 5.13)
+Status: verified (PM, 2026-11-30, conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026)) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 006, 016, 052, 054 · Origem: GAP-022, D-16, D-17 · História: MO-302, MO-902, MO-903 (PRD 5.7, 5.13)
 
 ## Objetivo
 A parcela 2/3 importada sozinha entra no mês da fatura em que é cobrada, com a data da compra original ou a do mês da fatura.
@@ -82,4 +82,4 @@ Compra sem ano (056); gerar as parcelas depois da k/N (GAP-023); mover lançamen
 Nenhuma (D-17).
 
 ## Verificação
-Falta: teste do PM com fatura real no site local, no final do trabalho (PM, 30/11/2026). Voltou de verified.
+Verified (PM, 30/11/2026): conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026).

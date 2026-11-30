@@ -84,4 +84,4 @@ Antes do `verified`, o PM testa no site local com faturas reais de ao menos 2 ba
 Implementação, 30/11/2026: 285 de 285 testes de código; tipos e lint limpos; 54 testes de navegador passam e 1 está pulado (spec 053). A gravação é tudo ou nada (garantia do PM, T7a).
 Escolhas do plano: hífen solto antes do valor ("LOJA - R$ 20,00") é separador, não estorno; PDF com compra lida nunca é tratado como imagem; cartão de outra conta responde 404 na API.
 Não verificado: tempo de 301 linhas no Neon; aplicativo Android. Em 390 px, o campo Valor da prévia aparece cortado (já era assim).
-Falta: teste do PM com fatura real, no final do trabalho (PM, 30/11/2026). Voltou de verified: o teste registrado não aconteceu.
+Falta: crédito com '+' do Inter gravado como gasto (spec 058) (PM, 30/11/2026).
