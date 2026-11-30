@@ -75,5 +75,5 @@ O app Android grava sem o ano: em dezembro de 2026, editar por ele um mês de 20
 Nenhuma. O PM aceitou as 6 recomendações em 30/11/2026 (D-21).
 
 ## Verificação
-Produção ainda não convertida (T9 do plano). Telas aprovadas pelo PM em 30/11/2026. Antes do `verified`: P1 a P4.
+Produção convertida em 30/11/2026, com 0 diferença (T9 do plano). Telas aprovadas pelo PM na mesma data. Antes do `verified`: o PM compara o Ano com a captura e vê 2027 vazio.
 Diferenças: aviso dentro do painel (no artboard, acima da lista); campo "1800,00" e painel abaixo da lista já eram assim (lote 5).
