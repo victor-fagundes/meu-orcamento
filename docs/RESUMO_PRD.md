@@ -18,7 +18,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 
 ## Dinheiro, datas e parcelas
 - Centavos inteiros em tudo. [PRD 6]
 - Parcelas de 1 a 60, só no cartão, resto nas primeiras (R$ 100,00 em 3 = 33,34 + 33,33 + 33,33). [001, 007, D-12]
-- Competência: débito, PIX e dinheiro pelo mês da data; cartão pelo mês da fatura. Fechamento de 1 a 28; compra no dia do fechamento vai para a fatura seguinte; sem fechamento, mês da compra; mudar o fechamento não move lançamento gravado. Editar sem mudar a data mantém o mês; trocar o pagamento acompanha a fatura nova (spec 057, ready). [006, D-04, 047, D-17, D-18]
+- Competência: débito, PIX e dinheiro pelo mês da data; cartão pelo mês da fatura. Fechamento de 1 a 28; compra no dia do fechamento vai para a fatura seguinte; sem fechamento, mês da compra; mudar o fechamento não move lançamento gravado. Editar sem mudar a data mantém o mês; trocar o pagamento acompanha a fatura nova (spec 057). [006, D-04, 047, D-17, D-18]
 - Plano: 12 valores por item e ano, com "Aplicar também aos próximos meses". Alterar um mês não muda o histórico. "Copiar ano anterior" deve copiar de verdade (hoje só avisa). [004, 044, D-12]
 - Corrigir parcelamento: "Só esta parcela" ou "Esta e as próximas", dentro do painel de edição. [045, D-12]
 
@@ -59,7 +59,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 050, a 052, a 
 
 ## Pendências conhecidas
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
-- Specs 052, 054 e 055 em produção como `implemented`: falta o teste do PM com fatura real, no final do trabalho.
-- Editar recalcula o mês sem a data mudar (GAP-026): spec 057, a próxima. Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
-- Ordem: 057, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
+- Specs 054 e 055 verified com fatura real (30 nov). Spec 052 `implemented`, falta: crédito com '+' do Inter gravado como gasto (spec 058). Spec 058 (GAP-028), depois da 057.
+- Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056, antes de janeiro de 2027.
+- Ordem: 058, 056, Copiar ano anterior, parcela N, 051, 053, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).

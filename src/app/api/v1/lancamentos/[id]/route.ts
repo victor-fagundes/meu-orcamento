@@ -47,7 +47,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     pagamento: body.pagamento,
     scope: body.scope ?? "one",
   });
-  if (!res.ok) return jsonError(400, res.error);
+  if (!res.ok) return jsonError(res.code === "nao_encontrado" ? 404 : 400, res.error);
   return jsonOk(res);
 }
 
@@ -63,6 +63,6 @@ export async function DELETE(request: Request, { params }: Ctx) {
     id,
     scope,
   });
-  if (!res.ok) return jsonError(400, res.error);
+  if (!res.ok) return jsonError(res.code === "nao_encontrado" ? 404 : 400, res.error);
   return jsonOk(res);
 }

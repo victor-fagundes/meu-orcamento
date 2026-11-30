@@ -6,6 +6,7 @@ import {
   deleteLancamentos,
   restoreLancamentos,
   updateLancamento,
+  type FalhaLancamento,
 } from "@/application/lancamentos";
 import type { DeleteScope } from "@/domain/delete-lancamento";
 import type { EditScope } from "@/domain/edit-lancamento";
@@ -47,7 +48,7 @@ export async function editarLancamentoAction(input: {
   dataISO: string;
   pagamento: string;
   scope: EditScope;
-}): Promise<{ ok: true; affected: number } | { ok: false; error: string }> {
+}): Promise<{ ok: true; affected: number; competencia: string } | FalhaLancamento> {
   try {
     const { db, orcamento } = await requireSessionOrcamento();
     const res = await updateLancamento(db, orcamento.id, input);
@@ -80,7 +81,7 @@ export type RemovedLancamentoDTO = {
 export async function excluirLancamentoAction(input: {
   id: string;
   scope: DeleteScope;
-}): Promise<{ ok: true; count: number; removed: RemovedLancamentoDTO[] } | { ok: false; error: string }> {
+}): Promise<{ ok: true; count: number; removed: RemovedLancamentoDTO[] } | FalhaLancamento> {
   try {
     const { db, orcamento } = await requireSessionOrcamento();
     const res = await deleteLancamentos(db, orcamento.id, input);

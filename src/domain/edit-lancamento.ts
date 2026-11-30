@@ -1,5 +1,11 @@
 import { toCents } from "./money";
-import { competenciaMeio, type MeioPagamento } from "./competencia";
+import {
+  competenciaMeio,
+  diferencaMeses,
+  somarMeses,
+  type Competencia,
+  type MeioPagamento,
+} from "./competencia";
 
 export type EditScope = "one" | "future";
 
@@ -26,6 +32,8 @@ export type EditPatchInput = {
   /** deb | pix | din | cartaoId */
   pagamento: string;
   diaFechamentoCartao?: number | null;
+  /** Fechamento cadastrado hoje de cada cartão gravado nas linhas (057, R3). */
+  fechamentosAtuais?: ReadonlyMap<string, number | null>;
 };
 
 export type PlannedUpdate = {
@@ -61,9 +69,34 @@ function resolvePagamento(pagamento: string): { meio: MeioPagamento; cartaoId: s
   return { meio: "cartao", cartaoId: pagamento };
 }
 
+/** Mês de uma linha editada (057, D-18). null quando não há como calcular. */
+function competenciaEditada(
+  row: LancamentoRow,
+  nova: { data: string; mudouData: boolean; meio: MeioPagamento; cartaoId: string | null },
+  patch: EditPatchInput,
+): Competencia | null {
+  const mudouPagamento = row.meio !== nova.meio || row.cartaoId !== nova.cartaoId;
+  if (!nova.mudouData && !mudouPagamento) return row.competencia;
+
+  const mesNovo = competenciaMeio(
+    nova.data,
+    nova.meio,
+    nova.meio === "cartao" ? (patch.diaFechamentoCartao ?? null) : null,
+  );
+  if (nova.mudouData || (row.parcelaTotal ?? 1) <= 1 || !mesNovo) return mesNovo;
+
+  // Parcela em que só o pagamento mudou: anda o mesmo tanto que a compra, sem perder a posição.
+  const fechamentoAntigo = row.cartaoId ? (patch.fechamentosAtuais?.get(row.cartaoId) ?? null) : null;
+  const meioAntigo: MeioPagamento =
+    row.meio === "deb" || row.meio === "pix" || row.meio === "din" ? row.meio : "cartao";
+  const mesAntigo = competenciaMeio(nova.data, meioAntigo, fechamentoAntigo);
+  if (!mesAntigo) return null;
+  return somarMeses(row.competencia, diferencaMeses(mesAntigo, mesNovo));
+}
+
 /**
  * Planeja updates de edição. `group` = todas as parcelas do grupo (ordenadas por parcelaN).
- * Valor é por parcela — não redistribui.
+ * Valor é por parcela — não redistribui. Sem data nova na parcela aberta, cada uma mantém a sua data.
  */
 export function planEditLancamento(
   target: LancamentoRow,
@@ -95,17 +128,18 @@ export function planEditLancamento(
     targets = sorted.slice(from);
   }
 
+  const mudouData = target.dataTransacao.slice(0, 10) !== patch.dataISO;
   const updates: PlannedUpdate[] = [];
   for (let i = 0; i < targets.length; i++) {
     const row = targets[i]!;
-    const dataTransacao =
-      i === 0
-        ? patch.dataISO
-        : addMonthsKeepingDay(patch.dataISO, i) ?? patch.dataISO;
-    const competencia = competenciaMeio(
-      dataTransacao,
-      meio,
-      meio === "cartao" ? (patch.diaFechamentoCartao ?? null) : null,
+    let dataTransacao = row.dataTransacao;
+    if (mudouData) {
+      dataTransacao = i === 0 ? patch.dataISO : (addMonthsKeepingDay(patch.dataISO, i) ?? patch.dataISO);
+    }
+    const competencia = competenciaEditada(
+      row,
+      { data: dataTransacao.slice(0, 10), mudouData, meio, cartaoId },
+      patch,
     );
     if (!competencia) return { ok: false, error: "Não foi possível calcular a competência." };
 

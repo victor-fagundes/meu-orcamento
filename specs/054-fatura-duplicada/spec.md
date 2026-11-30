@@ -1,6 +1,6 @@
 # 054 · Fatura em PDF importada em dobro
 
-Status: implemented · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
+Status: verified (PM, 2026-11-30, conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026)) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 014, 016, 052 · Origem: GAP-019, D-15, D-16 · História: MO-902, MO-903 (PRD 5.11 e 5.13), D-05
 
 ## Objetivo
 Quem importa a mesma fatura de novo, ou a fatura seguinte com a parcela 2/N, não grava a mesma compra duas vezes. A prévia mostra o que já está lançado, e a pessoa pode importar mesmo assim.
@@ -69,4 +69,4 @@ Mudar a duplicata da planilha (014); apagar duplicatas já gravadas; ano de comp
 Nenhuma. O PM aceitou as 6 recomendações e os 2 ajustes da conferência em 30/11/2026 (D-16). A data da parcela 2/N é testada com PDFs fictícios na 055.
 
 ## Verificação
-Falta: teste do PM com fatura real, no final do trabalho (PM, 30/11/2026). Voltou de verified: o teste registrado não aconteceu.
+Verified (PM, 30/11/2026): conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026).

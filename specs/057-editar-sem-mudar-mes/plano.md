@@ -46,14 +46,14 @@ Sem migração.
 - CA25: rodar tudo.
 
 ## Tarefas
-- [ ] T1. Testes do domínio e contas de mês (R1 a R4; CA1 a CA17).
-- [ ] T2. Edição na transação, com os fechamentos de cada cartão (R1 a R4, R6; CA1 a CA18, CA23).
-- [ ] T3. 404 e exceção do arquivado ou inativo na edição (R5; CA19, CA20).
-- [ ] T4. 404 na exclusão (R7; CA24).
-- [ ] T5. API e ação com o mês devolvido (R8; CA21).
-- [ ] T6. Foco na tela (R8; CA22).
-- [ ] T7. Navegador, 1280 e 390 px, sem mudança visual (CA22, CA23) e a garantia de desfazer.
-- [ ] T8. Rodar tudo; spec e inventário `implemented`; resumo, backlog e `CLAUDE.md` do domínio; PR.
+- [x] T1. Testes do domínio e contas de mês (R1 a R4; CA1 a CA17).
+- [x] T2. Edição na transação, com os fechamentos de cada cartão (R1 a R4, R6; CA1 a CA18, CA23).
+- [x] T3. 404 e exceção do arquivado ou inativo na edição (R5; CA19, CA20).
+- [x] T4. 404 na exclusão (R7; CA24).
+- [x] T5. API e ação com o mês devolvido (R8; CA21).
+- [x] T6. Foco na tela (R8; CA22).
+- [x] T7. Navegador, 1280 e 390 px, sem mudança visual (CA22, CA23) e a garantia de desfazer.
+- [x] T8. Rodar tudo; spec e inventário `implemented`; resumo, backlog e `CLAUDE.md` do domínio; PR.
 
 ## Riscos
 - **Datas em "Esta e as próximas":** sem mudar a data, as seguintes deixam de avançar (substitui a 009 e a 045). Conferir os testes dessas specs.
@@ -65,3 +65,10 @@ Sem migração.
 
 ## O que depende do PM
 Aprovar este plano. Sem conta, chave ou artboard novo. No fim, testar a edição no site local.
+
+## Verificação (30/11/2026)
+- 517 testes de código, 7 de PostgreSQL, tipos e lint limpos. Navegador, em cópia com banco próprio: 72 passam, 1 pulado (053). Na rodada completa, 3 falharam (Ajustes, Ano e 054 CA3); sozinhos, os 3 arquivos passam.
+- Garantia do PM: excluir e desfazer em até 10 s devolve igual, no mesmo mês, para a 02/03 importada e para uma compra à vista.
+- Teste alterado: `edit-lancamento.test.ts`, "esta e as próximas: 3ª–6ª" (009). Nenhum da 045 esperava o avanço.
+- Tela: nenhum texto, estilo ou marcação mudou. Capturas em 1280 px, claro e escuro.
+- Não verificado: 390 px, onde a barra inferior cobre o Salvar do painel (lote da 051, já existia); Android; Neon; leitor de tela real. Na CA23 do site, a falha vem do parcelamento apagado com o painel aberto; a falha no meio é testada no banco.

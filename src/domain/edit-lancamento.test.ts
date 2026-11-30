@@ -79,8 +79,52 @@ describe("planEditLancamento", () => {
     if (!r.ok) return;
     expect(r.updates.map((u) => u.id)).toEqual(["p3", "p4", "p5", "p6"]);
     expect(r.updates.every((u) => u.valorCentavos === 18000)).toBe(true);
-    // datas +1 mês
-    expect(r.updates[0]!.dataTransacao).toBe("2026-07-26");
-    expect(r.updates[1]!.dataTransacao).toBe("2026-08-26");
+    // sem data nova, cada parcela mantém a sua data e o seu mês (057)
+    expect(r.updates.map((u) => [u.dataTransacao, u.competencia])).toEqual(
+      group.slice(2).map((l) => [l.dataTransacao, l.competencia]),
+    );
+  });
+
+  it("esta e as próximas sem data nova: parcelas com a mesma data da compra não avançam (057)", () => {
+    const comMesmaData = group.map((l) => ({ ...l, dataTransacao: "2026-05-26" }));
+    const r = planEditLancamento(
+      comMesmaData[2]!,
+      comMesmaData,
+      {
+        itemId: "item-1",
+        itemNome: "Compra",
+        valorBRL: "180",
+        dataISO: "2026-05-26",
+        pagamento: "card-1",
+        diaFechamentoCartao: 25,
+      },
+      "future",
+    );
+    expect(r.ok && r.updates.map((u) => [u.dataTransacao, u.competencia])).toEqual([
+      ["2026-05-26", "2026-08"],
+      ["2026-05-26", "2026-09"],
+      ["2026-05-26", "2026-10"],
+      ["2026-05-26", "2026-11"],
+    ]);
+  });
+
+  it("AC-305.5: 31/01 em esta e as próximas leva a seguinte a 28/02", () => {
+    const r = planEditLancamento(
+      group[2]!,
+      group,
+      {
+        itemId: "item-1",
+        itemNome: "Compra",
+        valorBRL: "180",
+        dataISO: "2026-01-31",
+        pagamento: "card-1",
+        diaFechamentoCartao: 25,
+      },
+      "future",
+    );
+    expect(r.ok && r.updates.slice(0, 2).map((u) => [u.dataTransacao, u.competencia])).toEqual([
+      ["2026-01-31", "2026-02"],
+      ["2026-02-28", "2026-03"],
+    ]);
   });
 });

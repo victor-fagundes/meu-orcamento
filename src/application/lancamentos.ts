@@ -143,6 +143,17 @@ export async function listParcelasIrmas(
     .where(and(eq(lancamentos.orcamentoId, orcamentoId), inArray(lancamentos.grupoParcelaId, ids)));
 }
 
+type Transacao = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/** `nao_encontrado`: não existe ou é de outra conta. A API responde 404. */
+export type FalhaLancamento = { ok: false; code?: "nao_encontrado"; error: string };
+
+const ERRO_LANCAMENTO_NAO_ENCONTRADO = "Lançamento não encontrado.";
+
+function naoEncontrado(error: string): FalhaLancamento {
+  return { ok: false, code: "nao_encontrado", error };
+}
+
 async function loadGroup(
   db: Db,
   orcamentoId: string,
@@ -190,6 +201,44 @@ async function loadGroup(
   }));
 }
 
+/** Linhas do grupo, ou só a linha à vista, travadas até o fim da transação e sempre na mesma ordem. */
+async function travarGrupo(
+  tx: Transacao,
+  orcamentoId: string,
+  id: string,
+): Promise<LancamentoRow[]> {
+  const [alvo] = await tx
+    .select({ grupo: lancamentos.grupoParcelaId })
+    .from(lancamentos)
+    .where(and(eq(lancamentos.id, id), eq(lancamentos.orcamentoId, orcamentoId)))
+    .limit(1);
+  if (!alvo) return [];
+  return tx
+    .select({
+      id: lancamentos.id,
+      itemId: lancamentos.itemId,
+      cartaoId: lancamentos.cartaoId,
+      descricao: lancamentos.descricao,
+      valorCentavos: lancamentos.valorCentavos,
+      dataTransacao: lancamentos.dataTransacao,
+      competencia: lancamentos.competencia,
+      meio: lancamentos.meio,
+      parcelaN: lancamentos.parcelaN,
+      parcelaTotal: lancamentos.parcelaTotal,
+      grupoParcelaId: lancamentos.grupoParcelaId,
+    })
+    .from(lancamentos)
+    .where(
+      and(
+        eq(lancamentos.orcamentoId, orcamentoId),
+        alvo.grupo ? eq(lancamentos.grupoParcelaId, alvo.grupo) : eq(lancamentos.id, id),
+      ),
+    )
+    .orderBy(asc(lancamentos.parcelaN), asc(lancamentos.id))
+    .for("update");
+}
+
+/** Grava todas as linhas do alcance ou nenhuma (057, R6). */
 export async function updateLancamento(
   db: Db,
   orcamentoId: string,
@@ -202,71 +251,73 @@ export async function updateLancamento(
     pagamento: string;
     scope: EditScope;
   },
-): Promise<{ ok: true; affected: number } | { ok: false; error: string }> {
-  const [target] = await db
-    .select()
-    .from(lancamentos)
-    .where(and(eq(lancamentos.id, input.id), eq(lancamentos.orcamentoId, orcamentoId)))
-    .limit(1);
-  if (!target) return { ok: false, error: "Lançamento não encontrado." };
+): Promise<{ ok: true; affected: number; competencia: string } | FalhaLancamento> {
+  return db.transaction(async (tx) => {
+    const group = await travarGrupo(tx, orcamentoId, input.id);
+    const target = group.find((g) => g.id === input.id);
+    if (!target) return naoEncontrado(ERRO_LANCAMENTO_NAO_ENCONTRADO);
 
-  const [item] = await db
-    .select()
-    .from(itens)
-    .where(and(eq(itens.id, input.itemId), eq(itens.orcamentoId, orcamentoId)))
-    .limit(1);
-  if (!item || !isItemAtivoParaLancamento(item.arquivado)) {
-    return { ok: false, error: "Item inválido ou arquivado." };
-  }
-
-  let diaFechamento: number | null = null;
-  const pagamento = input.pagamento;
-  if (pagamento !== "deb" && pagamento !== "pix" && pagamento !== "din") {
-    const [card] = await db
+    const [item] = await tx
       .select()
-      .from(cartoes)
-      .where(and(eq(cartoes.id, pagamento), eq(cartoes.orcamentoId, orcamentoId)))
+      .from(itens)
+      .where(and(eq(itens.id, input.itemId), eq(itens.orcamentoId, orcamentoId)))
       .limit(1);
-    if (!card || !isCartaoAtivo(card.ativo)) {
+    if (!item) return naoEncontrado("Item não encontrado.");
+
+    const doOrcamento = await tx.select().from(cartoes).where(eq(cartoes.orcamentoId, orcamentoId));
+    const pagamento = input.pagamento;
+    const emCartao = pagamento !== "deb" && pagamento !== "pix" && pagamento !== "din";
+    const card = emCartao ? doOrcamento.find((cartao) => cartao.id === pagamento) : undefined;
+    if (emCartao && !card) return naoEncontrado("Cartão não encontrado.");
+
+    // O item arquivado e o cartão inativo que já são da linha podem ficar (045, FR-024).
+    if (item.id !== target.itemId && !isItemAtivoParaLancamento(item.arquivado)) {
+      return { ok: false, error: "Item inválido ou arquivado." };
+    }
+    if (card && card.id !== target.cartaoId && !isCartaoAtivo(card.ativo)) {
       return { ok: false, error: "Cartão inválido ou inativo." };
     }
-    diaFechamento = card.diaFechamento;
-  }
 
-  const group = await loadGroup(db, orcamentoId, target);
-  const planned = planEditLancamento(
-    group.find((g) => g.id === target.id)!,
-    group,
-    {
-      itemId: item.id,
-      itemNome: item.nome,
-      descricao: input.descricao,
-      valorBRL: input.valorBRL,
-      dataISO: input.dataISO,
-      pagamento,
-      diaFechamentoCartao: diaFechamento,
-    },
-    input.scope,
-  );
-  if (!planned.ok) return planned;
+    const planned = planEditLancamento(
+      target,
+      group,
+      {
+        itemId: item.id,
+        itemNome: item.nome,
+        descricao: input.descricao,
+        valorBRL: input.valorBRL,
+        dataISO: input.dataISO,
+        pagamento,
+        diaFechamentoCartao: card?.diaFechamento ?? null,
+        fechamentosAtuais: new Map(doOrcamento.map((cartao) => [cartao.id, cartao.diaFechamento])),
+      },
+      input.scope,
+    );
+    if (!planned.ok) return planned;
 
-  for (const u of planned.updates) {
-    await db
-      .update(lancamentos)
-      .set({
-        itemId: u.itemId,
-        cartaoId: u.cartaoId,
-        descricao: u.descricao,
-        valorCentavos: u.valorCentavos,
-        dataTransacao: u.dataTransacao,
-        competencia: u.competencia,
-        meio: u.meio,
-        updatedAt: new Date(),
-      })
-      .where(and(eq(lancamentos.id, u.id), eq(lancamentos.orcamentoId, orcamentoId)));
-  }
+    for (const u of planned.updates) {
+      await tx
+        .update(lancamentos)
+        .set({
+          itemId: u.itemId,
+          cartaoId: u.cartaoId,
+          descricao: u.descricao,
+          valorCentavos: u.valorCentavos,
+          dataTransacao: u.dataTransacao,
+          competencia: u.competencia,
+          meio: u.meio,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(lancamentos.id, u.id), eq(lancamentos.orcamentoId, orcamentoId)));
+    }
 
-  return { ok: true, affected: planned.affected };
+    const aberta = planned.updates.find((u) => u.id === target.id);
+    return {
+      ok: true as const,
+      affected: planned.affected,
+      competencia: aberta?.competencia ?? target.competencia,
+    };
+  });
 }
 
 export async function deleteLancamentos(
@@ -275,14 +326,14 @@ export async function deleteLancamentos(
   input: { id: string; scope: DeleteScope },
 ): Promise<
   | { ok: true; removed: (typeof lancamentos.$inferSelect)[]; count: number }
-  | { ok: false; error: string }
+  | FalhaLancamento
 > {
   const [target] = await db
     .select()
     .from(lancamentos)
     .where(and(eq(lancamentos.id, input.id), eq(lancamentos.orcamentoId, orcamentoId)))
     .limit(1);
-  if (!target) return { ok: false, error: "Lançamento não encontrado." };
+  if (!target) return naoEncontrado(ERRO_LANCAMENTO_NAO_ENCONTRADO);
 
   const group = await loadGroup(db, orcamentoId, target);
   const planned = planDeleteLancamento(
