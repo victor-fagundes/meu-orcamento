@@ -1,6 +1,6 @@
 # 050 · Correções pequenas da checagem de saúde
 
-Status: draft · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 011, 014, 016, 020, 024, 041, 043, 044, 047, 048
+Status: ready (PM, 2026-11-29) · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 011, 014, 016, 020, 024, 041, 043, 044, 047, 048
 
 ## Objetivo
 Corrigir defeitos pequenos achados na checagem de saúde de 28/11: um valor de dinheiro com ponto, formatação duplicada, um limite de alerta que ninguém consegue editar, a duração da sessão e a prévia da Vercel que não monta. Nenhuma tela nova.
