@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { desativarCartao } from "./apoio/dados";
 import { CABECALHO, FATURA_F, LINHAS_F, PAGINA_1 } from "./apoio/fatura-f";
 import { FATURA_I, LINHAS_I } from "./apoio/fatura-i";
+import { FATURA_J, FATURA_J_SEM_CABECALHO, LINHAS_J } from "./apoio/fatura-j";
 import { pdfComLinhas, pdfComPaginas } from "./apoio/pdf";
 
 test.describe.configure({ mode: "default", timeout: 120_000 });
@@ -662,4 +663,118 @@ test("058 CA10: como receita, o crédito é gravado uma vez", async ({ page }) =
   }
   const credito = (await doCartao(page, cartao, "2026-06")).filter((l) => l.descricao === "MANUAL");
   expect(credito.map((l) => l.valorCentavos)).toEqual([17900]);
+});
+
+/** Os 14 meses da 056 (R8), pelo mês de hoje em Brasília. */
+function mesesParaEscolher(): string[] {
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const [ano, mes] = hoje.split("-").map(Number) as [number, number];
+  return Array.from({ length: 14 }, (_, i) => {
+    const data = new Date(Date.UTC(ano, mes - 1 - 12 + i, 1));
+    const nome = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" }).format(data);
+    return `${nome} de ${data.getUTCFullYear()}`;
+  });
+}
+
+const dataDaLinha = (page: Page, n: number) => linha(page, n).getByRole("cell").nth(1);
+
+test("056 CA19: J com vencimento grava 6; de novo, 4 duplicatas; aparece em janeiro de 2027", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  await enviarPdf(page, cartao, FATURA_J);
+  await expect(page.getByText("confiança 100% · 5 linha(s) ativas")).toBeVisible({ timeout: 30_000 });
+  await expect(campoMes(page)).toHaveCount(0);
+  for (const [i, [data]] of LINHAS_J.entries()) {
+    await expect(linha(page, i + 1).locator('input[type="date"]')).toHaveValue(data);
+  }
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 6 · ignorados 4 · rejeitados 0", { exact: true })).toBeVisible();
+  const janeiro = await doCartao(page, cartao, "2027-01");
+  expect(janeiro.map((l) => l.descricao).sort()).toEqual(["LOJA ETA", "LOJA ZETA", "MERCADO ALFA", "PADARIA BETA"]);
+  expect(janeiro.reduce((total, l) => total + l.valorCentavos, 0)).toBe(24928);
+  for (const mes of ["2027-02", "2027-03"]) {
+    expect(await doCartao(page, cartao, mes)).toMatchObject([{ descricao: "LOJA ETA", valorCentavos: 2000 }]);
+  }
+
+  await enviarPdf(page, cartao, FATURA_J);
+  await expect(page.getByText("4 compras desta fatura já estão neste cartão e vieram desmarcadas.")).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 0 · ignorados 4 · rejeitados 0 · duplicatas 4")).toBeVisible();
+
+  await page.goto("/app/lancamentos?mes=2027-01");
+  const naLista = page.getByRole("row").filter({ hasText: "MERCADO ALFA" }).filter({ hasText: cartao });
+  await expect(naLista).toContainText("Fatura 01/2027");
+});
+
+test("056 CA4 e CA14: sem vencimento com ano, pede o mês; trocar o cartão limpa a escolha", async ({ page }) => {
+  await entrar(page);
+  const x = await novoCartao(page, 20);
+  const y = await novoCartao(page, 20);
+  await enviarPdf(page, x, FATURA_J_SEM_CABECALHO);
+  await expect(page.getByText("confiança 100% · 5 linha(s) ativas")).toBeVisible({ timeout: 30_000 });
+  await expect(campoMes(page)).toHaveValue("");
+  const opcoes = mesesParaEscolher();
+  expect(await opcoesDoMes(page)).toEqual(opcoes);
+  await expect(page.getByText("As datas desta fatura não têm ano. Confirme o mês para importar.")).toBeVisible();
+  for (const [i, data] of ["28/12", "30/12", "12/10", "29/12", "10/01", "05/01"].entries()) {
+    await expect(dataDaLinha(page, i + 1)).toHaveText(data);
+  }
+  for (const n of [1, 3, 4, 5]) await expect(situacao(page, n)).toHaveText("Falta o mês");
+  await expect(situacao(page, 2)).toHaveText("−R$ 179,00");
+  await expect(situacao(page, 6)).toHaveText("Ignorada");
+  await page.getByLabel("Estornos").selectOption("R");
+  await expect(situacao(page, 2)).toHaveText("Falta o mês");
+  await page.getByLabel("Estornos").selectOption("ignore");
+
+  await confirmar(page);
+  await expect(page.getByRole("alert").filter({ hasText: ERRO_MES })).toBeVisible();
+  await expect(campoMes(page)).toBeFocused();
+
+  const escolhido = opcoes[12]!;
+  const ano = Number(escolhido.slice(-4));
+  await campoMes(page).selectOption({ label: escolhido });
+  await expect(page.getByText(ERRO_MES)).toHaveCount(0);
+  await expect(situacao(page, 1)).toHaveText("R$ 150,90");
+  // 05/01 nunca passa do último dia do mês escolhido.
+  await expect(linha(page, 6).locator('input[type="date"]')).toHaveValue(`${ano}-01-05`);
+  for (const n of [1, 3, 4, 5]) await caixa(page, n).uncheck();
+  await expect(campoMes(page)).toHaveCount(0);
+  await caixa(page, 1).check();
+  await expect(campoMes(page).locator("option:checked")).toHaveText(escolhido);
+  for (const n of [3, 4, 5]) await caixa(page, n).check();
+
+  await page.getByLabel("Cartão destino *").selectOption({ label: y });
+  await expect(campoMes(page)).toHaveValue("");
+  await expect(dataDaLinha(page, 1)).toHaveText("28/12");
+  await campoMes(page).selectOption({ label: escolhido });
+  await confirmar(page);
+  await expect(page.getByText("PDF: importados 6 · ignorados 2 · rejeitados 0", { exact: true })).toBeVisible();
+
+  await enviarPdf(page, y, FATURA_J_SEM_CABECALHO);
+  await expect(situacao(page, 1)).toHaveText("Falta o mês", { timeout: 30_000 });
+  await campoMes(page).selectOption({ label: escolhido });
+  await expect(page.getByText("4 compras desta fatura já estão neste cartão e vieram desmarcadas.")).toBeVisible();
+  await expect(situacao(page, 1)).toHaveText("Duplicata");
+});
+
+test("056: confiança baixa não esconde o erro do mês", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  await enviarPdf(page, cartao, [["28 de dez. MERCADO ALFA - R$ 150,90", "29 de dez. LOJA A 12345", "30 de dez. LOJA B 12345"]]);
+  await expect(page.getByText(/confiança 33%/)).toBeVisible({ timeout: 30_000 });
+  await confirmar(page);
+  await expect(page.getByRole("alert").filter({ hasText: ERRO_MES })).toBeVisible();
+});
+
+test("056: em 390 px o campo e a data sem ano cabem na tela", async ({ page }) => {
+  await entrar(page);
+  const cartao = await novoCartao(page, 20);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enviarPdf(page, cartao, FATURA_J_SEM_CABECALHO);
+  await expect(campoMes(page)).toBeVisible({ timeout: 30_000 });
+  const caixaDoCampo = (await campoMes(page).boundingBox())!;
+  expect(caixaDoCampo.x).toBeGreaterThanOrEqual(0);
+  expect(caixaDoCampo.x + caixaDoCampo.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(dataDaLinha(page, 1)).toHaveText("28/12");
 });

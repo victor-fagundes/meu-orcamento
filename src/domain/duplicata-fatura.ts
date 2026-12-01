@@ -243,6 +243,8 @@ export function outroCartaoComTudo(
   cartaoId: string,
   cartoesEmOrdem: readonly string[],
 ): string | null {
+  // Linha sem ano ainda não se compara: não dá para dizer que o outro cartão tem tudo (056, R8).
+  if (rows.some((row) => row.semAno && row.ok && row.dt === null && !row.ignore && !row.estorno)) return null;
   const compras = rows.filter((row) => linhaValida(row) && !row.ignore && !row.estorno);
   if (compras.length === 0) return null;
   const temTudo = (id: string) =>

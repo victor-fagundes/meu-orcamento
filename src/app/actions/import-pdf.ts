@@ -9,6 +9,7 @@ import {
   type RelatorioImportacao,
 } from "@/application/import-pdf";
 import { ERRO_COMPARACAO } from "@/domain/duplicata-fatura";
+import { mesDeBrasilia } from "@/domain/hoje";
 import type { PdfPreviewRow } from "@/domain/import-pdf";
 import { MAX_PDF_BYTES } from "@/lib/parse-pdf";
 import { requireSessionOrcamento } from "@/lib/session";
@@ -21,6 +22,8 @@ export type ParsePdfResult =
       confidence: number;
       pages: number;
       preview: PdfPreviewRow[];
+      /** mês da importação, no horário de Brasília (056, R8; 061) */
+      mesDaImportacao: string;
       meta: { pages: number; issuer: string; lineCount: number };
     }
   | { ok: false; error: string };
@@ -53,6 +56,7 @@ export async function parsePdfFaturaAction(formData: FormData): Promise<ParsePdf
       confidence,
       pages,
       preview,
+      mesDaImportacao: mesDeBrasilia(),
       meta: { pages, issuer, lineCount: preview.length },
     };
   } catch (e) {

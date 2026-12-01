@@ -1,4 +1,5 @@
-import { comprasDaLinha, descricaoNaoECompra, tituloDeFaturasSeguintes, type CompraLida } from "./pdf-compras";
+import { dataSemAno, limitesDoVencimento, vencimentoImpresso, type DataSemAno, type Limites } from "./ano-compra";
+import { comprasDaLinha, descricaoNaoECompra, diaMesExiste, tituloDeFaturasSeguintes, type CompraLida } from "./pdf-compras";
 import { inicioDoBoleto } from "./pdf-inter";
 import { iniciosDeColuna, linhasDaPagina, separarColunas, type LinhaPdf, type TextoPdf } from "./pdf-linhas";
 
@@ -9,6 +10,8 @@ export type PdfPreviewRow = {
   ok: boolean;
   why?: string;
   dt: string | null;
+  /** a fatura não diz o ano desta data: `dt` sai do mês escolhido (056, R8) */
+  semAno?: DataSemAno;
   desc: string;
   valCents: number;
   /** total da compra (todas as parcelas); se null = valor da linha */
@@ -112,12 +115,12 @@ type CompraNaPagina = CompraLida & { faturaSeguinte: boolean; boleto: boolean };
  * Compras da página, coluna a coluna, na ordem da fatura (R8). Na fatura do Inter, o que está na altura
  * do boleto ou abaixo é boleto, em todas as colunas, e não serve para achar as colunas (058, R6).
  */
-function comprasDaPagina(textos: readonly TextoPdf[], ano: number, inter: boolean): CompraNaPagina[] {
+function comprasDaPagina(textos: readonly TextoPdf[], inter: boolean): CompraNaPagina[] {
   const linhas = linhasDaPagina(textos);
   const inicio = inter ? linhas.find((linha) => inicioDoBoleto(linha.texto)) : undefined;
   const noBoleto = (linha: LinhaPdf) => inicio !== undefined && linha.y >= inicio.y;
   const alinhamentos = linhas.filter((linha) => !noBoleto(linha)).flatMap((linha) =>
-    comprasDaLinha(linha.texto, ano)
+    comprasDaLinha(linha.texto)
       .slice(1)
       .map((compra) => linha.xs[compra.inicio]!),
   );
@@ -125,14 +128,26 @@ function comprasDaPagina(textos: readonly TextoPdf[], ano: number, inter: boolea
   return colunas.flatMap((coluna) => {
     let faturaSeguinte = false;
     return coluna.flatMap((linha) => {
-      const compras = comprasDaLinha(linha.texto, ano);
+      const compras = comprasDaLinha(linha.texto);
       if (compras.length === 0 && tituloDeFaturasSeguintes(linha.texto)) faturaSeguinte = true;
       return compras.map((compra) => ({ ...compra, faturaSeguinte, boleto: noBoleto(linha) }));
     });
   });
 }
 
-function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
+/** Sem ano: com vencimento impresso a data já sai completa; sem ele, espera o mês escolhido (056). */
+function dataDaCompra(
+  compra: CompraNaPagina,
+  k: number,
+  limites: Limites | null,
+): Pick<PdfPreviewRow, "dt" | "semAno"> {
+  if (!compra.diaMes) return { dt: compra.dt };
+  const semAno = { ...compra.diaMes, seguinte: compra.faturaSeguinte };
+  if (limites) return { dt: dataSemAno(semAno, k, limites) };
+  return diaMesExiste(semAno) ? { dt: null, semAno } : { dt: null };
+}
+
+function linhaDaPrevia(compra: CompraNaPagina, n: number, limites: Limites | null): PdfPreviewRow {
   const parcela = lerParcela(compra.desc);
   const desc = (parcela ? semMarcaDaParcela(compra.desc, parcela) : compra.desc) || SEM_DESCRICAO;
   const valCents = compra.valores.length === 1 ? compra.valores[0]! : 0;
@@ -140,7 +155,7 @@ function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
   const leitura = naoCompra ? "naoCompra" : compra.faturaSeguinte ? "faturaSeguinte" : "compra";
   const base: Omit<PdfPreviewRow, "ok"> = {
     n,
-    dt: compra.dt,
+    ...dataDaCompra(compra, parcela?.n ?? 1, limites),
     desc,
     valCents,
     totalCents: valCents,
@@ -152,7 +167,7 @@ function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
     itemId: null,
     itemHint: suggestItemHint(desc),
   };
-  if (!compra.dt) return { ...base, ok: false, why: "Data inválida" };
+  if (!base.dt && !base.semAno) return { ...base, ok: false, why: "Data inválida" };
   if (valCents <= 0) return { ...base, ok: false, why: "Valor inválido" };
   return { ...base, ok: true };
 }
@@ -160,19 +175,22 @@ function linhaDaPrevia(compra: CompraNaPagina, n: number): PdfPreviewRow {
 /** Prévia da fatura, página a página. Valores em centavos. Não grava nada. */
 export function buildPdfPreview(
   paginas: readonly (readonly TextoPdf[])[],
-  hoje = new Date(),
 ): { issuer: PdfIssuer; rows: PdfPreviewRow[]; confidence: number } {
   const issuer = detectPdfIssuer(textoDasPaginas(paginas));
+  const inter = issuer === "inter";
+  const vencimento = vencimentoImpresso(paginas, inter);
+  const limites = vencimento ? limitesDoVencimento(vencimento) : null;
   const rows = paginas
-    .flatMap((textos) => comprasDaPagina(textos, hoje.getFullYear(), issuer === "inter"))
-    .map((compra, i) => linhaDaPrevia(compra, i + 1));
+    .flatMap((textos) => comprasDaPagina(textos, inter))
+    .map((compra, i) => linhaDaPrevia(compra, i + 1, limites));
+  return { issuer, rows, confidence: confiancaDaLeitura(rows) };
+}
+
+/** Válidas ÷ (válidas + inválidas), das linhas como a leitura trouxe (052, R9). */
+export function confiancaDaLeitura(rows: readonly PdfPreviewRow[]): number {
   const contadas = rows.filter((r) => !r.ignore);
   const validas = contadas.filter((r) => r.ok).length;
-  return {
-    issuer,
-    rows,
-    confidence: contadas.length === 0 ? 0 : Math.round((validas / contadas.length) * 100),
-  };
+  return contadas.length === 0 ? 0 : Math.round((validas / contadas.length) * 100);
 }
 
 export function textoDasPaginas(paginas: readonly (readonly TextoPdf[])[]): string {
