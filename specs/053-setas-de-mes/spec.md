@@ -1,6 +1,6 @@
 # 053 · Setas de mês em Orçamento e Lançamentos
 
-Status: implemented (2026-12-01, aguarda a revisão do PM) · Ready: PM, 2026-11-30 · Criada e conferida: 2026-11-30 · Depende de: 042, 043, 044, 045, 051, 059 · Origem: GAP-020, D-12, D-23 · Histórias: MO-304 e MO-401
+Status: verified (PM, 2026-12-01, conferida pelo PM a partir das capturas) · Ready: PM, 2026-11-30 · Criada e conferida: 2026-11-30 · Depende de: 042, 043, 044, 045, 051, 059 · Origem: GAP-020, D-12, D-23 · Histórias: MO-304 e MO-401
 
 ## Objetivo
 Trocar de mês sem sair do Orçamento ou de Lançamentos. A 042, a 044 e a 045 pedem as setas, mas hoje elas só existem no Resumo.
@@ -54,5 +54,5 @@ Mês inválido no endereço (GAP-038), mudar o cabeçalho do Resumo, alvo de 48 
 Nenhuma. Respondidas pelo PM em 30/11/2026 (D-23).
 
 ## Verificação
-Preenchido pelo PM: data e resultado. Capturas em 390 e 1280 px, artboard e site lado a lado, para o PM aprovar.
-Implementação (2026-12-01): CA1 a CA17 passam nos testes. Rodada completa de navegador: 153 passam, 4 falham, 4 não rodam; sozinhos, Ajustes e setas passam inteiros, e o Ano falha só em "em 390 px a grade alcança dezembro", que falha igual na main. Resumo: 12 capturas idênticas antes e depois (CA16). Capturas em `auditoria-visual/spec-053/` (fora do git), aguardam o PM.
+Verified (PM, 01/12/2026): conferida pelo PM a partir das capturas.
+Implementação (2026-12-01): CA1 a CA17 passam nos testes. Rodada completa de navegador: 153 passam, 4 falham, 4 não rodam; sozinhos, Ajustes e setas passam inteiros, e o Ano falhava só em dezembro, também na main ("Dez" vira "Dez mês atual"): o teste passou a ter data fixa, em `mes-controlado.spec.ts`. Resumo: 12 capturas idênticas antes e depois (CA16). Capturas em `auditoria-visual/spec-053/` (fora do git).
