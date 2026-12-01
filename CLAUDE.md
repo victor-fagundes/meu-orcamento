@@ -37,7 +37,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Commit que muda código, testes ou configuração vai por branch e PR, com os testes passando; direto na main, só documentos.
 
 ## Comandos
-`npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada e de sessão; feche o site local antes)
+`npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada e de sessão; feche o site local antes). Cada rodada guarda o registro completo em `registros-de-testes/` (fora do git): leia lá o nome da falha.
 
 ## Economia de contexto
 - Busca ampla: use subagente (Explore) e traga só a conclusão.

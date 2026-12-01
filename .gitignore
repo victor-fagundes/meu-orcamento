@@ -39,3 +39,6 @@ auditoria-visual/
 
 # Fatura real nunca entra no projeto (052, R11)
 *.pdf
+
+# Registro completo de cada rodada de testes
+registros-de-testes/

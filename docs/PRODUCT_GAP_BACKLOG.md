@@ -102,6 +102,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-039 | Filtros do Resumo abrem e não fecham | P2 | Resumo: ao tocar em "Filtros", os filtros abrem, o botão some e não há como fechar sem recarregar a página. Já existia antes da 051. Resolver no lote 6, junto da troca do botão "Filtros" pelos chips do artboard (D-12; PM, 30 nov). |
 | GAP-040 | "Mês atual" fora do horário de Brasília | P2 | Sem mês no endereço, o título usa o relógio do navegador e a lista, o do servidor; das 21h à meia-noite do último dia do mês podem divergir, todo mês. O "mês atual" deve seguir o horário de Brasília em todas as telas, como a 059 já faz com o ano. Spec pequena, logo depois da 053 (PM, 30 nov). |
 | GAP-041 | Resumo: erro do mês não sai com as setas nem com "Tentar de novo" | P2 | Pelo código, o Resumo tem o defeito que a 053 confirmou e corrigiu em Orçamento e Lançamentos: depois de uma falha ao carregar o mês, a seta muda o endereço sem sair do erro. Fora da 053, para não mudar o Resumo (PM, 30 nov). |
+| GAP-042 | Primeira abertura do site em produção lenta | P3 | Primeira abertura do site em produção lenta (8,6 s na inicial e 20,6 s no Orçamento, medida com a máquina ocupada). Medir com calma; suspeita: banco do Neon adormecido no plano gratuito e servidor da Vercel acordando. (PM, 1 dez) |
 
 ### GAP-015 corrigido em 30 nov 2026
 
