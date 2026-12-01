@@ -43,4 +43,4 @@ jobs:
             mes-*) config=playwright.mes.config.ts ;;
             sessao.spec.ts) config=playwright.sessao.config.ts ;;
           esac
-          npx playwright test -c "$config" "e2e/$ARQUIVO" --retries=0 --reporter=list,github
+          npx playwright test -c "$config" "e2e/$ARQUIVO" --retries=0 --trace=retain-on-failure --reporter=list,github
