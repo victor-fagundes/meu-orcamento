@@ -1,0 +1,93 @@
+name: Testes
+
+# Banco: cada trabalho cria o seu PGlite (e o PostgreSQL de teste) numa máquina nova. Sem segredos.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mesmo fuso do PC; o servidor de data controlada define o dele.
+  TZ: America/Sao_Paulo
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  codigo:
+    name: Código, tipos e lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Tipos
+        run: npx tsc --noEmit
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Testes de código
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Testes com PostgreSQL
+        if: ${{ !cancelled() }}
+        run: npm run test:pg
+      - name: Testes do design system
+        if: ${{ !cancelled() }}
+        working-directory: packages/design-system
+        run: npm test
+
+  navegador:
+    name: Navegador ${{ matrix.parte }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { parte: 1 de 4, id: 1, config: playwright.config.ts, shard: --shard=1/4 }
+          - { parte: 2 de 4, id: 2, config: playwright.config.ts, shard: --shard=2/4 }
+          - { parte: 3 de 4, id: 3, config: playwright.config.ts, shard: --shard=3/4 }
+          - { parte: 4 de 4, id: 4, config: playwright.config.ts, shard: --shard=4/4 }
+          - { parte: data controlada, id: data, config: playwright.mes.config.ts, shard: "" }
+          - { parte: sessão, id: sessao, config: playwright.sessao.config.ts, shard: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      # Sem repetir: uma falha nova não pode virar "passou na segunda vez".
+      - name: Testes de navegador
+        shell: bash
+        run: npx playwright test -c ${{ matrix.config }} ${{ matrix.shard }} --retries=0 --reporter=list,github 2>&1 | tee registro.txt
+      - name: Guardar registro
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: navegador-${{ matrix.id }}
+          path: |
+            registro.txt
+            test-results/
+          retention-days: 7
+
+  tudo:
+    name: Tudo passou
+    needs: [codigo, navegador]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.codigo.result }}" = success && test "${{ needs.navegador.result }}" = success
