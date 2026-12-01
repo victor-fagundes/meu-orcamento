@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 à 060, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-23) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 à 060, decisões do PM até 1 dez 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-24) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto
@@ -63,5 +63,5 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Lote 1 (051) verified em 30 nov. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
 - Specs 052, 054, 055 e 058 verified com fatura real do Inter (30 nov).
 - Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056 ready, depois da 053; a fatura do Inter traz o ano (D-20).
-- Ordem: mês atual no horário de Brasília (GAP-040), 056, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
+- Ordem: 061 (mês atual no horário de Brasília, GAP-040; D-24), 056, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).
