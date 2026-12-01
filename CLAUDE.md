@@ -26,6 +26,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Proibido `any`, `console.log` e `TODO` no código entregue.
 - Não busque no histórico de outras sessões sem o PM pedir.
 - O repositório é público: nunca envie dados reais do PM (faturas, planilhas, valores, nomes de estabelecimentos), nem em testes, relatórios ou registros.
+- Nunca envie dados reais do PM ao repositório (faturas, planilhas, valores, capturas com dados reais).
 
 ## Processo
 - Uma spec por vez. Status: draft → ready → implemented → verified. **Só o PM marca verified.**
