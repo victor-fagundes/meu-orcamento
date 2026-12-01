@@ -546,6 +546,14 @@ for (const width of [360, 390]) {
       expect(await texto.evaluate((el) => el.scrollWidth <= el.clientWidth || getComputedStyle(el).display === "inline")).toBe(true);
     }
     await irLancamentos(page);
+    // O ícone desenha em 24 px: a pílula em volta não toma o espaço dele.
+    for (const icone of await barra.locator(".mo-nav__item .mo-nav__icone").all()) {
+      const desenho = await icone.evaluate((el) => {
+        const estilo = getComputedStyle(el);
+        return el.getBoundingClientRect().width - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+      });
+      expect(Math.round(desenho)).toBe(24);
+    }
     const ativa = barra.locator('[aria-current="page"]');
     expect(await ativa.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
     expect(await ativa.locator(".mo-nav__icone").evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");

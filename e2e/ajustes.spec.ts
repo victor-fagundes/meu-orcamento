@@ -65,6 +65,8 @@ test("051 CA8: só o menu abaixo de 960 px; menu e Categorias a partir daí", as
     await expect(page).toHaveURL(/\/app\/ajustes$/);
     await expect(menu).toBeVisible();
     await expect(categorias).toBeVisible({ visible: comCategorias });
+    // A marca de página atual só vale quando Categorias está na tela.
+    await expect(menu.locator('[aria-current="page"]')).toHaveCount(comCategorias ? 1 : 0);
     await expect(page.getByRole("button", { name: "Voltar" })).toBeHidden();
     await expect(menu.getByRole("button", { name: /Simulador/ })).toHaveCount(0);
   }

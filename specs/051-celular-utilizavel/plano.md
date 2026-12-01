@@ -45,18 +45,18 @@ Sem migração.
 - `e2e/parcela-n.spec.ts` (060): CA18 em 390 px com **toque** em Salvar, sem o atalho do teclado.
 
 ## Tarefas
-- [ ] T1. Tokens, gerador e sincronia (R9; CA10).
-- [ ] T2. Pilha de foco e histórico, só com testes (R7; CA9).
-- [ ] T3. Folha, painel e rodapé (R2; CA1, CA3, CA4).
-- [ ] T4. Camadas e Resumo (R1, R8; CA2).
-- [ ] T5. Orçamento, Cartões e Categorias (R3; CA1, CA4).
-- [ ] T6. Corrigir parcelamento dentro do formulário (R3; CA5).
-- [ ] T7. Aviso fixo (R4; CA6).
-- [ ] T8. Larguras e barra (R5; CA7).
-- [ ] T9. Ajustes (R6; CA8).
-- [ ] T10. Escuro e menos movimento (R7, R10; CA9, CA11).
-- [ ] T11. **CA18 da 060 em 390 px**, por toque; marcar o critério se passar.
-- [ ] T12. Rodar tudo, capturas lado a lado em `auditoria-visual/lote-1/`, documentos, PR sem juntar na main.
+- [x] T1. Tokens, gerador e sincronia (R9; CA10).
+- [x] T2. Pilha de foco e histórico, só com testes (R7; CA9).
+- [x] T3. Folha, painel e rodapé (R2; CA1, CA3, CA4).
+- [x] T4. Camadas e Resumo (R1, R8; CA2).
+- [x] T5. Orçamento, Cartões e Categorias (R3; CA1, CA4).
+- [x] T6. Corrigir parcelamento dentro do formulário (R3; CA5).
+- [x] T7. Aviso fixo (R4; CA6).
+- [x] T8. Larguras e barra (R5; CA7).
+- [x] T9. Ajustes (R6; CA8).
+- [x] T10. Escuro e menos movimento (R7, R10; CA9, CA11).
+- [x] T11. **CA18 da 060 em 390 px**, por toque; marcar o critério se passar.
+- [x] T12. Rodar tudo, capturas lado a lado em `auditoria-visual/lote-1/`, documentos, PR sem juntar na main.
 
 ## Riscos
 - **Voltar do navegador** é o ponto mais delicado: pode deixar passo sobrando ou tirar a pessoa da página. Por isso a T2 vem antes das telas.

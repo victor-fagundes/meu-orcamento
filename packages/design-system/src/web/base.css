@@ -243,7 +243,7 @@ div.mo-linha { cursor: default; }
   font-size: var(--type-caption-size); text-align: center; white-space: nowrap;
 }
 @media (max-width: 719px) {
-  .mo-shell__nav .mo-nav__icone { padding: var(--space-1) var(--space-4); border-radius: var(--radius-full); }
+  .mo-shell__nav .mo-nav__icone { box-sizing: content-box; padding: var(--space-1) var(--space-4); border-radius: var(--radius-full); }
   .mo-shell__nav .mo-nav__item[aria-current="page"] { background: transparent; }
   .mo-shell__nav .mo-nav__item[aria-current="page"] .mo-nav__icone { background: var(--md-selected); }
 }

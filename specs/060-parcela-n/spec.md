@@ -48,7 +48,7 @@ Com o que já existe, partindo de Z4, salvo indicação:
 - [x] **CA17.** Exportar traz os 7, com número e total da parcela, em centavos (R1).
 
 Site e fechamento:
-- [ ] **CA18.** Navegador, em 390 e 1280 px: registrar Z4 mostra "Prévia: 7 parcelas de R$ 100,00" e 7 linhas, de "Ago/2026 · R$ 100,00" a "Fev/2027 · R$ 100,00"; salvar mostra "Lançamento salvo." e o foco vai para "Registrar". Agosto mostra "Parcela 4 de 10 · restam 6" e "Fatura 08/2026"; julho não mostra ZETA. Desligar e ligar "Parcelar" volta a 2 parcelas, começando na 1.
+- [x] **CA18.** Navegador, em 390 e 1280 px: registrar Z4 mostra "Prévia: 7 parcelas de R$ 100,00" e 7 linhas, de "Ago/2026 · R$ 100,00" a "Fev/2027 · R$ 100,00"; salvar mostra "Lançamento salvo." e o foco vai para "Registrar". Agosto mostra "Parcela 4 de 10 · restam 6" e "Fatura 08/2026"; julho não mostra ZETA. Desligar e ligar "Parcelar" volta a 2 parcelas, começando na 1.
 - [x] **CA19.** Testes da 006, 007, 009, 010, 045, 054, 055 e 057 passam com os mesmos resultados, salvo Substitui; `npm test`, `npx tsc --noEmit` e `npm run lint` sem falha.
 
 ## Telas
@@ -71,4 +71,4 @@ Escolher o mês na mão; informar o valor da parcela; mudar k ou N depois de gra
 Nenhuma. Respondidas em 30/11/2026 (D-22).
 
 ## Verificação
-Preenchido pelo PM: data e resultado. CA18 aberto: em 390 px, "Salvar" não recebe toque até a 051.
+Preenchido pelo PM: data e resultado. CA18 passou em 390 px, por toque, com a 051 (30/11/2026).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Botao, LinhaAjuste } from "@meu-orcamento/design-system";
 import type { IconName } from "@meu-orcamento/design-system";
@@ -26,9 +26,7 @@ const DIA_A_DIA: Entrada[] = [
     rotulo: "Categorias e itens",
     href: "/app/ajustes/categorias",
     icone: "category",
-    // No endereço do menu, a partir de 960 px, Categorias aparece ao lado (051, R6).
-    atual: (caminho, aba) =>
-      caminho === MENU || (caminho.startsWith("/app/ajustes/categorias") && aba !== "arquivados"),
+    atual: (caminho, aba) => caminho.startsWith("/app/ajustes/categorias") && aba !== "arquivados",
   },
   {
     rotulo: "Cartões",
@@ -82,6 +80,18 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const aba = useSearchParams().get("aba");
   const [sair, setSair] = useState(false);
+  // No endereço do menu, Categorias só aparece ao lado a partir de 960 px (051, R6).
+  const [aoLado, setAoLado] = useState(false);
+
+  useEffect(() => {
+    const larga = window.matchMedia("(min-width: 960px)");
+    const medir = () => setAoLado(larga.matches);
+    medir();
+    larga.addEventListener("change", medir);
+    return () => larga.removeEventListener("change", medir);
+  }, []);
+
+  const caminho = pathname === MENU && aoLado ? `${MENU}/categorias` : pathname;
 
   const abrir = (href: string) => router.push(href);
   const classe = pathname === MENU ? "mo-ajustes mo-ajustes--so-menu" : "mo-ajustes mo-ajustes--so-pagina";
@@ -90,8 +100,8 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
     <div className={classe}>
       <nav className="mo-ajustes__menu" aria-label="Ajustes">
         <p className="mo-ajustes__titulo">Ajustes</p>
-        <Grupo titulo="Dia a dia" entradas={DIA_A_DIA} caminho={pathname} aba={aba} onAbrir={abrir} />
-        <Grupo titulo="Dados e arquivos" entradas={DADOS} caminho={pathname} aba={aba} onAbrir={abrir} />
+        <Grupo titulo="Dia a dia" entradas={DIA_A_DIA} caminho={caminho} aba={aba} onAbrir={abrir} />
+        <Grupo titulo="Dados e arquivos" entradas={DADOS} caminho={caminho} aba={aba} onAbrir={abrir} />
         <LinhaAjuste
           icone="delete"
           rotulo="Excluir conta"
