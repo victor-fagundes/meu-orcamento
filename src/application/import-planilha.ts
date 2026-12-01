@@ -20,7 +20,8 @@ import {
   type PlanoAlvoKind,
 } from "@/domain/item-unico";
 import type { TipoOrcamento } from "@/domain/catalog";
-import { anoCivilDeBrasilia, ensurePlano12 } from "@/domain/plano";
+import { anoDeBrasilia } from "@/domain/hoje";
+import { ensurePlano12 } from "@/domain/plano";
 import { gravarPlanoDoItem, lerPlanos } from "./plano";
 
 function norm(s: string) {
@@ -278,7 +279,7 @@ export async function importVfPlano(
   const all = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
   const refs = catalogRefs(all);
   // A planilha não tem ano: vai para o plano do ano atual (059, R8).
-  const ano = anoCivilDeBrasilia();
+  const ano = anoDeBrasilia();
   const planosDoAno = await lerPlanos(db, orcamentoId, ano);
   let imported = 0;
   let itemsCreated = 0;

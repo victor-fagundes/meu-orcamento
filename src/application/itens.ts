@@ -8,7 +8,8 @@ import {
   validateCreateItem,
   type CreateItemInput,
 } from "@/domain/itens";
-import { anoCivilDeBrasilia, parsePlanoFromJson, planoZerado } from "@/domain/plano";
+import { anoDeBrasilia } from "@/domain/hoje";
+import { parsePlanoFromJson, planoZerado } from "@/domain/plano";
 import { gravarPlanoDoItem } from "./plano";
 
 export async function createItem(
@@ -34,7 +35,7 @@ export async function createItem(
         divida: 0,
       });
       const plano = parsePlanoFromJson(parsed.planoCentavosJson);
-      if (!planoZerado(plano)) await gravarPlanoDoItem(tx, id, anoCivilDeBrasilia(), plano);
+      if (!planoZerado(plano)) await gravarPlanoDoItem(tx, id, anoDeBrasilia(), plano);
       return { ok: true as const, id };
     });
   } catch {

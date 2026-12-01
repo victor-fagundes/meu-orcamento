@@ -1,4 +1,5 @@
 import { exportOrcamentoCsv } from "@/application/export-orcamento";
+import { hojeDeBrasilia } from "@/domain/hoje";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonError } from "@/lib/api-v1";
 
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
 
   const arquivo = await exportOrcamentoCsv(ctx.db, ctx.orcamento.id);
   if (!arquivo.ok) return jsonError(400, arquivo.error);
-  const day = new Date().toISOString().slice(0, 10);
+  const day = hojeDeBrasilia();
   return new Response(arquivo.content, {
     status: 200,
     headers: {

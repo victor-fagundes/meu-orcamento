@@ -8,7 +8,8 @@ import {
   planoJsonFromBRL,
 } from "@/domain/catalog";
 import { validarNomeCategoria } from "@/domain/categorias";
-import { anoCivilDeBrasilia, parsePlanoFromJson } from "@/domain/plano";
+import { anoDeBrasilia } from "@/domain/hoje";
+import { parsePlanoFromJson } from "@/domain/plano";
 import { gravarPlanoDoItem } from "./plano";
 
 export async function seedCatalog(db: Db, orcamentoId: string): Promise<number> {
@@ -54,7 +55,7 @@ export async function ensureCatalog(db: Db, orcamentoId: string): Promise<void> 
 export async function applyExamplePlans(db: Db, orcamentoId: string): Promise<number> {
   await ensureCatalog(db, orcamentoId);
   const all = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
-  const ano = anoCivilDeBrasilia();
+  const ano = anoDeBrasilia();
   let updated = 0;
   for (const item of all) {
     const key = `${item.tipo}|${item.grupo}|${item.nome}`;

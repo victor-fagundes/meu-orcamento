@@ -1,9 +1,9 @@
 import { listItensAtivosParaLancamento } from "@/application/itens";
 import { lerPlanos, updateItemPlano } from "@/application/plano";
-import { anoCivilDeBrasilia, ensurePlano12, lerAnoDoPlano } from "@/domain/plano";
+import { ensurePlano12, lerAnoDoPlano } from "@/domain/plano";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { centavosToBrlString, jsonError, jsonOk, parseCompetenciaParam } from "@/lib/api-v1";
-import { competenciaAtual } from "@/application/lancamentos";
+import { anoDeBrasilia, mesDeBrasilia } from "@/domain/hoje";
 import { anoDaCompetencia, planoDoMes } from "@/lib/competencia-nav";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const competencia =
-    parseCompetenciaParam(url.searchParams.get("competencia")) ?? competenciaAtual();
+    parseCompetenciaParam(url.searchParams.get("competencia")) ?? mesDeBrasilia();
   const planosDoAno = await lerPlanos(ctx.db, ctx.orcamento.id, anoDaCompetencia(competencia));
   const itens = await listItensAtivosParaLancamento(ctx.db, ctx.orcamento.id);
 
@@ -47,7 +47,7 @@ export async function PUT(request: Request) {
   }
 
   // Aplicativo antigo não envia o ano: vale o atual (059, R10).
-  const ano = body.ano === undefined ? anoCivilDeBrasilia() : lerAnoDoPlano(body.ano);
+  const ano = body.ano === undefined ? anoDeBrasilia() : lerAnoDoPlano(body.ano);
   if (ano === null) return jsonError(400, "Ano inválido");
 
   let mesesBRL: string[];

@@ -9,6 +9,7 @@ import {
   previewPlanoAction,
 } from "@/app/actions/import-planilha";
 import { TIPOS_LABEL, type TipoOrcamento } from "@/domain/catalog";
+import { mesDeBrasilia } from "@/domain/hoje";
 import {
   buildPlanoPreview,
   detectLayout,
@@ -580,9 +581,7 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
                 }
                 rememberHash(meta.fileHash);
                 setSeenBefore(true);
-                const hoje = new Date();
-                const mesCivil = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`;
-                const mes = competenciaDestinoImport(res.competencias, mesCivil);
+                const mes = competenciaDestinoImport(res.competencias, mesDeBrasilia());
                 setReport(
                   `Importados: ${res.imported} · Ignorados: ${res.skipped} · Rejeitados: ${res.rejected} · Itens criados: ${res.itemsCreated}` +
                     (mes ? ` · ${textoDestinoImport(mes, res.competencias.length)}` : ""),

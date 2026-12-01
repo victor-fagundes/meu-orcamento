@@ -63,5 +63,6 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Lote 1 (051) verified em 30 nov. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
 - Specs 052, 054, 055 e 058 verified com fatura real do Inter (30 nov).
 - Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056 ready, depois da 053; a fatura do Inter traz o ano (D-20).
-- Ordem: 061 (mês atual no horário de Brasília, GAP-040; D-24), 056, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
+- Mês e ano atuais no horário de Brasília (GAP-040; D-24): spec 061 implemented (1 dez).
+- Ordem: 056, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).

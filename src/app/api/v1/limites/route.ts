@@ -1,6 +1,6 @@
 import { loadAlertasMes } from "@/application/alertas-mes";
 import { getLimites, salvarLimiteGlobal } from "@/application/limites";
-import { competenciaAtual } from "@/application/lancamentos";
+import { mesDeBrasilia } from "@/domain/hoje";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonError, jsonOk, parseCompetenciaParam } from "@/lib/api-v1";
 
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const competencia =
-    parseCompetenciaParam(url.searchParams.get("competencia")) ?? competenciaAtual();
+    parseCompetenciaParam(url.searchParams.get("competencia")) ?? mesDeBrasilia();
   const limites = await getLimites(ctx.db, ctx.orcamento.id);
   const { alertas } = await loadAlertasMes(ctx.db, ctx.orcamento.id, competencia);
   return jsonOk({ competencia, limites, alertas });

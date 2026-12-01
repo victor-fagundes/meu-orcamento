@@ -3,21 +3,16 @@ import { loadAlertasMes } from "@/application/alertas-mes";
 import { listCartoesAtivos } from "@/application/cartoes";
 import { listItensAtivosParaLancamento } from "@/application/itens";
 import { lerPlanos } from "@/application/plano";
-import { competenciaAtual } from "@/application/lancamentos";
+import { MesCarregado } from "@/components/mes-da-tela";
 import { ResumoTela } from "@/components/resumo-tela";
 import { lerFiltrosResumo } from "@/components/resumo-filtro";
 import { runDb } from "@/db";
 import { lancamentos } from "@/db/schema";
+import { hojeDeBrasilia } from "@/domain/hoje";
 import { anoDaCompetencia, parseCompetencia, planoDoMes } from "@/lib/competencia-nav";
 import { requireSessionOrcamento } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
-
-function hojeIso(agora: Date): string {
-  const mes = String(agora.getMonth() + 1).padStart(2, "0");
-  const dia = String(agora.getDate()).padStart(2, "0");
-  return `${agora.getFullYear()}-${mes}-${dia}`;
-}
 
 export default async function ResumoPage({
   searchParams,
@@ -26,10 +21,10 @@ export default async function ResumoPage({
 }) {
   const { orcamento } = await requireSessionOrcamento();
   const sp = await searchParams;
-  const agora = new Date();
-  const hoje = hojeIso(agora);
-  const requested = sp.mes ?? competenciaAtual(agora);
-  const competencia = parseCompetencia(requested) ? requested : competenciaAtual(agora);
+  const hoje = hojeDeBrasilia();
+  const atual = hoje.slice(0, 7);
+  const requested = sp.mes ?? atual;
+  const competencia = parseCompetencia(requested) ? requested : atual;
 
   const { itensView, cartoesView, lancView, alertas, grupos } = await runDb(async (db) => {
     const itens = await listItensAtivosParaLancamento(db, orcamento.id);
@@ -84,6 +79,7 @@ export default async function ResumoPage({
 
   return (
     <main id="conteudo">
+      <MesCarregado mesAtual={atual} />
       <ResumoTela
         competencia={competencia}
         hoje={hoje}

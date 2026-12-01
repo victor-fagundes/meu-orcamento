@@ -1,8 +1,8 @@
 import {
-  competenciaAtual,
   createLancamentos,
   listLancamentosCompetencia,
 } from "@/application/lancamentos";
+import { mesDeBrasilia } from "@/domain/hoje";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { centavosToBrlString, jsonError, jsonOk, parseCompetenciaParam } from "@/lib/api-v1";
 
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const competencia =
-    parseCompetenciaParam(url.searchParams.get("competencia")) ?? competenciaAtual();
+    parseCompetenciaParam(url.searchParams.get("competencia")) ?? mesDeBrasilia();
   const rows = await listLancamentosCompetencia(ctx.db, ctx.orcamento.id, competencia);
   return jsonOk({ competencia, lancamentos: rows });
 }
