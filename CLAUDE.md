@@ -34,6 +34,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Snapshots visuais só são atualizados após aprovação do PM.
 - Fluxo SDD: `/nova-spec` cria → `/conferir-spec <n>` confere → PM marca `ready` → `/planejar-spec <n>` (histórias grandes) → PM aprova o plano → `/implementar-spec <n>` → `/revisar-tela <nome>` → PM marca `verified`.
 - Tarefa grande: mostre o plano antes de editar.
+- Commit que muda código, testes ou configuração vai por branch e PR, com os testes passando; direto na main, só documentos.
 
 ## Comandos
 `npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada e de sessão; feche o site local antes)
