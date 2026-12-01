@@ -210,3 +210,10 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - "Mês atual" no horário de Brasília em todas as telas: spec pequena logo depois da 053 (GAP-040, P2).
 
 *30/11/2026*
+
+### D-24 · Mês e ano atuais pelo horário de Brasília (spec 061)
+- A data do lançamento novo abre com o hoje de Brasília, mesmo com o aparelho em outro fuso.
+- Tela aberta na virada do mês fica no mês carregado até recarregar ou trocar de mês.
+- O dia no nome do arquivo exportado segue Brasília.
+
+*01/12/2026*
