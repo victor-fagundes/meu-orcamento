@@ -119,11 +119,6 @@ export function lerAnoDoPlano(valor: unknown): number | null {
   return Number.isInteger(ano) && ano >= 2000 && ano <= 2099 ? ano : null;
 }
 
-/** Ano civil no horário de Brasília: o servidor roda em UTC e viraria o ano três horas antes. */
-export function anoCivilDeBrasilia(agora = new Date()): number {
-  return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(agora));
-}
-
 export type SituacaoDaCopia = "nada" | "igual" | "copiar" | "confirmar";
 
 /** O que fazer ao copiar o ano anterior para um item (059, R4 a R6). */

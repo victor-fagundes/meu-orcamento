@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
   // Precisam do servidor de teste: playwright.sessao.config.ts e playwright.mes.config.ts
-  testIgnore: ["**/sessao.spec.ts", "**/mes-controlado.spec.ts"],
+  testIgnore: ["**/sessao.spec.ts", "**/mes-controlado.spec.ts", "**/mes-de-brasilia.spec.ts"],
   // Um por vez: o servidor de desenvolvimento não aguenta testes simultâneos (GAP-029)
   fullyParallel: true,
   workers: 1,

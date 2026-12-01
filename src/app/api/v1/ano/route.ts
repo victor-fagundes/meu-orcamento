@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { listItensAtivosParaLancamento } from "@/application/itens";
 import { lerPlanos } from "@/application/plano";
 import type { TipoOrcamento } from "@/domain/catalog";
+import { anoDeBrasilia } from "@/domain/hoje";
 import { ensurePlano12 } from "@/domain/plano";
 import { lancamentos } from "@/db/schema";
 import { isApiError, requireApiSession } from "@/lib/api-session";
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
   if (isApiError(ctx)) return ctx;
 
   const url = new URL(request.url);
-  const year = Number(url.searchParams.get("ano")) || new Date().getFullYear();
+  const year = Number(url.searchParams.get("ano")) || anoDeBrasilia();
   const ano = String(year);
 
   const itens = await listItensAtivosParaLancamento(ctx.db, ctx.orcamento.id);

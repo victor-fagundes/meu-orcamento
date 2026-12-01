@@ -7,8 +7,3 @@ export function parsePlano(json: string): number[] {
     return Array(12).fill(0);
   }
 }
-
-export function planoMesAtual(json: string, date = new Date()): number {
-  const plano = parsePlano(json);
-  return plano[date.getMonth()] ?? 0;
-}

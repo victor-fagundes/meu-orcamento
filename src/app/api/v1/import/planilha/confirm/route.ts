@@ -4,7 +4,7 @@ import {
   previewImportLancamentos,
 } from "@/application/import-planilha";
 import type { ColumnMap, LayoutKind } from "@/domain/import-planilha";
-import { competenciaAtual } from "@/application/lancamentos";
+import { mesDeBrasilia } from "@/domain/hoje";
 import { competenciaDestinoImport } from "@/domain/navegacao-mes";
 import { isApiError, requireApiSession } from "@/lib/api-session";
 import { jsonError, jsonOk } from "@/lib/api-v1";
@@ -57,6 +57,6 @@ export async function POST(request: Request) {
     createItems: body.createItems ?? true,
     importDuplicates: body.importDuplicates ?? false,
   });
-  const abrirCompetencia = competenciaDestinoImport(report.competencias ?? [], competenciaAtual());
+  const abrirCompetencia = competenciaDestinoImport(report.competencias ?? [], mesDeBrasilia());
   return jsonOk({ ...report, abrirCompetencia });
 }

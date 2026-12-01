@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { loadAlertasMes } from "@/application/alertas-mes";
 import { listCartoesAtivos } from "@/application/cartoes";
 import { listItensAtivosParaLancamento } from "@/application/itens";
-import { competenciaAtual } from "@/application/lancamentos";
+import { mesDeBrasilia } from "@/domain/hoje";
 import { lerPlanos } from "@/application/plano";
 import { lancamentos } from "@/db/schema";
 import { isApiError, requireApiSession } from "@/lib/api-session";
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const raw = parseCompetenciaParam(url.searchParams.get("competencia"));
-  const competencia = raw ?? competenciaAtual();
+  const competencia = raw ?? mesDeBrasilia();
 
   const { db, orcamento } = ctx;
   const itens = await listItensAtivosParaLancamento(db, orcamento.id);

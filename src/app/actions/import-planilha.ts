@@ -17,7 +17,7 @@ import {
   type LayoutKind,
   type PreviewRow,
 } from "@/domain/import-planilha";
-import { anoCivilDeBrasilia } from "@/domain/plano";
+import { anoDeBrasilia } from "@/domain/hoje";
 import { MAX_IMPORT_BYTES, parseSpreadsheetBuffer } from "@/lib/parse-spreadsheet";
 import { requireSessionOrcamento } from "@/lib/session";
 import { track } from "@/lib/telemetry";
@@ -99,7 +99,7 @@ export async function previewPlanoAction(input: {
     const { db, orcamento } = await requireSessionOrcamento();
     const rows = JSON.parse(input.rowsJson) as unknown[][];
     const lines = await previewVfPlano(db, orcamento.id, rows);
-    return { ok: true, ano: anoCivilDeBrasilia(), lines };
+    return { ok: true, ano: anoDeBrasilia(), lines };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Falha na prévia do plano" };
   }

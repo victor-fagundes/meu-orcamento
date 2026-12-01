@@ -2,18 +2,13 @@ import { and, eq, like } from "drizzle-orm";
 import type { Db } from "@/db";
 import { itens, lancamentos } from "@/db/schema";
 import { gradeDoAno, type GradeAno, type TipoAno } from "@/domain/ano-grade";
+import { hojeDeBrasilia } from "@/domain/hoje";
 import { ensurePlano12 } from "@/domain/plano";
 import { lerPlanos } from "./plano";
 
 const TIPOS = new Set<TipoAno>(["R", "F", "V", "E"]);
 
-export function dataCivil(data = new Date()): string {
-  const mes = String(data.getMonth() + 1).padStart(2, "0");
-  const dia = String(data.getDate()).padStart(2, "0");
-  return `${data.getFullYear()}-${mes}-${dia}`;
-}
-
-export function anoCivil(pedido: string | undefined, hoje = dataCivil()): string {
+export function anoCivil(pedido: string | undefined, hoje = hojeDeBrasilia()): string {
   if (pedido && /^\d{4}$/.test(pedido)) return pedido;
   return hoje.slice(0, 4);
 }

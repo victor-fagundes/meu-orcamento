@@ -4,12 +4,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CabecalhoTela, ShellApp } from "@meu-orcamento/design-system";
 import type { IconName } from "@meu-orcamento/design-system";
 import { AREAS, abaAtiva, caminhoComMes, navegacaoMesDaArea } from "@/components/casca-abas";
+import { useMesDaTela } from "@/components/mes-da-tela";
 import { AncoraCabecalho, ProvedorSlotCabecalho } from "@/components/slot-cabecalho";
 
-function mesDaQuery(raw: string | null): string {
-  if (raw && /^\d{4}-\d{2}$/.test(raw)) return raw;
-  const hoje = new Date();
-  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`;
+function mesDaQuery(raw: string | null): string | null {
+  return raw && /^\d{4}-\d{2}$/.test(raw) ? raw : null;
 }
 
 export function CascaApp({ children }: { children: React.ReactNode }) {
@@ -26,7 +25,9 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
   const params = useSearchParams();
   const ativa = abaAtiva(pathname);
   const area = AREAS.find((item) => item.id === ativa);
-  const mes = navegacaoMesDaArea(area ?? { pedeMes: false }, mesDaQuery(params.get("mes")));
+  const mesDaTela = useMesDaTela();
+  const competencia = mesDaQuery(params.get("mes")) ?? mesDaTela;
+  const mes = navegacaoMesDaArea(area ?? { pedeMes: false }, competencia);
 
   return (
     <>
@@ -44,9 +45,7 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
           const destino = AREAS.find((item) => item.id === id);
           if (!destino) return;
           if (destino.pedeMes) {
-            const pedido = params.get("mes");
-            const mes = pedido && /^\d{4}-\d{2}$/.test(pedido) ? pedido : mesDaQuery(null);
-            router.push(`${destino.endereco}?mes=${mes}`);
+            router.push(`${destino.endereco}?mes=${competencia}`);
             return;
           }
           router.push(destino.endereco);

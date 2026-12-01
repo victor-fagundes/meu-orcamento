@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { anoCivil, dataCivil, lerAno } from "@/application/ano";
+import { anoCivil, lerAno } from "@/application/ano";
 import { copiarAnoDeTodos } from "@/application/plano";
 import type { GradeAno } from "@/domain/ano-grade";
 import { runDb } from "@/db";
+import { hojeDeBrasilia } from "@/domain/hoje";
 import { lerAnoDoPlano } from "@/domain/plano";
 import { requireSessionOrcamento } from "@/lib/session";
 
@@ -14,7 +15,7 @@ export async function carregarAnoAction(
   if (!/^\d{4}$/.test(ano)) return { ok: false };
   try {
     const { orcamento } = await requireSessionOrcamento();
-    const grade = await runDb((db) => lerAno(db, orcamento.id, anoCivil(ano), dataCivil()));
+    const grade = await runDb((db) => lerAno(db, orcamento.id, anoCivil(ano), hojeDeBrasilia()));
     return { ok: true, grade };
   } catch (erro) {
     if (redirecionamento(erro)) throw erro;
@@ -32,7 +33,7 @@ export async function copiarPlanejamentoAction(
     const { orcamento } = await requireSessionOrcamento();
     const grade = await runDb(async (db) => {
       await copiarAnoDeTodos(db, orcamento.id, destino);
-      return lerAno(db, orcamento.id, String(destino), dataCivil());
+      return lerAno(db, orcamento.id, String(destino), hojeDeBrasilia());
     });
     revalidatePath("/app/orcamento");
     revalidatePath("/app/resumo");

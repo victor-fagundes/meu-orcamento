@@ -25,6 +25,7 @@ import {
 } from "@/app/actions/lancamentos";
 import { planDeleteLancamento, type DeleteScope } from "@/domain/delete-lancamento";
 import type { LancamentoRow } from "@/domain/edit-lancamento";
+import { hojeDeBrasilia } from "@/domain/hoje";
 import { buildLancamentoDraft, ERRO_PARCELA_ZERADA, ERRO_PARCELAS, erroParcelaInicial } from "@/domain/lancamentos";
 import {
   filtrarLancamentos,
@@ -125,11 +126,6 @@ export type LancamentosTelaProps = {
   itens: ItemTela[];
   cartoes: CartaoTela[];
 };
-
-function hojeISO(): string {
-  const data = new Date();
-  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-${String(data.getDate()).padStart(2, "0")}`;
-}
 
 function dataValida(iso: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
@@ -329,7 +325,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
     setDialogo(null);
     setItemId(null);
     setValor(null);
-    setData(hojeISO());
+    setData(hojeDeBrasilia());
     setDescricao("");
     setPagamento("deb");
     setCartaoId(null);

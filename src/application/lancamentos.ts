@@ -399,8 +399,3 @@ export async function restoreLancamentos(
   return { ok: true, count: rows.length };
 }
 
-export function competenciaAtual(date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  return `${y}-${m}`;
-}

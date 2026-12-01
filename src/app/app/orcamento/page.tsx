@@ -1,12 +1,13 @@
 import { and, eq, sql } from "drizzle-orm";
 import { loadAlertasMes } from "@/application/alertas-mes";
-import { competenciaAtual } from "@/application/lancamentos";
 import { listItensAtivosParaLancamento } from "@/application/itens";
 import { lerPlanos } from "@/application/plano";
 import { abertasDaQuery, tipoDaQuery } from "@/components/orcamento-query";
+import { MesCarregado } from "@/components/mes-da-tela";
 import { OrcamentoTela } from "@/components/orcamento-tela";
 import { runDb } from "@/db";
 import { lancamentos } from "@/db/schema";
+import { mesDeBrasilia } from "@/domain/hoje";
 import { ensurePlano12 } from "@/domain/plano";
 import { anoDaCompetencia, planoDoMes, parseCompetencia } from "@/lib/competencia-nav";
 import { requireSessionOrcamento } from "@/lib/session";
@@ -20,8 +21,9 @@ export default async function OrcamentoPage({
 }) {
   const { orcamento } = await requireSessionOrcamento();
   const sp = await searchParams;
-  const requested = sp.mes ?? competenciaAtual();
-  const competencia = parseCompetencia(requested) ? requested : competenciaAtual();
+  const atual = mesDeBrasilia();
+  const requested = sp.mes ?? atual;
+  const competencia = parseCompetencia(requested) ? requested : atual;
 
   const { itens, alertas, limites } = await runDb(async (db) => {
     const ativos = await listItensAtivosParaLancamento(db, orcamento.id);
@@ -54,13 +56,16 @@ export default async function OrcamentoPage({
   });
 
   return (
-    <OrcamentoTela
-      competencia={competencia}
-      tipo={tipoDaQuery(sp.tipo)}
-      abertas={abertasDaQuery(sp.aberta)}
-      itens={itens}
-      alertas={alertas}
-      limites={limites}
-    />
+    <>
+      <MesCarregado mesAtual={atual} />
+      <OrcamentoTela
+        competencia={competencia}
+        tipo={tipoDaQuery(sp.tipo)}
+        abertas={abertasDaQuery(sp.aberta)}
+        itens={itens}
+        alertas={alertas}
+        limites={limites}
+      />
+    </>
   );
 }
