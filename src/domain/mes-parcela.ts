@@ -8,7 +8,7 @@ export const ERRO_MES_FATURA = "Escolha o mês desta fatura.";
 
 export type ContextoFatura = {
   diaFechamento: number | null;
-  /** mês confirmado pela pessoa; só vale sem compra de referência (R4) */
+  /** mês confirmado pela pessoa; só vale sem compra de referência (R4) ou em linha sem ano (056, R8) */
   mesFatura?: Competencia | null;
 };
 
@@ -125,11 +125,12 @@ export function opcoesDeMes(
   return opcoes;
 }
 
-/** Há k/N a gravar, e o mês dela depende de a pessoa escolher o da fatura (R4). */
+/** Há k/N ou linha sem ano a gravar, e ela depende de a pessoa escolher o mês da fatura (R4; 056, R8). */
 export function faltaMes(
   rows: readonly PdfPreviewRow[],
   gravar: readonly boolean[],
   contexto: ContextoFatura,
 ): boolean {
+  if (rows.some((row, i) => gravar[i] && row.semAno && row.dt === null)) return true;
   return periodoDaFatura(rows, contexto) === null && rows.some((row, i) => gravar[i] && linhaKN(row));
 }

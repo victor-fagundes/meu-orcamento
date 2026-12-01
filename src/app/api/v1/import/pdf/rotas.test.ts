@@ -7,6 +7,7 @@ import { lerFaturaPdf } from "@/application/import-pdf";
 import { bancoDeTeste, contaDeTeste } from "@/test/banco";
 import { CABECALHO, FATURA_F } from "../../../../../../e2e/apoio/fatura-f";
 import { FATURA_I, LINHAS_I, PAGINA_BOLETO, TITULO_BOLETO } from "../../../../../../e2e/apoio/fatura-i";
+import { FATURA_J, FATURA_J_SEM_CABECALHO, LINHAS_J } from "../../../../../../e2e/apoio/fatura-j";
 import { pdfComPaginas } from "../../../../../../e2e/apoio/pdf";
 
 const sessao = vi.hoisted(() => ({ requireApiSession: vi.fn() }));
@@ -226,5 +227,50 @@ describe("API da fatura (058)", () => {
     const titulo = [CABECALHO, "Banco Inter", TITULO_BOLETO];
     expect((await ler(envio(pdfComPaginas([titulo])))).status).toBe(400);
     expect(await db.select().from(lancamentos)).toHaveLength(0);
+  });
+});
+
+describe("API da fatura (056)", () => {
+  beforeEach(async () => {
+    await db.insert(cartoes).values({ id: "c20", orcamentoId: "a", apelido: "Cartão 20", diaFechamento: 20 });
+  });
+
+  async function previa(paginas: string[][]) {
+    return (await (await ler(envio(pdfComPaginas(paginas)))).json()) as { preview: PdfPreviewRow[]; confidence: number };
+  }
+
+  async function total() {
+    const todos = await db.select().from(lancamentos);
+    return [todos.length, todos.reduce((soma, l) => soma + l.valorCentavos, 0)];
+  }
+
+  it("CA19 e CA18: lê e grava J; a conta B recebe 404", async () => {
+    const { preview, confidence } = await previa(FATURA_J);
+    expect(confidence).toBe(100);
+    expect(preview.map((r) => [r.dt, r.desc, r.valCents, r.estorno, r.ignore])).toEqual(LINHAS_J);
+    entrarComo("b");
+    for (const rota of [comparar, confirmar]) {
+      expect((await rota(confirmacao({ cartaoId: "c20", preview }))).status).toBe(404);
+    }
+    expect(await total()).toEqual([0, 0]);
+    entrarComo("a");
+    expect((await confirmar(confirmacao({ cartaoId: "c20", preview }))).status).toBe(200);
+    expect(await total()).toEqual([6, 28928]);
+  });
+
+  it("CA4: sem mês ou com mês malformado responde 400 e não grava; com janeiro, grava e compara", async () => {
+    const { preview } = await previa(FATURA_J_SEM_CABECALHO);
+    for (const mesFatura of [undefined, null, "2026-13", 202701]) {
+      const resposta = await confirmar(confirmacao({ cartaoId: "c20", preview, mesFatura }));
+      expect(resposta.status).toBe(400);
+      expect(await resposta.json()).toEqual({ error: "Escolha o mês desta fatura." });
+    }
+    expect(await total()).toEqual([0, 0]);
+    expect((await confirmar(confirmacao({ cartaoId: "c20", preview, mesFatura: "2027-01" }))).status).toBe(200);
+    expect(await total()).toEqual([6, 28928]);
+    const duplicatas = async (mesFatura?: string) =>
+      (await (await comparar(confirmacao({ cartaoId: "c20", preview, mesFatura }))).json()).duplicatas;
+    expect(await duplicatas()).toEqual([]);
+    expect(await duplicatas("2027-01")).toEqual([1, 3, 4, 5]);
   });
 });

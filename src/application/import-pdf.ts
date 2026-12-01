@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, inArray, or } from "drizzle-orm";
 import type { Db } from "@/db";
 import { cartoes, itens, lancamentos } from "@/db/schema";
+import { datarLinhas } from "@/domain/ano-compra";
 import { isCartaoAtivo } from "@/domain/cartoes";
 import { competenciasParcelas, type Competencia } from "@/domain/competencia";
 import {
@@ -212,24 +213,23 @@ export async function compararFatura(
   const card = cards.find((c) => c.id === input.cartaoId);
   exigirCartaoAtivo(card);
 
-  const meses = mesesDasLinhas(input.rows, {
-    diaFechamento: card?.diaFechamento ?? null,
-    mesFatura: lerMesFatura(input.mesFatura),
-  });
-  const existentes = await lancamentosDaFatura(db, orcamentoId, input.rows, meses);
+  const contexto = { diaFechamento: card?.diaFechamento ?? null, mesFatura: lerMesFatura(input.mesFatura) };
+  const rows = datarLinhas(input.rows, contexto);
+  const meses = mesesDasLinhas(rows, contexto);
+  const existentes = await lancamentosDaFatura(db, orcamentoId, rows, meses);
   const casadas = casarLinhas(
-    input.rows,
+    rows,
     existentes.filter((l) => l.cartaoId === input.cartaoId),
     meses,
   );
   const outro = outroCartaoComTudo(
-    input.rows,
+    rows,
     existentes,
     input.cartaoId,
     cards.map((c) => c.id),
   );
   return {
-    duplicatas: input.rows.filter((_, i) => casadas[i] !== null).map((row) => row.n),
+    duplicatas: rows.filter((_, i) => casadas[i] !== null).map((row) => row.n),
     outroCartao: cards.find((c) => c.id === outro)?.apelido ?? null,
   };
 }
@@ -247,7 +247,7 @@ export async function commitImportPdf(
     cartaoId: string;
     rows: PdfPreviewRow[];
     estornoMode: ModoEstorno;
-    /** só vale em fatura sem compra de referência (055, R4) */
+    /** só vale em fatura sem compra de referência (055, R4) ou em linha sem ano (056, R8) */
     mesFatura?: unknown;
   },
 ): Promise<RelatorioImportacao> {
@@ -267,17 +267,18 @@ export async function commitImportPdf(
       const padrao = { R: itemPadrao(ativos, "R"), V: itemPadrao(ativos, "V") };
 
       const contexto = { diaFechamento, mesFatura: lerMesFatura(input.mesFatura) };
-      const meses = mesesDasLinhas(input.rows, contexto);
-      const existentes = await lancamentosDaFatura(tx, orcamentoId, input.rows, meses, input.cartaoId);
-      const casadas = casarLinhas(input.rows, existentes, meses);
-      const gravar = linhasParaGravar(input.rows, casadas, input.estornoMode);
-      if (faltaMes(input.rows, gravar, contexto)) throw new ErroImportacaoPdf(ERRO_MES_FATURA, 400);
-      const cobertas = parcelasJaCobertas(input.rows, casadas, gravar, existentes, meses);
+      const rows = datarLinhas(input.rows, contexto);
+      const meses = mesesDasLinhas(rows, contexto);
+      const existentes = await lancamentosDaFatura(tx, orcamentoId, rows, meses, input.cartaoId);
+      const casadas = casarLinhas(rows, existentes, meses);
+      const gravar = linhasParaGravar(rows, casadas, input.estornoMode);
+      if (faltaMes(rows, gravar, contexto)) throw new ErroImportacaoPdf(ERRO_MES_FATURA, 400);
+      const cobertas = parcelasJaCobertas(rows, casadas, gravar, existentes, meses);
 
       let skipped = 0;
       let duplicates = 0;
       const novos: NovoLancamento[] = [];
-      for (const [i, row] of input.rows.entries()) {
+      for (const [i, row] of rows.entries()) {
         if (!gravar[i]) {
           const ignorada = row.ignore || (row.estorno && input.estornoMode === "ignore");
           if (!ignorada && casadas[i] !== null) duplicates += 1;

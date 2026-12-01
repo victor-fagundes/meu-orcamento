@@ -15,10 +15,11 @@ export function textoDoValor(row: PdfPreviewRow): string {
   return row.textoValor ?? formatarBRL(valorComSinal(row));
 }
 
-function comValidade(row: PdfPreviewRow): PdfPreviewRow {
+/** Linha sem ano é válida até a escolha do mês (056, R8). */
+export function comValidade(row: PdfPreviewRow): PdfPreviewRow {
   const base = { ...row };
   delete base.why;
-  if (!row.dt) return { ...base, ok: false, why: "Data inválida" };
+  if (!row.dt && !row.semAno) return { ...base, ok: false, why: "Data inválida" };
   if (row.erroValor) return { ...base, ok: false, why: row.erroValor };
   if (row.valCents <= 0) return { ...base, ok: false, why: "Valor inválido" };
   return { ...base, ok: true };
@@ -47,7 +48,9 @@ export function aplicarValor(row: PdfPreviewRow, texto: string): PdfPreviewRow {
   return comValidade(nova);
 }
 
-/** Data e valor valem separados: trocar a data não reativa um valor inválido. */
+/** Data e valor valem separados: trocar a data não reativa um valor inválido. A data da pessoa já tem ano (056, R5). */
 export function aplicarData(row: PdfPreviewRow, dt: string | null): PdfPreviewRow {
-  return comValidade({ ...row, dt });
+  const nova = { ...row, dt };
+  delete nova.semAno;
+  return comValidade(nova);
 }
