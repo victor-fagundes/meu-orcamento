@@ -324,6 +324,32 @@ for (const width of [390, 1280]) {
   }
 }
 
+for (const width of [390, 1280]) {
+  test(`R4: salvar com a tela aberta na virada mantém o mês, ${width} px`, async ({ browser }) => {
+    const { contexto, page } = await nova(browser, BRASILIA, width);
+    await relogio(page, T0);
+    await contaA(page);
+    await abrir(page, "/app/lancamentos");
+    await relogio(page, VIRADA);
+    await page.locator("#registrar").click();
+    const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
+    await expect(painel.locator("#data")).toHaveValue("2030-12-01");
+    await painel.locator("#data").fill("2030-11-20");
+    await painel.locator("#item").selectOption(await mercado(page));
+    await painel.locator("#valor").fill("12,34");
+    await painel.locator("#descricao").fill("Depois da meia-noite");
+    await painel.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Lançamento salvo.")).toBeVisible();
+    await expect(conteudo(page).getByRole("row", { name: "Editar Depois da meia-noite" })).toBeVisible();
+    await page.waitForTimeout(2_000);
+    await expect(conteudo(page).getByRole("row", { name: "Editar Depois da meia-noite" })).toBeVisible();
+    await soAparece(page, "Gasto de novembro");
+    await expect(titulo(page)).toHaveText("Lançamentos · novembro de 2030");
+    await tocarSeta(page, "Próximo mês", "2030-12");
+    await contexto.close();
+  });
+}
+
 test("CA10: API sem mês ou ano", async ({ browser }) => {
   const { contexto, page } = await nova(browser, BRASILIA, 390);
   await relogio(page, T1);
