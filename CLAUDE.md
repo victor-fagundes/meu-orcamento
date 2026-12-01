@@ -36,7 +36,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Tarefa grande: mostre o plano antes de editar.
 
 ## Comandos
-`npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada; feche o site local antes)
+`npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada e de sessão; feche o site local antes)
 
 ## Economia de contexto
 - Busca ampla: use subagente (Explore) e traga só a conclusão.
