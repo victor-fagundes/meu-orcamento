@@ -20,7 +20,7 @@ Aprovado pelo PM em 01/12/2026.
 3. **"Próximo ano" na virada:** cada troca de ano usa o hoje daquele momento.
 4. **Relógio do aparelho adiantado:** só em CA1 a CA3. O formulário usa o relógio do aparelho no fuso de Brasília (R8).
 5. **CA9:** dois testes, seta e menu, com o relógio avançando no servidor e no navegador.
-6. **CA11:** planilha e fatura, que usam a mesma tela.
+6. **CA11:** só a planilha; a fatura não abre um mês depois de confirmar.
 7. **Servidor em UTC:** em `playwright.mes.config.ts`; os testes da 053 e do Ano rodam junto.
 8. **CA3:** conta nova, só com Mercado planejado.
 9. **CA16:** capturas antes do código, em 15/12 às 12h; depois, comparação ponto a ponto.
@@ -32,8 +32,8 @@ Aprovado pelo PM em 01/12/2026.
 - [x] T3. Telas, título e setas (CA1 a CA9).
 - [x] T4. Formulário, importação, exportação e API (CA10 a CA12).
 - [x] T5. Outra conta, vazio e falha (CA13, CA14).
-- [ ] T6. Capturas e comparação (CA16).
-- [ ] T7. Tipos, lint, testes; spec e inventário `implemented`; PR sem juntar.
+- [x] T6. Capturas e comparação (CA16).
+- [x] T7. Tipos, lint, testes; spec e inventário `implemented`; PR sem juntar.
 
 ## Riscos
 - **Cabeçalho comum:** CA16 e os testes da 053 protegem.
