@@ -192,8 +192,6 @@ export interface CabecalhoTelaProps {
   readonly titulo: string;
   /** Mostra ‹ e ›, para navegar por mês. */
   readonly navegacaoMes?: { readonly rotulo: string; readonly onAnterior: () => void; readonly onProximo: () => void };
-  /** O Resumo desenha as setas. Orçamento e Lançamentos mostram o mês no título. */
-  readonly mostrarSetas?: boolean;
   /** Mostra ‹ para voltar, em subtelas. */
   readonly onVoltar?: () => void;
 }
@@ -256,7 +254,12 @@ export interface LinhaLancamentoProps {
 export interface CartaoVazioProps {
   readonly titulo: string;
   readonly frase: string;
-  readonly acao?: { readonly rotulo: string; readonly onPress: () => void };
+  readonly acao?: {
+    readonly rotulo: string;
+    readonly onPress: () => void;
+    /** Secundario quando a ação só desfaz um filtro. Padrão primario. */
+    readonly variante?: 'primario' | 'secundario';
+  };
 }
 
 export interface LinhaItemProps {
@@ -317,6 +320,8 @@ export interface ShellAppProps {
   readonly ativa: string;
   readonly onNavegar: (id: string) => void;
   readonly cabecalho: ReactNode;
+  /** As ações descem para a linha de baixo quando não cabem ao lado do título (053, R5). Só no web. */
+  readonly quebraCabecalho?: boolean;
   readonly children: ReactNode;
 }
 

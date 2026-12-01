@@ -130,6 +130,50 @@ export function textoPrevia(
 }
 
 /** Busca na descrição e no nome do item. Acento permanece. A ordem de entrada permanece. */
+export type ItemFiltro = { id: string; nome: string };
+
+/** Item pedido no endereço: o do mês, ou o da conta quando o mês não tem lançamento dele. Outro é ignorado (053, R4). */
+export function itemDoFiltro(
+  linhas: readonly LinhaFiltro[],
+  pedido: string,
+  daConta: ItemFiltro | null,
+): ItemFiltro | null {
+  if (!pedido) return null;
+  const linha = linhas.find((atual) => atual.itemId === pedido);
+  if (linha) return { id: linha.itemId, nome: linha.itemNome };
+  return daConta && daConta.id === pedido ? daConta : null;
+}
+
+/** Itens com lançamento no mês, mais o item filtrado, em ordem alfabética. */
+export function opcoesDoFiltroDeItem(
+  linhas: readonly LinhaFiltro[],
+  filtrado: ItemFiltro | null,
+): { valor: string; rotulo: string }[] {
+  const nomes = new Map(linhas.map((linha) => [linha.itemId, linha.itemNome]));
+  if (filtrado && !nomes.has(filtrado.id)) nomes.set(filtrado.id, filtrado.nome);
+  return [...nomes.entries()]
+    .map(([valor, rotulo]) => ({ valor, rotulo }))
+    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+}
+
+export type VazioDaLista = "mes" | "busca" | "item" | "filtro";
+
+/** Por que não há linha para mostrar. `texto` é o campo de busca e `q`, o do endereço. */
+export function vazioDaLista(entrada: {
+  linhas: readonly LinhaFiltro[];
+  visiveis: number;
+  texto: string;
+  q: string;
+  item: ItemFiltro | null;
+}): VazioDaLista | null {
+  const { linhas, visiveis, texto, q, item } = entrada;
+  if (visiveis > 0) return null;
+  if (texto.trim() !== "") return "busca";
+  if (linhas.length === 0 && q.trim() === "") return "mes";
+  if (item && linhas.length > 0 && !linhas.some((linha) => linha.itemId === item.id)) return "item";
+  return "filtro";
+}
+
 export function filtrarLancamentos<T extends LinhaFiltro>(
   linhas: readonly T[],
   q: string,

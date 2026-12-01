@@ -1,5 +1,5 @@
 import { listCartoesAtivos } from "@/application/cartoes";
-import { listItensAtivosParaLancamento } from "@/application/itens";
+import { buscarItemFiltrado, listItensAtivosParaLancamento } from "@/application/itens";
 import {
   competenciaAtual,
   listLancamentosCompetencia,
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function LancamentosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mes?: string }>;
+  searchParams: Promise<{ mes?: string; item?: string | string[] }>;
 }) {
   const { db, orcamento } = await requireSessionOrcamento();
   const sp = await searchParams;
@@ -24,6 +24,8 @@ export default async function LancamentosPage({
   const irmas = await listParcelasIrmas(db, orcamento.id, competencia);
   const itens = await listItensAtivosParaLancamento(db, orcamento.id);
   const cartoes = await listCartoesAtivos(db, orcamento.id);
+  const pedido = Array.isArray(sp.item) ? sp.item[0] : sp.item;
+  const itemFiltrado = await buscarItemFiltrado(db, orcamento.id, pedido);
 
   return (
     <LancamentosTela
@@ -48,6 +50,7 @@ export default async function LancamentosPage({
         cartaoFechamento: r.cartaoFechamento,
       }))}
       irmas={irmas}
+      itemFiltrado={itemFiltrado}
       itens={itens.map((i) => ({
         id: i.id,
         tipo: i.tipo,

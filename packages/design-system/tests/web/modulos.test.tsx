@@ -71,6 +71,8 @@ describe('CabecalhoTela e CartaoVazio (web)', () => {
     const { rerender } = render(<CartaoVazio titulo="Nenhum lançamento neste mês" frase="Registre cada gasto." />);
     expect(screen.queryByRole('button')).toBeNull();
     rerender(<CartaoVazio titulo="Nenhum lançamento neste mês" frase="Registre cada gasto." acao={{ rotulo: 'Registrar lançamento', onPress: () => undefined }} />);
-    expect(screen.getByRole('button', { name: 'Registrar lançamento' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Registrar lançamento' })).toHaveClass('mo-botao--primario');
+    rerender(<CartaoVazio titulo="Nenhum lançamento" frase="Limpe o filtro." acao={{ rotulo: 'Limpar filtro', variante: 'secundario', onPress: () => undefined }} />);
+    expect(screen.getByRole('button', { name: 'Limpar filtro' })).toHaveClass('mo-botao--secundario');
   });
 });

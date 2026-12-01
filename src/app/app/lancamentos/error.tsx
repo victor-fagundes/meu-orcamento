@@ -1,11 +1,11 @@
 "use client";
 
-import { EstadoErro } from "@meu-orcamento/design-system";
+import { ErroDoMes } from "@/components/erro-do-mes";
 
 export default function LancamentosError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main id="conteudo">
-      <EstadoErro mensagem="Não foi possível carregar o mês." onTentarNovamente={reset} />
+      <ErroDoMes reset={reset} />
     </main>
   );
 }

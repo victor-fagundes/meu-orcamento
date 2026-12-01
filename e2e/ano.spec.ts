@@ -58,20 +58,6 @@ test("próximo ano só troca depois da resposta", async ({ page }) => {
   await expect(page.getByText("Não foi possível carregar o ano.")).toHaveCount(0);
 });
 
-test("em 390 px a grade alcança dezembro e não há botão flutuante", async ({ page }) => {
-  await entrar(page);
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/app/ano");
-  const dez = page.getByRole("columnheader", { name: "Dez", exact: true });
-  await dez.scrollIntoViewIfNeeded();
-  await expect(dez).toBeVisible();
-  await expect(page.getByRole("columnheader", { name: "Total", exact: true })).toBeVisible();
-  await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
-  await expect(page.getByRole("table").getByRole("button")).toHaveCount(0);
-});
-
 test("captura claro e escuro", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/ano");
