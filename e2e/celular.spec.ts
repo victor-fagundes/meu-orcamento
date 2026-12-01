@@ -417,7 +417,7 @@ for (const width of [390, 719]) {
         await page.locator("#registrar").click();
         const p = dialogo(page, "Registrar lançamento");
         await expect.poll(() => porCima(botao(p, "Salvar"))).toBe(true);
-        expect(await porCima(botao(p, "Cancelar"))).toBe(true);
+        await expect.poll(() => porCima(botao(p, "Cancelar"))).toBe(true);
         await botao(p, "Cancelar").click();
         await botao(aviso, "Desfazer").click();
         await expect(linha(page, descricao)).toBeVisible();
