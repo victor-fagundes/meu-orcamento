@@ -1,6 +1,6 @@
 # 056 · Ano da compra sem ano na fatura em PDF
 
-Status: implemented (2026-12-01) · Ready (por ordem do PM), criada e conferida: 2026-11-30 · Depende de: 006, 052, 054, 055, 058 · Origem: GAP-018, D-15, D-20 · História: MO-902, MO-903 (PRD 5.13)
+Status: verified (PM, 2026-12-01) · Ready (por ordem do PM), criada e conferida: 2026-11-30 · Depende de: 006, 052, 054, 055, 058 · Origem: GAP-018, D-15, D-20 · História: MO-902, MO-903 (PRD 5.13)
 
 ## Objetivo
 Quem importa fatura só com dia e mês vê cada compra no ano certo, também na virada.
@@ -90,3 +90,4 @@ Nenhuma (D-20).
 Implementação, 2026-12-01: 785 de 785 testes de código; tipos e lint limpos; os 12 testes de navegador da 055, 056 e 058 passam; a rodada completa é a do PR. Telas conferidas em 1280 e 390 px, claro e escuro.
 Aprovado pelo PM no plano: no navegador (CA19), as 14 opções saem do mês atual, e o relógio de 30/01/2027 fica nos testes de código; além do CA8 da 052, o teste de duas compras na mesma linha (052, R2) confere dia e mês no lugar do ano do relógio.
 Não verificado: fatura real sem ano; aplicativo Android. Em 390 px, Valor e Status da prévia aparecem cortados (já era assim, 052).
+Verified (PM, 2026-12-01), depois de aprovar as capturas em 1280 e 390 px; PR 20 juntado na mesma data. Rodada do GitHub: passou, salvo uma queda de conexão na limpeza de um teste da 054, aceita pelo PM (GAP-029).
