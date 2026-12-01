@@ -13,15 +13,27 @@ const programa = (pacote, arquivo) =>
   path.join(path.dirname(createRequire(import.meta.url).resolve(`${pacote}/package.json`)), arquivo);
 
 const [tipo, ...extras] = process.argv.slice(2);
-const navegador = (config) => [
-  programa("@playwright/test", "cli.js"), "test", "-c", config,
-  ...(extras.length > 0 ? [...extras, "--pass-with-no-tests"] : []),
+// Cada grupo sobe o próprio servidor, antes de ele reiniciar por memória no meio de um teste (GAP-029).
+const GRUPOS = extras.length > 0 ? 1 : 4;
+const navegador = (nome, config, ...opcoes) => [
+  nome,
+  [
+    programa("@playwright/test", "cli.js"), "test", "-c", config, "--output", `test-results/${nome}`, ...opcoes,
+    ...(extras.length > 0 ? [...extras, "--pass-with-no-tests"] : []),
+  ],
 ];
+const comuns = () =>
+  Array.from({ length: GRUPOS }, (_, i) =>
+    navegador(`comuns-${i + 1}-de-${GRUPOS}`, "playwright.config.ts", "--shard", `${i + 1}/${GRUPOS}`),
+  );
 const TIPOS = {
   codigo: () => [["codigo", [programa("vitest", "vitest.mjs"), "run", ...extras]]],
   pg: () => [["pg", [programa("vitest", "vitest.mjs"), "run", "--config", "vitest.pg.config.ts", ...extras]]],
-  navegador: () =>
-    ["playwright.config.ts", "playwright.mes.config.ts", "playwright.sessao.config.ts"].map((config) => [config, navegador(config)]),
+  navegador: () => [
+    ...comuns(),
+    navegador("data-controlada", "playwright.mes.config.ts"),
+    navegador("sessao", "playwright.sessao.config.ts"),
+  ],
 };
 if (!Object.hasOwn(TIPOS, tipo)) throw new Error(`Tipo de teste inválido: ${tipo}`);
 
