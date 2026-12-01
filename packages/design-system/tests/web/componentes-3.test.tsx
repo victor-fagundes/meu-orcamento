@@ -52,6 +52,61 @@ describe('FormularioContainer (web)', () => {
     fireEvent.click(salvar);
     expect(onSalvar).not.toHaveBeenCalled();
   });
+
+  describe('pergunta dentro do formulário (051, R3)', () => {
+    const montar = (extra: { confirmarDesabilitado?: boolean; erro?: string } = {}) => {
+      const acoes = { form: vi.fn(), salvar: vi.fn(), cancelar: vi.fn(), confirmar: vi.fn() };
+      render(
+        <FormularioContainer
+          aberto
+          titulo="Editar lançamento"
+          textoSalvar="Salvar"
+          onCancelar={acoes.form}
+          onSalvar={acoes.salvar}
+          pergunta={{
+            titulo: 'Corrigir parcelamento',
+            descricao: 'Escolha o alcance da correção.',
+            textoConfirmar: 'Salvar',
+            confirmarDesabilitado: extra.confirmarDesabilitado,
+            erro: extra.erro,
+            onCancelar: acoes.cancelar,
+            onConfirmar: acoes.confirmar,
+            children: <label><input type="radio" name="a" /> Só esta parcela</label>,
+          }}
+        >
+          <input aria-label="Nome" defaultValue="Notebook" />
+        </FormularioContainer>,
+      );
+      return acoes;
+    };
+    it('toma o lugar dos campos sem desmontá-los', () => {
+      montar();
+      expect(screen.getByRole('dialog', { name: 'Corrigir parcelamento' })).toHaveTextContent('Escolha o alcance da correção.');
+      expect(screen.getByLabelText('Nome')).not.toBeVisible();
+      expect(screen.getByLabelText('Nome')).toHaveValue('Notebook');
+      expect(screen.getByLabelText('Só esta parcela')).toHaveFocus();
+    });
+    it('os botões são os da pergunta, e Salvar espera a escolha', () => {
+      const acoes = montar({ confirmarDesabilitado: true });
+      expect(screen.getAllByRole('button', { name: 'Salvar' })).toHaveLength(1);
+      expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+      expect(acoes.cancelar).toHaveBeenCalledTimes(1);
+      expect(acoes.form).not.toHaveBeenCalled();
+    });
+    it('Esc e toque fora fecham só a pergunta', () => {
+      const acoes = montar();
+      fireEvent.keyDown(window, { key: 'Escape' });
+      const fundo = screen.getByRole('dialog').parentElement;
+      if (fundo) fireEvent.click(fundo);
+      expect(acoes.cancelar).toHaveBeenCalledTimes(2);
+      expect(acoes.form).not.toHaveBeenCalled();
+    });
+    it('mostra a falha como alerta', () => {
+      montar({ erro: 'Não foi possível salvar.' });
+      expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível salvar.');
+    });
+  });
 });
 
 describe('NavegacaoPrincipal (web)', () => {

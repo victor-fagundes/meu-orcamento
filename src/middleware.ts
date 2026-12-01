@@ -31,13 +31,6 @@ export function middleware(request: NextRequest) {
     return marca ? apagarMarca(response) : response;
   }
 
-  if (pathname === "/app/ajustes") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/app/ajustes/categorias";
-    const response = NextResponse.redirect(url);
-    return session && !marca ? gravarMarca(response) : response;
-  }
-
   if (pathname.startsWith("/app") && session && !marca) return gravarMarca(NextResponse.next());
   return NextResponse.next();
 }

@@ -200,7 +200,6 @@ export function CategoriasTela({
         aberto={criar || renomear !== null}
         titulo={renomear ? "Renomear" : "Nova categoria"}
         textoSalvar="Salvar"
-        folhaNaEstreita
         onCancelar={fecharFormulario}
         onSalvar={() => {
           void salvar();

@@ -2,6 +2,7 @@
 :root {
   --font-family: var(--font-manrope), "Segoe UI", sans-serif;
   --md-brand-yellow: #FFE600;
+  --md-scrim: rgba(25, 28, 32, 0.32);
   --md-action: #0058BE;
   --md-on-action: #FFFFFF;
   --md-text: #191C20;
@@ -75,6 +76,18 @@
   --grid-columns-desktop: 12;
   --grid-margin-desktop: 40px;
   --grid-gutter-desktop: 24px;
+  --camada-conteudo: 0;
+  --camada-navegacao: 10;
+  --camada-menu: 20;
+  --camada-aviso: 30;
+  --camada-fundo: 40;
+  --camada-painel: 50;
+  --camada-dialogo: 60;
+  --camada-pular: 70;
+  --formulario-painel-largura: 460px;
+  --formulario-folha-altura: 0.9;
+  --formulario-puxador-largura: 32px;
+  --formulario-puxador-altura: 4px;
 }
 
 :root[data-theme="dark"] {

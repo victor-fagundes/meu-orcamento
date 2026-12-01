@@ -77,4 +77,51 @@ describe('foco do diálogo e do painel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(abrir).toHaveFocus();
   });
+
+  it('o foco inicial é o primeiro campo, não o primeiro botão', () => {
+    render(
+      <FormularioContainer aberto titulo="Plano" textoSalvar="Salvar" onCancelar={() => undefined} onSalvar={() => undefined}>
+        <button type="button">Copiar</button>
+        <input aria-label="Valor" />
+      </FormularioContainer>,
+    );
+    expect(screen.getByLabelText('Valor')).toHaveFocus();
+  });
+});
+
+describe('diálogo sobre formulário (051, R7)', () => {
+  function Pilha() {
+    const [form, setForm] = useState(true);
+    const [dialogo, setDialogo] = useState(false);
+    return (
+      <>
+        <FormularioContainer aberto={form} titulo="Editar" textoSalvar="Salvar" onCancelar={() => setForm(false)} onSalvar={() => undefined}>
+          <input aria-label="Nome" />
+          <button type="button" onClick={() => setDialogo(true)}>Excluir</button>
+        </FormularioContainer>
+        <Dialogo aberto={dialogo} titulo="Excluir?" descricao="Sai." textoCancelar="Não" textoConfirmar="Sim" tipoConfirmar="destrutivo" onCancelar={() => setDialogo(false)} onConfirmar={() => undefined} />
+      </>
+    );
+  }
+
+  it('Esc fecha só o de cima e devolve o foco a quem abriu', () => {
+    render(<Pilha />);
+    const excluir = screen.getByRole('button', { name: 'Excluir' });
+    excluir.focus();
+    fireEvent.click(excluir);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Excluir?' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Editar' })).toBeInTheDocument();
+    expect(excluir).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Tab circula só no de cima', () => {
+    render(<Pilha />);
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+    screen.getByRole('button', { name: 'Sim' }).focus();
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(screen.getByRole('button', { name: 'Não' })).toHaveFocus();
+  });
 });

@@ -13,6 +13,8 @@ type Entrada = {
   atual: (caminho: string, aba: string | null) => boolean;
 };
 
+const MENU = "/app/ajustes";
+
 const DIA_A_DIA: Entrada[] = [
   {
     rotulo: "Conta",
@@ -24,7 +26,9 @@ const DIA_A_DIA: Entrada[] = [
     rotulo: "Categorias e itens",
     href: "/app/ajustes/categorias",
     icone: "category",
-    atual: (caminho, aba) => caminho.startsWith("/app/ajustes/categorias") && aba !== "arquivados",
+    // No endereço do menu, a partir de 960 px, Categorias aparece ao lado (051, R6).
+    atual: (caminho, aba) =>
+      caminho === MENU || (caminho.startsWith("/app/ajustes/categorias") && aba !== "arquivados"),
   },
   {
     rotulo: "Cartões",
@@ -66,12 +70,6 @@ const DADOS: Entrada[] = [
     atual: (caminho) => caminho.startsWith("/app/ajustes/exportar"),
   },
   {
-    rotulo: "Simulador de competência",
-    href: "/app/ajustes/simulador",
-    icone: "event_available",
-    atual: (caminho) => caminho.startsWith("/app/ajustes/simulador"),
-  },
-  {
     rotulo: "Dados de exemplo",
     href: "/app/ajustes/exemplo",
     icone: "science",
@@ -83,15 +81,10 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const aba = useSearchParams().get("aba");
-  const [soMenu, setSoMenu] = useState(false);
   const [sair, setSair] = useState(false);
 
-  function abrir(href: string) {
-    setSoMenu(false);
-    router.push(href);
-  }
-
-  const classe = soMenu ? "mo-ajustes mo-ajustes--so-menu" : "mo-ajustes mo-ajustes--so-pagina";
+  const abrir = (href: string) => router.push(href);
+  const classe = pathname === MENU ? "mo-ajustes mo-ajustes--so-menu" : "mo-ajustes mo-ajustes--so-pagina";
 
   return (
     <div className={classe}>
@@ -110,7 +103,7 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
       </nav>
       <div className="mo-ajustes__pagina">
         <div className="mo-ajustes__voltar">
-          <Botao variante="texto" onPress={() => setSoMenu(true)}>
+          <Botao variante="texto" onPress={() => abrir(MENU)}>
             Voltar
           </Botao>
         </div>

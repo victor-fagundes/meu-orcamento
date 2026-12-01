@@ -23,7 +23,7 @@ body {
   position: fixed;
   top: var(--space-4);
   left: var(--space-4);
-  z-index: 3;
+  z-index: var(--camada-pular);
   width: auto;
   height: auto;
   padding: var(--space-2) var(--space-4);

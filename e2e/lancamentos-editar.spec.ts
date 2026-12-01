@@ -141,9 +141,10 @@ test("CA23: falha ao gravar deixa o painel aberto e os campos preenchidos", asyn
   const alcance = page.getByRole("dialog", { name: "Corrigir parcelamento" });
   await alcance.getByText("Esta e as próximas").click();
   await alcance.getByRole("button", { name: "Salvar" }).click();
-  await expect(
-    edicao(page).getByRole("alert").filter({ hasText: "Não foi possível salvar. Os campos continuam preenchidos." }),
-  ).toBeVisible();
+  // 051, R3: a falha mantém a pergunta aberta; Cancelar volta ao formulário preenchido.
+  await expect(alcance.getByRole("alert")).toHaveText("Não foi possível salvar. Os campos continuam preenchidos.");
+  await expect(alcance.getByLabel("Esta e as próximas")).toBeChecked();
+  await alcance.getByRole("button", { name: "Cancelar" }).click();
   await expect(edicao(page).getByLabel("Valor (R$)")).toHaveValue(/40,00/);
   await expect(edicao(page).getByLabel("Descrição")).toHaveValue(descricao);
 });

@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
+import CategoriasPage from "./categorias/page";
 
+export const dynamic = "force-dynamic";
+
+/** Menu de Ajustes. A partir de 960 px, com Categorias ao lado (051, R6). Endereço antigo com aba ou tipo vai a Categorias. */
 export default async function AjustesPage({
   searchParams,
 }: {
@@ -15,5 +19,6 @@ export default async function AjustesPage({
     }
   }
   const texto = query.toString();
-  redirect(texto ? `/app/ajustes/categorias?${texto}` : "/app/ajustes/categorias");
+  if (texto) redirect(`/app/ajustes/categorias?${texto}`);
+  return <CategoriasPage searchParams={searchParams} />;
 }

@@ -67,10 +67,10 @@ async function nadaGravado(page: Page, descricao: string): Promise<void> {
   for (const mes of MESES) expect(await doMes(page, mes, descricao)).toEqual([]);
 }
 
-/** Em 390 px a barra inferior cobre "Salvar" até a 051: aqui vai pelo teclado. */
+/** Em 390 px, toque de verdade: se algo cobre o botão, o teste falha (051). */
 async function salvar(page: Page): Promise<void> {
   const botao = painel(page).getByRole("button", { name: "Salvar" });
-  if ((page.viewportSize()?.width ?? 0) < 720) await botao.press("Enter");
+  if ((page.viewportSize()?.width ?? 0) < 720) await botao.tap();
   else await botao.click();
 }
 
@@ -114,7 +114,7 @@ test("CA2: cartão sem fechamento avisa e usa o mês da compra", async ({ page }
 
 for (const width of [1280, 390]) {
   test.describe(`${width} px`, () => {
-    test.use({ viewport: { width, height: 900 } });
+    test.use({ viewport: { width, height: 900 }, hasTouch: width < 720 });
 
     test("CA18: registrar começando na 4 de 10", async ({ page }) => {
       const descricao = await preencher(page, { valor: "1000,00", parcelas: "10", inicial: "4" });
