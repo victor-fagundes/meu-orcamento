@@ -1,6 +1,6 @@
 # 051 · Celular utilizável (lote 1 da correção visual)
 
-Status: implemented (2026-11-30) · Ready: PM, 2026-11-29 · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 042, 043, 044, 045, 047, 048 · Origem: auditoria visual, lote 1 (G2, G3, G6, G11, Resumo R16, Ajustes AJ1)
+Status: verified (PM, 2026-11-30, testada pelo PM no celular, em produção, roteiro de 6 passos) · Ready: PM, 2026-11-29 · Criada: 2026-11-29 · Revisada após 2ª conferência: 2026-11-29 · Depende de: 042, 043, 044, 045, 047, 048 · Origem: auditoria visual, lote 1 (G2, G3, G6, G11, Resumo R16, Ajustes AJ1)
 
 ## Objetivo
 No celular, hoje não dá para salvar nada: a barra inferior cobre os botões. Esta spec faz o site funcionar abaixo de 720 px: formulários e diálogos acima da navegação, formulários como folha de baixo, aviso de "Desfazer" visível, nenhuma página mais larga que a tela e Ajustes pelo menu.
@@ -66,5 +66,5 @@ Nenhuma.
 
 ## Verificação
 Testes Playwright no projeto. Capturas lado a lado, artboard e site, em 390 e 1280 px, vão para `auditoria-visual/lote-1/` (fora do git). O PM confere e testa no próprio celular antes de `verified`. A regra de tela (`packages/design-system/CLAUDE.md`) já prevê folha abaixo de 720 px.
-CA1 a CA11 passam nos testes (30/11/2026). Capturas aprovadas pelo PM (30/11/2026). Falta: teste do PM no celular, em produção.
-Preenchido pelo PM: data e resultado.
+CA1 a CA11 passam nos testes (30/11/2026). Capturas aprovadas pelo PM (30/11/2026).
+Verified (PM, 30/11/2026): testada pelo PM no celular, em produção, roteiro de 6 passos.

@@ -1,6 +1,6 @@
 # 060 · Compra parcelada em andamento (começa na parcela N)
 
-Status: implemented (2026-11-30) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 006, 007, 045, 054, 055, 057 · Origem: GAP-023, D-22 · História: MO-303 (PRD 5.5, 5.7, 5.8)
+Status: verified (PM, 2026-11-30, testada pelo PM no celular, em produção, roteiro de 6 passos) · Ready: PM, 2026-11-30 · Criada: 2026-11-30 · Conferida: 2026-11-30 · Depende de: 006, 007, 045, 054, 055, 057 · Origem: GAP-023, D-22 · História: MO-303 (PRD 5.5, 5.7, 5.8)
 
 ## Objetivo
 A pessoa lança à mão uma compra no cartão que já vinha sendo paga (ex.: parcela 4 de 10), sem criar as parcelas que já passaram.
@@ -71,4 +71,4 @@ Escolher o mês na mão; informar o valor da parcela; mudar k ou N depois de gra
 Nenhuma. Respondidas em 30/11/2026 (D-22).
 
 ## Verificação
-Preenchido pelo PM: data e resultado. CA18 passou em 390 px, por toque, com a 051. Falta: teste do PM no celular, em produção.
+Verified: ver o status.
