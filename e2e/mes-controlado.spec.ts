@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-/** 053, CA8 e CA14. Roda com `playwright.mes.config.ts`, que controla o relógio e a falha de leitura do servidor. */
+/** 053, CA8 e CA14, e a grade do Ano. Roda com `playwright.mes.config.ts`, que controla o relógio e a falha de leitura do servidor. */
 test.describe.configure({ mode: "serial", timeout: 150_000 });
 
 const HOJE = new Date("2027-03-15T15:00:00Z");
@@ -81,5 +81,30 @@ for (const width of [390, 1280]) {
       await expect(titulo(page)).toHaveText(`${nome} · dezembro de 2099`);
       escrever("FALHA_DE_TESTE", "2099-12");
     }
+  });
+}
+
+for (const [dia, dezembro] of [
+  ["2027-03-15", "Dez"],
+  ["2027-12-15", "Dez mês atual"],
+] as const) {
+  test(`Ano: em 390 px a grade alcança dezembro e não há botão flutuante, em ${dia}`, async ({ page }) => {
+    const hoje = new Date(`${dia}T15:00:00Z`);
+    escrever("RELOGIO_DE_TESTE", String(hoje.getTime() - Date.now()));
+    await page.waitForTimeout(300);
+    await page.clock.setFixedTime(hoje);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await criarConta(page);
+    const exemplo = await page.request.post("/api/v1/catalogo/exemplo");
+    expect(exemplo.ok()).toBeTruthy();
+    await page.goto("/app/ano");
+    const dez = page.getByRole("columnheader", { name: dezembro, exact: true });
+    await dez.scrollIntoViewIfNeeded();
+    await expect(dez).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Total", exact: true })).toBeVisible();
+    await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
+    await expect(page.getByRole("table").getByRole("button")).toHaveCount(0);
   });
 }
