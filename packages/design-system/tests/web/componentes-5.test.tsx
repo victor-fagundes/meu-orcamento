@@ -147,4 +147,12 @@ describe('ShellApp', () => {
     expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ajustes' })).toHaveAttribute('aria-current', 'page');
   });
+  it('quebra o cabeçalho só quando pedido (053, R5)', () => {
+    const props = { abas: [], ativa: '', onNavegar: () => undefined, cabecalho: 'Título', children: null };
+    const { container, rerender } = render(<ShellApp {...props} />);
+    const cabecalho = () => container.querySelector('.mo-shell__cabecalho');
+    expect(cabecalho()?.className).toBe('mo-shell__cabecalho');
+    rerender(<ShellApp {...props} quebraCabecalho />);
+    expect(cabecalho()).toHaveClass('mo-shell__cabecalho--quebra');
+  });
 });

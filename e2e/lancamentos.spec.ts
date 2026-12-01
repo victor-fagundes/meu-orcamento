@@ -28,7 +28,6 @@ async function registrarVista(page: Page, descricao: string) {
 }
 
 test("setas de mês no cabeçalho", async ({ page }) => {
-  test.skip(true, "aguarda a spec 053 (setas de mês)");
   await entrar(page);
   await page.goto("/app/lancamentos?mes=2026-11");
   await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(1);

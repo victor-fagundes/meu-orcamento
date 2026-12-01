@@ -51,12 +51,12 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
           }
           router.push(destino.endereco);
         }}
+        quebraCabecalho={ativa === "orcamento" || ativa === "lancamentos"}
         cabecalho={
           ativa === "ano" || ativa === "ajustes" ? null : (
             <>
               <CabecalhoTela
                 titulo={area?.rotulo ?? ""}
-                mostrarSetas={ativa === "resumo"}
                 navegacaoMes={
                   mes && area
                     ? {

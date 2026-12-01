@@ -69,6 +69,21 @@ export async function listItensAtivosParaLancamento(db: Db, orcamentoId: string)
   return rows.filter((r) => isItemAtivoParaLancamento(r.arquivado));
 }
 
+/** Nome do item pedido no endereço, inclusive arquivado. De outra conta, é como se não existisse (053, R4). */
+export async function buscarItemFiltrado(
+  db: Db,
+  orcamentoId: string,
+  itemId: string | undefined,
+): Promise<{ id: string; nome: string } | null> {
+  if (!itemId) return null;
+  const [item] = await db
+    .select({ id: itens.id, nome: itens.nome })
+    .from(itens)
+    .where(and(eq(itens.id, itemId), eq(itens.orcamentoId, orcamentoId)))
+    .limit(1);
+  return item ?? null;
+}
+
 export async function listGruposDoTipo(
   db: Db,
   orcamentoId: string,

@@ -28,6 +28,8 @@ import type { LancamentoRow } from "@/domain/edit-lancamento";
 import { buildLancamentoDraft, ERRO_PARCELA_ZERADA, ERRO_PARCELAS, erroParcelaInicial } from "@/domain/lancamentos";
 import {
   filtrarLancamentos,
+  itemDoFiltro,
+  opcoesDoFiltroDeItem,
   textoData,
   textoFaturaSe,
   textoMes,
@@ -35,6 +37,8 @@ import {
   textoParcela,
   textoPrevia,
   textoValor,
+  vazioDaLista,
+  type ItemFiltro,
 } from "@/domain/lancamentos-lista";
 
 const CHAVE_OCULTAR = "mo-ocultar-valores";
@@ -117,6 +121,7 @@ export type LancamentosTelaProps = {
   competencia: string;
   linhas: LinhaTela[];
   irmas: LancamentoRow[];
+  itemFiltrado: ItemFiltro | null;
   itens: ItemTela[];
   cartoes: CartaoTela[];
 };
@@ -233,12 +238,13 @@ function pagamentoDaLinha(meio: string): PagamentoForm {
   return "deb";
 }
 
-export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: LancamentosTelaProps) {
+export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, itens, cartoes }: LancamentosTelaProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  const itemFiltro = params.get("item") ?? "";
+  const itemAtivo = itemDoFiltro(linhas, params.get("item") ?? "", itemFiltrado);
+  const itemFiltro = itemAtivo?.id ?? "";
   const pagamentoFiltro = params.get("pagamento") ?? "";
   const [textoBusca, setTextoBusca] = useState(q);
 
@@ -306,6 +312,11 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     }
     const texto = proximo.toString();
     router.replace(texto ? `${pathname}?${texto}` : pathname);
+  }
+
+  function limparItem() {
+    escreverQuery({ item: "" });
+    document.getElementById("filtro-item")?.focus();
   }
 
   function mostrarSalvo() {
@@ -484,12 +495,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
   }
 
   const visiveis = filtrarLancamentos(linhas, textoBusca, itemFiltro, pagamentoFiltro);
-  const mesVazio = linhas.length === 0 && textoBusca.trim() === "" && q.trim() === "";
-  const buscaVazia = textoBusca.trim() !== "" && visiveis.length === 0;
-  const filtroVazio = !mesVazio && textoBusca.trim() === "" && visiveis.length === 0;
-  const itensFiltro = [...new Map(linhas.map((linha) => [linha.itemId, linha.itemNome])).entries()]
-    .map(([valorOpcao, rotulo]) => ({ valor: valorOpcao, rotulo }))
-    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+  const vazio = vazioDaLista({ linhas, visiveis: visiveis.length, texto: textoBusca, q, item: itemAtivo });
+  const itensFiltro = opcoesDoFiltroDeItem(linhas, itemAtivo);
 
   const itemSelecionado = itensForm.find((item) => item.id === itemId) ?? null;
   const cartaoSelecionado = cartoesForm.find((cartao) => cartao.id === cartaoId) ?? null;
@@ -531,7 +538,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
         </button>
       </AcoesNoCabecalho>
 
-      {mesVazio ? (
+      {vazio === "mes" ? (
         <CartaoVazio
           titulo={`Nenhum lançamento em ${textoMes(competencia)}`}
           frase="Registre cada gasto ou receita para acompanhar o que já foi usado no mês."
@@ -595,13 +602,20 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
             onSelecionar={abrirEdicao}
           />
         ) : null}
-        {buscaVazia ? (
+        {vazio === "busca" ? (
           <>
             <p>{`Nenhum resultado para "${textoBusca.trim()}"`}</p>
             <p>Confira a descrição ou limpe a busca para ver todos os lançamentos.</p>
           </>
         ) : null}
-        {filtroVazio ? <p>Nenhum lançamento com esses filtros.</p> : null}
+        {vazio === "item" && itemAtivo ? (
+          <CartaoVazio
+            titulo={`Nenhum lançamento de ${itemAtivo.nome} neste mês.`}
+            frase="Limpe o filtro de item para ver os outros lançamentos."
+            acao={{ rotulo: "Limpar filtro", variante: "secundario", onPress: limparItem }}
+          />
+        ) : null}
+        {vazio === "filtro" ? <p>Nenhum lançamento com esses filtros.</p> : null}
       </div>
 
       <FormularioContainer

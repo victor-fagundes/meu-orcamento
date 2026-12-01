@@ -7,7 +7,7 @@ export function CartaoVazio({ titulo, frase, acao }: CartaoVazioProps) {
     <section className="mo-cartao-vazio">
       <h2 className="mo-cartao-vazio__titulo">{titulo}</h2>
       <p className="mo-cartao-vazio__frase">{frase}</p>
-      {acao ? <Botao variante="primario" onPress={acao.onPress}>{acao.rotulo}</Botao> : null}
+      {acao ? <Botao variante={acao.variante ?? 'primario'} onPress={acao.onPress}>{acao.rotulo}</Botao> : null}
     </section>
   );
 }

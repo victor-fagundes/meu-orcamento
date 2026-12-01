@@ -14,7 +14,7 @@ function conteudo(page: Page) {
   return page.locator("main#conteudo");
 }
 
-test("Fixas marcada, categorias fechadas e sem setas na página", async ({ page }) => {
+test("Fixas marcada, categorias fechadas e setas no cabeçalho", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/orcamento");
   const grupo = page.getByRole("group", { name: "Tipo" });
@@ -28,7 +28,8 @@ test("Fixas marcada, categorias fechadas e sem setas na página", async ({ page 
   }
   await expect(conteudo(page).getByRole("button", { name: "Mês anterior" })).toHaveCount(0);
   await expect(conteudo(page).getByRole("button", { name: "Próximo mês" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Próximo mês" })).toHaveCount(1);
 });
 
 test("criar categoria e item no tipo, cancelar não grava", async ({ page }) => {

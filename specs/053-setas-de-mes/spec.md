@@ -1,6 +1,6 @@
 # 053 · Setas de mês em Orçamento e Lançamentos
 
-Status: ready · Ready: PM, 2026-11-30 · Criada e conferida: 2026-11-30 · Depende de: 042, 043, 044, 045, 051, 059 · Origem: GAP-020, D-12, D-23 · Histórias: MO-304 e MO-401
+Status: implemented (2026-12-01, aguarda a revisão do PM) · Ready: PM, 2026-11-30 · Criada e conferida: 2026-11-30 · Depende de: 042, 043, 044, 045, 051, 059 · Origem: GAP-020, D-12, D-23 · Histórias: MO-304 e MO-401
 
 ## Objetivo
 Trocar de mês sem sair do Orçamento ou de Lançamentos. A 042, a 044 e a 045 pedem as setas, mas hoje elas só existem no Resumo.
@@ -41,6 +41,7 @@ Testes Playwright em 390 e 1280 px, salvo onde dito. Valores em centavos no banc
 - Diferenças intencionais:
   - Em 1280 px, os artboards de Orçamento e Lançamentos não desenham setas; elas vêm do Resumo (D-12).
   - Em 390 px, o artboard tem "‹ novembro de 2026 ›" centralizado, sem o nome da tela, e botão flutuante. Aqui ficam o título atual e o botão no topo (042). O mês centralizado é do lote 3 (G20), para as três telas juntas.
+  - Em Lançamentos, de 720 a 959 px, a tabela rola dentro da própria área, como já fazia abaixo de 720 px (051). Sem isso, em 720 px a página passava da tela, também antes desta spec (CA10).
   - Setas de 36 px, como no Resumo; o alvo de 48 px é do lote 5 (G21).
 
 ## Substitui
@@ -54,3 +55,4 @@ Nenhuma. Respondidas pelo PM em 30/11/2026 (D-23).
 
 ## Verificação
 Preenchido pelo PM: data e resultado. Capturas em 390 e 1280 px, artboard e site lado a lado, para o PM aprovar.
+Implementação (2026-12-01): CA1 a CA17 passam nos testes. Rodada completa de navegador: 153 passam, 4 falham, 4 não rodam; sozinhos, Ajustes e setas passam inteiros, e o Ano falha só em "em 390 px a grade alcança dezembro", que falha igual na main. Resumo: 12 capturas idênticas antes e depois (CA16). Capturas em `auditoria-visual/spec-053/` (fora do git), aguardam o PM.

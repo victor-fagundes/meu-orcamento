@@ -33,7 +33,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 052, a 054, a 
 - **Ajustes:** grupo Dia a dia (Conta, Categorias e itens, Cartões, Limites de alerta, Itens arquivados) e grupo Dados e arquivos (Importar planilha, Importar fatura, Exportar, Dados de exemplo). Simulador de competência fora do menu. `/app/ajustes` mostra só o menu abaixo de 960 px; a partir daí, o menu e Categorias. Excluir conta e Sair da conta no fim, só no menu. Sair sempre com confirmação. Categorias fica dentro de Ajustes. [047, D-12]
 - **Cartões:** desativado pode ser reativado pela lista de inativos. [D-12]
 - **Entrada:** Entrar, Criar conta, Esqueci a senha, sessão expirada (com o e-mail já preenchido). Duas colunas a partir de 960 px. [048, D-12, D-13]
-- **Mês:** setas "Mês anterior" e "Próximo mês" em Resumo, Orçamento e Lançamentos; hoje só no Resumo, voltam na spec 053. No Resumo, filtro de pagamento mostra "—" no disponível e no planejado. [042, 043, 045, D-12]
+- **Mês:** setas "Mês anterior" e "Próximo mês" em Resumo, Orçamento e Lançamentos; trocar de mês mantém tipo e filtros. Em Lançamentos, item filtrado sem lançamento no mês diz o motivo e oferece "Limpar filtro". [053, D-23] No Resumo, filtro de pagamento mostra "—" no disponível e no planejado. [042, 043, 045, D-12]
 - **Tema:** Claro (padrão), Escuro ou Sistema, guardado no navegador. O escuro é proposta, a validar depois do claro. [047, D-13]
 
 ## Alertas
@@ -63,5 +63,5 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 052, a 054, a 
 - Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Lote 1 (051) verified em 30 nov. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
 - Specs 052, 054, 055 e 058 verified com fatura real do Inter (30 nov).
 - Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056 ready, depois da 053; a fatura do Inter traz o ano (D-20).
-- Ordem: 053, 056, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
+- Ordem: 053 (implemented), mês atual no horário de Brasília (GAP-040), 056, 026, lote 2, Vai sobrar/Vai faltar, lotes 3 a 8, app.
 - Prévia da Vercel sem banco (GAP-011).

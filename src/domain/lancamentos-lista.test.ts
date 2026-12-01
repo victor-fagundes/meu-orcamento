@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { buildLancamentoDraft } from "@/domain/lancamentos";
 import {
   filtrarLancamentos,
+  itemDoFiltro,
+  opcoesDoFiltroDeItem,
   textoFatura,
   textoFaturaSe,
   textoParcela,
   textoPrevia,
+  vazioDaLista,
   type LinhaFiltro,
 } from "@/domain/lancamentos-lista";
 
@@ -48,6 +51,41 @@ describe("filtrarLancamentos", () => {
     expect(filtrarLancamentos(LINHAS, "", "abc", "cartao").map((linha) => linha.id)).toEqual(["3"]);
     expect(filtrarLancamentos(LINHAS, "", "", "cartao").map((linha) => linha.id)).toEqual(["3", "5"]);
     expect(filtrarLancamentos(LINHAS, "", "", "deb").map((linha) => linha.id)).toEqual(["1", "4"]);
+  });
+});
+
+describe("filtro de item (053, R4)", () => {
+  const mercado = { id: "mercado", nome: "Mercado" };
+
+  it("usa o nome da linha do mês ou o da conta quando o mês não tem o item", () => {
+    expect(itemDoFiltro(LINHAS, "abc", null)).toEqual({ id: "abc", nome: "Eletrônicos" });
+    expect(itemDoFiltro(LINHAS, "mercado", mercado)).toEqual(mercado);
+  });
+
+  it("ignora vazio, inexistente e de outra conta", () => {
+    expect(itemDoFiltro(LINHAS, "", mercado)).toBeNull();
+    expect(itemDoFiltro(LINHAS, "alheio", null)).toBeNull();
+    expect(itemDoFiltro(LINHAS, "alheio", mercado)).toBeNull();
+  });
+
+  it("acrescenta o item filtrado às opções, na ordem alfabética e sem repetir", () => {
+    expect(opcoesDoFiltroDeItem(LINHAS, mercado).map((opcao) => opcao.rotulo)).toEqual([
+      "açúcar", "Combustível", "Eletrônicos", "Mercado", "Transporte",
+    ]);
+    expect(opcoesDoFiltroDeItem(LINHAS, { id: "abc", nome: "Eletrônicos" })).toHaveLength(4);
+    expect(opcoesDoFiltroDeItem(LINHAS, null)).toHaveLength(4);
+  });
+
+  it("diz por que a lista está vazia", () => {
+    const vazio = (entrada: Partial<Parameters<typeof vazioDaLista>[0]>) =>
+      vazioDaLista({ linhas: LINHAS, visiveis: 0, texto: "", q: "", item: null, ...entrada });
+    expect(vazio({ visiveis: 1, item: mercado })).toBeNull();
+    expect(vazio({ item: mercado })).toBe("item");
+    expect(vazio({ item: mercado, texto: "uber" })).toBe("busca");
+    expect(vazio({ item: { id: "abc", nome: "Eletrônicos" } })).toBe("filtro");
+    expect(vazio({ item: null })).toBe("filtro");
+    expect(vazio({ linhas: [], item: mercado })).toBe("mes");
+    expect(vazio({ linhas: [], texto: "uber", q: "uber", item: mercado })).toBe("busca");
   });
 });
 

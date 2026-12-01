@@ -86,20 +86,17 @@ test("Ajustes continua a única aba marcada", async ({ page }) => {
   }
 });
 
-test("título sem mês, sem flutuante, e Sair", async ({ page }) => {
+test("setas só nas telas com mês, sem flutuante, e Sair", async ({ page }) => {
   await entrar(page);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     for (const [nome, endereco] of AREAS) {
       await abrir(page, endereco);
-      if (nome === "Resumo") {
+      if (nome === "Resumo" || nome === "Orçamento" || nome === "Lançamentos") {
         await expect(page.locator(".mo-cabecalho__titulo")).toContainText(nome);
         await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(1);
         await expect(page.getByRole("button", { name: "Próximo mês" })).toHaveCount(1);
-      } else if (nome === "Orçamento" || nome === "Lançamentos") {
-        await expect(page.locator(".mo-cabecalho__titulo")).toContainText(nome);
-        await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Próximo mês" })).toHaveCount(0);
+        await expect(page.locator("main#conteudo").getByRole("button", { name: /Mês anterior|Próximo mês/ })).toHaveCount(0);
       } else if (nome === "Ano") {
         await expect(page.locator(".mo-cabecalho__titulo")).toHaveCount(0);
         await expect(page.getByRole("heading", { name: /^Ano/ })).toBeVisible();
