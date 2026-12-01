@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Botao, LinhaAjuste } from "@meu-orcamento/design-system";
 import type { IconName } from "@meu-orcamento/design-system";
@@ -12,6 +12,8 @@ type Entrada = {
   icone: IconName;
   atual: (caminho: string, aba: string | null) => boolean;
 };
+
+const MENU = "/app/ajustes";
 
 const DIA_A_DIA: Entrada[] = [
   {
@@ -66,12 +68,6 @@ const DADOS: Entrada[] = [
     atual: (caminho) => caminho.startsWith("/app/ajustes/exportar"),
   },
   {
-    rotulo: "Simulador de competência",
-    href: "/app/ajustes/simulador",
-    icone: "event_available",
-    atual: (caminho) => caminho.startsWith("/app/ajustes/simulador"),
-  },
-  {
     rotulo: "Dados de exemplo",
     href: "/app/ajustes/exemplo",
     icone: "science",
@@ -83,22 +79,29 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const aba = useSearchParams().get("aba");
-  const [soMenu, setSoMenu] = useState(false);
   const [sair, setSair] = useState(false);
+  // No endereço do menu, Categorias só aparece ao lado a partir de 960 px (051, R6).
+  const [aoLado, setAoLado] = useState(false);
 
-  function abrir(href: string) {
-    setSoMenu(false);
-    router.push(href);
-  }
+  useEffect(() => {
+    const larga = window.matchMedia("(min-width: 960px)");
+    const medir = () => setAoLado(larga.matches);
+    medir();
+    larga.addEventListener("change", medir);
+    return () => larga.removeEventListener("change", medir);
+  }, []);
 
-  const classe = soMenu ? "mo-ajustes mo-ajustes--so-menu" : "mo-ajustes mo-ajustes--so-pagina";
+  const caminho = pathname === MENU && aoLado ? `${MENU}/categorias` : pathname;
+
+  const abrir = (href: string) => router.push(href);
+  const classe = pathname === MENU ? "mo-ajustes mo-ajustes--so-menu" : "mo-ajustes mo-ajustes--so-pagina";
 
   return (
     <div className={classe}>
       <nav className="mo-ajustes__menu" aria-label="Ajustes">
         <p className="mo-ajustes__titulo">Ajustes</p>
-        <Grupo titulo="Dia a dia" entradas={DIA_A_DIA} caminho={pathname} aba={aba} onAbrir={abrir} />
-        <Grupo titulo="Dados e arquivos" entradas={DADOS} caminho={pathname} aba={aba} onAbrir={abrir} />
+        <Grupo titulo="Dia a dia" entradas={DIA_A_DIA} caminho={caminho} aba={aba} onAbrir={abrir} />
+        <Grupo titulo="Dados e arquivos" entradas={DADOS} caminho={caminho} aba={aba} onAbrir={abrir} />
         <LinhaAjuste
           icone="delete"
           rotulo="Excluir conta"
@@ -110,7 +113,7 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
       </nav>
       <div className="mo-ajustes__pagina">
         <div className="mo-ajustes__voltar">
-          <Botao variante="texto" onPress={() => setSoMenu(true)}>
+          <Botao variante="texto" onPress={() => abrir(MENU)}>
             Voltar
           </Botao>
         </div>

@@ -11,6 +11,7 @@ export { Dialogo } from './web/dialogo.tsx';
 export { Fab } from './web/fab.tsx';
 export { Select } from './web/select.tsx';
 export { FormularioContainer } from './web/formulario-container.tsx';
+export { historicoAssentado } from './web/historico.ts';
 export { NavegacaoPrincipal } from './web/navegacao-principal.tsx';
 export { ThemeProvider, useTema, type TemaEfetivo } from './web/tema.tsx';
 export { Icone } from './web/icone.tsx';

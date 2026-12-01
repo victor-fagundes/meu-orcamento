@@ -11,7 +11,6 @@ const MENU = [
   "Importar planilha",
   "Importar fatura",
   "Exportar",
-  "Simulador de competência",
   "Dados de exemplo",
   "Excluir conta",
   "Sair da conta",
@@ -44,7 +43,7 @@ test("menu, aba e saída só no diálogo", async ({ page }) => {
   await expect(menu.getByRole("button")).toHaveText(MENU.map((nome) => new RegExp(`^${nome}`)));
   await expect(menu.getByRole("button", { name: "Importar planilha" })).toBeVisible();
   await expect(menu.getByRole("button", { name: "Importar fatura" })).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Simulador de competência" })).toBeVisible();
+  await expect(menu.getByRole("button", { name: /Simulador/ })).toHaveCount(0);
   const principal = page.getByRole("navigation", { name: "Principal" });
   await expect(principal.locator('[aria-current="page"]')).toHaveCount(1);
   await expect(principal.getByRole("button", { name: "Ajustes" })).toHaveAttribute("aria-current", "page");
@@ -53,17 +52,57 @@ test("menu, aba e saída só no diálogo", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Categorias e itens" })).toBeVisible();
   await expect(page.locator(".mo-fab")).toHaveCount(0);
 
-  await page.setViewportSize({ width: 390, height: 800 });
+});
+
+test("051 CA8: só o menu abaixo de 960 px; menu e Categorias a partir daí", async ({ page }) => {
+  await entrar(page);
+  const menu = page.getByRole("navigation", { name: "Ajustes" });
+  const categorias = page.getByRole("heading", { name: "Categorias e itens" });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await abrir(page, "/app/ajustes");
-  await expect(page.getByRole("heading", { name: "Categorias e itens" })).toBeVisible();
-  await page.getByRole("button", { name: "Voltar" }).click();
-  await expect(page.getByRole("heading", { name: "Categorias e itens" })).toBeHidden();
-  await menu.getByRole("button", { name: "Conta", exact: true }).click();
-  await expect(page).toHaveURL(/\/app\/ajustes\/conta/, { timeout: 20_000 });
-  await expect(page.getByRole("heading", { name: "Conta" })).toBeVisible();
-  await page.getByRole("button", { name: "Voltar" }).click();
-  await expect(page.getByRole("heading", { name: "Conta" })).toBeHidden();
-  await expect(menu.getByRole("button", { name: "Categorias e itens" })).toBeVisible();
+  for (const [largura, comCategorias] of [[719, false], [720, false], [959, false], [960, true]] as const) {
+    await page.setViewportSize({ width: largura, height: 800 });
+    await expect(page).toHaveURL(/\/app\/ajustes$/);
+    await expect(menu).toBeVisible();
+    await expect(categorias).toBeVisible({ visible: comCategorias });
+    // A marca de página atual só vale quando Categorias está na tela.
+    await expect(menu.locator('[aria-current="page"]')).toHaveCount(comCategorias ? 1 : 0);
+    await expect(page.getByRole("button", { name: "Voltar" })).toBeHidden();
+    await expect(menu.getByRole("button", { name: /Simulador/ })).toHaveCount(0);
+  }
+  const [m, c] = [await menu.boundingBox(), await categorias.boundingBox()];
+  expect(c!.x).toBeGreaterThanOrEqual(m!.x + m!.width);
+
+  for (const largura of [390, 719, 959]) {
+    await page.setViewportSize({ width: largura, height: 800 });
+    await abrir(page, "/app/ajustes");
+    await menu.getByRole("button", { name: "Conta", exact: true }).click();
+    await expect(page).toHaveURL(/\/app\/ajustes\/conta$/, { timeout: 20_000 });
+    const conta = page.getByRole("heading", { name: "Conta", exact: true });
+    await expect(conta).toBeVisible();
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Ajustes" })).toHaveAttribute("aria-current", "page");
+    await page.reload();
+    await expect(conta).toBeVisible();
+    await page.getByRole("button", { name: "Voltar" }).click();
+    await expect(menu).toBeVisible();
+    await expect(conta).toBeHidden();
+    await menu.getByRole("button", { name: "Conta", exact: true }).click();
+    await expect(conta).toBeVisible();
+    await page.goBack();
+    await expect(menu).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/ajustes$/);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "tests/visual/out/051-ca8-menu-390-claro.png", style: "nextjs-portal { display: none }" });
+  await abrir(page, "/app/ajustes/simulador");
+  await expect(page).toHaveURL(/\/app\/ajustes$/);
+  await expect(menu).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(categorias).toBeVisible();
+  await page.screenshot({ path: "tests/visual/out/051-ca8-menu-1280-claro.png", style: "nextjs-portal { display: none }" });
+  await abrir(page, "/app/ajustes?aba=arquivados");
+  await expect(page).toHaveURL(/\/app\/ajustes\/categorias\?aba=arquivados$/);
 });
 
 test("vencimento 32 não grava e o formulário continua aberto", async ({ page }) => {

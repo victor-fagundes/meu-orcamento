@@ -13,6 +13,7 @@ import {
   GrupoComMedidor,
   LinhaItem,
   Switch,
+  historicoAssentado,
 } from "@meu-orcamento/design-system";
 import { arquivarItemAction, criarItemAction } from "@/app/actions/itens";
 import { copiarAnoAction, salvarPlanoAction } from "@/app/actions/plano";
@@ -148,11 +149,6 @@ export function OrcamentoTela({
     gravado !== null && gravado.id === planoId && gravado.ano === ano ? gravado.plano : (itemPlano?.plano ?? []);
 
   function fecharPainel() {
-    // Com a pergunta aberta, Esc fecha só a pergunta: o painel também ouve a tecla.
-    if (confirmarCopia) {
-      setConfirmarCopia(false);
-      return;
-    }
     setPainel(null);
     setAvisoPlano(null);
     setErro("");
@@ -174,6 +170,8 @@ export function OrcamentoTela({
     }
     const aberta = abertas.includes(categoria.nome) ? abertas : [...abertas, categoria.nome];
     fecharPainel();
+    // O passo do formulário sai do histórico antes de ir para o endereço com a categoria aberta.
+    await historicoAssentado();
     const params = new URLSearchParams();
     params.set("mes", competencia);
     params.set("tipo", tipo);
@@ -370,7 +368,6 @@ export function OrcamentoTela({
           )}
         </div>
         <FormularioContainer
-          encaixado
           aberto={painel === "plano" && itemPlano !== null}
           titulo={itemPlano?.nome ?? "Plano"}
           textoSalvar="Salvar plano"

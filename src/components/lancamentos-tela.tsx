@@ -290,22 +290,11 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     destino.focus();
   }, [painel, linhas]);
 
-  useEffect(() => {
-    if (!painel) return undefined;
-    const aoVoltar = () => {
-      setDialogo(null);
-      setPainel(null);
-    };
-    window.addEventListener("popstate", aoVoltar);
-    return () => window.removeEventListener("popstate", aoVoltar);
-  }, [painel]);
-
   const linhaEdit = painel?.modo === "editar" ? linhas.find((linha) => linha.id === painel.id) ?? null : null;
   const novo = painel?.modo === "novo";
   const itensForm = itensComALinha(itens, novo ? null : linhaEdit);
   const cartoesForm = cartoesComALinha(cartoes, novo ? null : linhaEdit);
   const grupo = linhaEdit ? grupoDa(linhaEdit, irmas) : [];
-  const formularioAberto = painel !== null && dialogo === null;
 
   function escreverQuery(parcial: Partial<Record<"q" | "item" | "pagamento", string>>) {
     const proximo = new URLSearchParams(params.toString());
@@ -425,8 +414,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
     });
     setGravando(false);
     if (!res.ok) {
+      // Com a pergunta aberta, ela fica: a pessoa tenta de novo sem escolher outra vez (051, R3).
       setErros({ acao: "Não foi possível salvar. Os campos continuam preenchidos." });
-      setDialogo(null);
       return;
     }
     focoPendente.current = res.competencia === competencia ? `lancamento-${linhaEdit.id}` : "registrar";
@@ -443,6 +432,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
       return;
     }
     if (painel?.modo === "editar" && grupo.length > 1) {
+      setErros({});
       setEscopoEditar(null);
       setDialogo("corrigir");
       return;
@@ -615,12 +605,35 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
       </div>
 
       <FormularioContainer
-        aberto={formularioAberto}
+        aberto={painel !== null}
         titulo={novo ? "Registrar lançamento" : "Editar lançamento"}
         textoSalvar="Salvar"
         salvarDesabilitado={gravando}
         onCancelar={fecharPainel}
         onSalvar={aoSalvar}
+        pergunta={dialogo === "corrigir" && linhaEdit ? {
+          titulo: "Corrigir parcelamento",
+          descricao: `${descricaoDialogo} · parcela ${linhaEdit.parcelaN} de ${linhaEdit.parcelaTotal}. Escolha o alcance da correção.`,
+          textoConfirmar: "Salvar",
+          confirmarDesabilitado: escopoEditar === null || gravando,
+          erro: erros.acao,
+          onCancelar: () => setDialogo(null),
+          onConfirmar: () => {
+            if (escopoEditar) void gravar(escopoEditar);
+          },
+          children: (
+            <fieldset className="mo-lancamentos__opcoes">
+              <label>
+                <input type="radio" name="alcance-edicao" checked={escopoEditar === "one"} onChange={() => setEscopoEditar("one")} />
+                Só esta parcela
+              </label>
+              <label>
+                <input type="radio" name="alcance-edicao" checked={escopoEditar === "future"} onChange={() => setEscopoEditar("future")} />
+                Esta e as próximas
+              </label>
+            </fieldset>
+          ),
+        } : undefined}
       >
         <div key={painel?.modo === "editar" ? painel.id : "novo"}>
           <Select
@@ -758,32 +771,6 @@ export function LancamentosTela({ competencia, linhas, irmas, itens, cartoes }: 
           ) : null}
         </div>
       </FormularioContainer>
-
-      {dialogo === "corrigir" && linhaEdit ? (
-        <Dialogo
-          aberto
-          titulo="Corrigir parcelamento"
-          descricao={`${descricaoDialogo} · parcela ${linhaEdit.parcelaN} de ${linhaEdit.parcelaTotal}. Escolha o alcance da correção.`}
-          textoConfirmar="Salvar"
-          tipoConfirmar="primario"
-          confirmarDesabilitado={escopoEditar === null || gravando}
-          onCancelar={() => setDialogo(null)}
-          onConfirmar={() => {
-            if (escopoEditar) void gravar(escopoEditar);
-          }}
-        >
-          <fieldset className="mo-lancamentos__opcoes">
-            <label>
-              <input type="radio" name="alcance-edicao" checked={escopoEditar === "one"} onChange={() => setEscopoEditar("one")} />
-              Só esta parcela
-            </label>
-            <label>
-              <input type="radio" name="alcance-edicao" checked={escopoEditar === "future"} onChange={() => setEscopoEditar("future")} />
-              Esta e as próximas
-            </label>
-          </fieldset>
-        </Dialogo>
-      ) : null}
 
       {dialogo === "excluir" && linhaEdit ? (
         <Dialogo

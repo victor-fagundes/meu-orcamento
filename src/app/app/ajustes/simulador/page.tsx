@@ -1,19 +1,6 @@
-import { SimuladorTela } from "@/components/simulador-tela";
-import { listCartoesAtivos } from "@/application/cartoes";
-import { requireSessionOrcamento } from "@/lib/session";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function SimuladorPage() {
-  const { db, orcamento } = await requireSessionOrcamento();
-  const rows = await listCartoesAtivos(db, orcamento.id);
-  return (
-    <SimuladorTela
-      cartoes={rows.map((cartao) => ({
-        id: cartao.id,
-        apelido: cartao.apelido,
-        diaFechamento: cartao.diaFechamento,
-      }))}
-    />
-  );
+/** O Simulador saiu do menu (D-12): o endereço antigo leva a Ajustes (051, R6). */
+export default function SimuladorPage() {
+  redirect("/app/ajustes");
 }

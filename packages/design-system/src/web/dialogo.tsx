@@ -1,19 +1,11 @@
 'use client'
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { DialogoProps } from '../base/contratos.ts';
-import { prenderFoco } from './foco.ts';
+import { useSobreposto } from './foco.ts';
 
 export function Dialogo({ aberto, titulo, descricao, textoCancelar = 'Cancelar', textoConfirmar, tipoConfirmar, onCancelar, onConfirmar, children, confirmarDesabilitado = false }: DialogoProps) {
   const painel = useRef<HTMLDivElement | null>(null);
-  const cancelarRef = useRef(onCancelar);
-  cancelarRef.current = onCancelar;
-
-  useEffect(() => {
-    if (!aberto) return undefined;
-    const elemento = painel.current;
-    if (!elemento) return undefined;
-    return prenderFoco(elemento, () => cancelarRef.current());
-  }, [aberto]);
+  useSobreposto(painel, aberto, onCancelar);
 
   if (!aberto) return null;
 

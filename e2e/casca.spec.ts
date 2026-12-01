@@ -23,16 +23,7 @@ function nav(page: Page) {
 }
 
 async function abrir(page: Page, endereco: string) {
-  if (endereco !== "/app/ajustes") {
-    await page.goto(endereco);
-    return;
-  }
-  try {
-    await page.goto(endereco);
-  } catch (erro) {
-    if (!(erro instanceof Error) || !erro.message.includes("ERR_ABORTED")) throw erro;
-  }
-  await page.waitForURL(/\/app\/ajustes\/categorias/);
+  await page.goto(endereco);
 }
 
 test("cinco áreas e sessão anônima", async ({ page, browser }) => {
@@ -42,7 +33,7 @@ test("cinco áreas e sessão anônima", async ({ page, browser }) => {
   await expect(barra.getByRole("button")).toHaveText(AREAS.map(([nome]) => nome));
   for (const [nome, endereco] of AREAS) {
     await barra.getByRole("button", { name: nome }).click();
-    const destino = nome === "Ajustes" ? /\/app\/ajustes\/categorias$/ : new RegExp(`${endereco}(\\?mes=\\d{4}-\\d{2})?$`);
+    const destino = new RegExp(`${endereco}(\\?mes=\\d{4}-\\d{2})?$`);
     await expect(page).toHaveURL(destino, { timeout: 20_000 });
     await expect(barra.getByRole("button", { name: nome })).toHaveAttribute("aria-current", "page");
     await expect(barra.locator('[aria-current="page"]')).toHaveCount(1);

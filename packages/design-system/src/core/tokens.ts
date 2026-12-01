@@ -100,6 +100,30 @@ export const stateTokens = {
   disabledOpacity: 0.38,
 } as const;
 
+/** Camadas, de baixo para cima (051, R1). */
+export const camadas = {
+  conteudo: 0,
+  navegacao: 10,
+  menu: 20,
+  aviso: 30,
+  fundo: 40,
+  painel: 50,
+  dialogo: 60,
+  pular: 70,
+} as const;
+
+/** Formulário: painel lateral no computador, folha de baixo no celular (051, R2). */
+export const formulario = {
+  painelLargura: 460,
+  /** Parte da área visível que a folha pode ocupar. */
+  folhaAltura: 0.9,
+  puxadorLargura: 32,
+  puxadorAltura: 4,
+} as const;
+
+/** Fundo escurecido atrás de painel, folha e diálogo. Não muda entre temas. */
+export const scrim = 'rgba(25, 28, 32, 0.32)';
+
 /** Grid: celular até 719 px, desktop a partir de 720 px. */
 export const grid = {
   breakpointDesktop: 720,

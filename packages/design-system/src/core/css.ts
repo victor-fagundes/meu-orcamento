@@ -1,4 +1,4 @@
-import { brandYellow, darkColors, elevation, grid, lightColors, motion, radius, spacing, stateTokens, typography } from './tokens.ts';
+import { brandYellow, camadas, darkColors, elevation, formulario, grid, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
 
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -50,6 +50,7 @@ export function buildCss(): string {
     `  --sidebar-width: ${grid.sidebarWidth}px;`,
     `  --bottom-bar-height: ${grid.bottomBarHeight}px;`,
     `  --content-max-width: ${grid.contentMaxWidth}px;`,
+    `  --entrada-largura: ${grid.entradaLargura}px;`,
     `  --grid-columns-mobile: ${grid.mobile.columns};`,
     `  --grid-margin-mobile: ${grid.mobile.margin}px;`,
     `  --grid-gutter-mobile: ${grid.mobile.gutter}px;`,
@@ -57,11 +58,19 @@ export function buildCss(): string {
     `  --grid-margin-desktop: ${grid.desktop.margin}px;`,
     `  --grid-gutter-desktop: ${grid.desktop.gutter}px;`,
   ].join('\n');
+  const camadaVars = Object.entries(camadas).map(([k, v]) => `  --camada-${k}: ${v};`).join('\n');
+  const formularioVars = [
+    `  --formulario-painel-largura: ${formulario.painelLargura}px;`,
+    `  --formulario-folha-altura: ${formulario.folhaAltura};`,
+    `  --formulario-puxador-largura: ${formulario.puxadorLargura}px;`,
+    `  --formulario-puxador-altura: ${formulario.puxadorAltura}px;`,
+  ].join('\n');
 
   return `/* Gerado por scripts/gen-css.ts a partir de src/core/tokens.ts. Não editar à mão. */
 :root {
   --font-family: var(--font-manrope), "Segoe UI", sans-serif;
   --md-brand-yellow: ${brandYellow};
+  --md-scrim: ${scrim};
 ${colorVars(lightColors)}
 ${espaco}
 ${raios}
@@ -70,6 +79,8 @@ ${tipo}
 ${movimento}
 ${estados}
 ${gradeVars}
+${camadaVars}
+${formularioVars}
 }
 
 :root[data-theme="dark"] {

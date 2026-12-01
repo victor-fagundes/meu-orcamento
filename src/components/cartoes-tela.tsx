@@ -160,7 +160,6 @@ export function CartoesTela({ cartoes }: { cartoes: CartaoLinha[] }) {
         aberto={rascunho !== null}
         titulo={rascunho?.id ? "Editar cartão" : "Adicionar cartão"}
         textoSalvar="Salvar"
-        folhaNaEstreita
         onCancelar={() => {
           setRascunho(null);
           setErro(null);

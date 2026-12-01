@@ -131,6 +131,17 @@ export interface SelectProps {
   readonly desabilitado?: boolean;
 }
 
+export interface PerguntaFormulario {
+  readonly titulo: string;
+  readonly descricao: string;
+  readonly children: ReactNode;
+  readonly textoConfirmar: string;
+  readonly confirmarDesabilitado?: boolean;
+  readonly erro?: string;
+  readonly onCancelar: () => void;
+  readonly onConfirmar: () => void;
+}
+
 export interface FormularioContainerProps {
   readonly aberto: boolean;
   readonly titulo: string;
@@ -140,10 +151,8 @@ export interface FormularioContainerProps {
   readonly salvarDesabilitado?: boolean;
   readonly onCancelar: () => void;
   readonly onSalvar: () => void;
-  /** Abaixo de 720 px o painel encosta na base. O padrão continua o painel lateral. */
-  readonly folhaNaEstreita?: boolean;
-  /** O plano do item fica ao lado da lista, como no artboard do Orçamento. */
-  readonly encaixado?: boolean;
+  /** Pergunta no lugar dos campos, que continuam preenchidos. Cancelar, Esc, toque fora e voltar saem só dela. */
+  readonly pergunta?: PerguntaFormulario;
 }
 
 export interface AbaNavegacao {
