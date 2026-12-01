@@ -66,5 +66,5 @@ Nenhuma.
 
 ## Verificação
 Testes Playwright no projeto. Capturas lado a lado, artboard e site, em 390 e 1280 px, vão para `auditoria-visual/lote-1/` (fora do git). O PM confere e testa no próprio celular antes de `verified`. A regra de tela (`packages/design-system/CLAUDE.md`) já prevê folha abaixo de 720 px.
-CA1 a CA11 passam nos testes (30/11/2026). Falta o PM: capturas e teste no celular, com teclado aberto.
+CA1 a CA11 passam nos testes (30/11/2026). Capturas aprovadas pelo PM (30/11/2026). Falta: teste do PM no celular, em produção.
 Preenchido pelo PM: data e resultado.

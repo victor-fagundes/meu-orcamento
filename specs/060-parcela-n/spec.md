@@ -71,4 +71,4 @@ Escolher o mês na mão; informar o valor da parcela; mudar k ou N depois de gra
 Nenhuma. Respondidas em 30/11/2026 (D-22).
 
 ## Verificação
-Preenchido pelo PM: data e resultado. CA18 passou em 390 px, por toque, com a 051 (30/11/2026).
+Preenchido pelo PM: data e resultado. CA18 passou em 390 px, por toque, com a 051. Falta: teste do PM no celular, em produção.

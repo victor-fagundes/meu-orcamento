@@ -94,6 +94,10 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-031 | Estorno ignorado aparece com a caixa marcada | P2 | Estorno com "Estornos: Ignorar" aparece com a caixa marcada e o valor negativo no Status, em vez de "Ignorada" (vale para "+" e "-"). Visto em 30/11 no teste da 058 (PM, 30 nov). |
 | GAP-032 | Avisar quando a parcela lançada à mão já existir | P2 | Ao registrar à mão uma compra parcelada, avisar se a parcela já existe, vinda da fatura importada. Sem o aviso, quem importou a 4/10 e registra começando na 4 fica com ela em dobro. Fora da spec 060 (D-22; PM, 30 nov). |
 | GAP-033 | Corrigir a data de uma parcela N joga a parcela para o mês errado | P2 | Editar a data de uma parcela do meio (ex.: 4/10 de compra de maio) leva a parcela ao mês da data nova, sem somar as anteriores (cai em maio, não em agosto). É a regra da D-18, que fica como está por ora. Contorno: excluir o grupo e lançar de novo (D-22; PM, 30 nov). |
+| GAP-034 | Opções de Corrigir parcelamento como rádio | P2 | Lote 3. `web-lanc-editar-escopo` mostra faixas preenchidas, com o rodapé logo abaixo; o site usa botões de rádio, e o rodapé fica no fim do painel. Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
+| GAP-035 | Campos colados nos formulários e filtros de Lançamentos desalinhados | P2 | Lote 3 (espaço entre os campos dos formulários) e lote 6 (filtros de Lançamentos em 1280 px). Já era assim antes da 051. Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
+| GAP-036 | Menu de Ajustes no celular sem o cartão da conta | P2 | Lote 6. O artboard do app (`ajustes`) tem o cartão com o e-mail no topo e os valores à direita de cada linha (80%, 2, Nubank). Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
+| GAP-037 | Lista do Orçamento em parte da largura em 1280 px | P2 | Lote 2. Com o plano sobreposto, a lista continua em parte da largura, e o resto fica vazio. Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
 
 ### GAP-015 corrigido em 30 nov 2026
 
