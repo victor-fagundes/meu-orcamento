@@ -1,6 +1,6 @@
 # 061 · Mês e ano atuais pelo horário de Brasília
 
-Status: implemented (2026-12-01) · Criada e conferida: 2026-12-01 · Depende de: 042, 043, 044, 045, 046, 053, 059 · Origem: GAP-040, D-23, D-24 · Histórias: MO-203, MO-304 e MO-401
+Status: verified (PM, 2026-12-01) · Ready: PM, 2026-12-01 · Criada e conferida: 2026-12-01 · Depende de: 042, 043, 044, 045, 046, 053, 059 · Origem: GAP-040, D-23, D-24 · Histórias: MO-203, MO-304 e MO-401
 
 ## Objetivo
 Nas últimas horas do mês, a pessoa vê o mesmo mês no título, na lista e nas setas, e é o mês em que ela está no Brasil.
@@ -70,4 +70,5 @@ Nenhuma. O PM aceitou as 3 recomendações em 01/12/2026 (D-24).
 - CA11 cobre a planilha; a fatura não abre um mês depois de confirmar.
 
 ## Verificação
-Preenchido pelo PM: data e resultado.
+Verified (PM, 01/12/2026).
+Implementação (2026-12-01): no GitHub, código 724 de 724, navegador 160 de 160, data controlada 60 de 60 e sessão 2 de 2. Capturas antes e depois: 16 de 16 iguais (CA16), em `auditoria-visual/spec-061/` (fora do git). Em produção (PR 19); as telas com login e a virada real do mês não foram conferidas pelo Claude Code.
