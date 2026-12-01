@@ -98,6 +98,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-035 | Campos colados nos formulários e filtros de Lançamentos desalinhados | P2 | Lote 3 (espaço entre os campos dos formulários) e lote 6 (filtros de Lançamentos em 1280 px). Já era assim antes da 051. Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
 | GAP-036 | Menu de Ajustes no celular sem o cartão da conta | P2 | Lote 6. O artboard do app (`ajustes`) tem o cartão com o e-mail no topo e os valores à direita de cada linha (80%, 2, Nubank). Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
 | GAP-037 | Lista do Orçamento em parte da largura em 1280 px | P2 | Lote 2. Com o plano sobreposto, a lista continua em parte da largura, e o resto fica vazio. Diferença para o artboard vista nas capturas da 051 (PM, 30 nov). |
+| GAP-038 | Mês inválido no endereço | P3 | `?mes=2026-13`: pelo código, a tela abre o mês atual, mas o título mostra "2026-13" e as setas não andam (Resumo e, com a 053, Orçamento e Lançamentos). Fora da 053, para não mudar o Resumo (D-23; PM, 30 nov). |
 
 ### GAP-015 corrigido em 30 nov 2026
 

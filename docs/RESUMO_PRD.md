@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 052, a 054, a 055 e da 057 à 060, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-22) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 052, a 054, a 055 e da 057 à 060, decisões do PM até 30 nov 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-23) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto

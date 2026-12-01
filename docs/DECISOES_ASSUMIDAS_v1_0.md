@@ -202,3 +202,10 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Corrigir a data de uma parcela segue a D-18; o mês errado fica no GAP-033.
 
 *30/11/2026*
+
+### D-23 · Setas de mês em Orçamento e Lançamentos (spec 053)
+- No celular, o botão desce para a linha de baixo quando não couber ao lado das setas. O mês centralizado do artboard fica para o lote 3, nas três telas juntas.
+- Filtro em item sem lançamento no mês novo: o filtro fica, a lista vazia diz o motivo ("Nenhum lançamento de Mercado neste mês.") e oferece limpar o filtro.
+- Mês inválido no endereço fica no GAP-038 (P3).
+
+*30/11/2026*

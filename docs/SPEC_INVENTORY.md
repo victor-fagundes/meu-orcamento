@@ -176,6 +176,7 @@ Numeração: 050 em diante segue a ordem de criação. A fase mobile recebe núm
 | 024 | 024-producao-nuvem | implemented | Falta: conferir conta nova e se os dados sobrevivem a uma publicação, em produção. O aviso de Esqueci a senha voltou em 30 nov |
 | 025 | 025-chegar-no-mes | implemented | Falta: a verificação do PM. O Resumo novo não tem o card Total gasto; vale o destino da importação |
 | 040 | 040-ds-integrado-next | implemented | Vira `verified` junto com 042–048 (PM, 30 nov) |
+| 053 | 053-setas-de-mes | ready | PM, 30 nov. Conferida. Criada em 30 nov a partir do GAP-020 (D-12): setas de mês em Orçamento e Lançamentos. Perguntas respondidas (D-23) |
 | 054 | 054-fatura-duplicada | verified | PM, 30 nov., conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026). Criada a partir da D-15 e do GAP-019. Conferida, com 2 ajustes (D-16) |
 | 055 | 055-mes-da-parcela | verified | PM, 30 nov., conferida pelo PM a partir do relatório do Claude Code com fatura real do Inter (outubro/2026). Criada em 30 nov a partir do GAP-022: parcela k/N importada sozinha no mês certo, nos dois formatos de data. Sem referência na fatura, a prévia pede o mês. Perguntas respondidas (D-17) |
 | 056 | 056-ano-da-compra | ready | PM, 30 nov. Fora da fila imediata: depois da 053. Conferida. Criada em 30 nov a partir do GAP-018 (D-15): o ano da compra sem ano sai do vencimento da fatura; sem ele, a prévia pede o "Mês desta fatura". Perguntas respondidas (D-20) |
