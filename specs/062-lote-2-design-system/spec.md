@@ -32,7 +32,7 @@ Corrigir na origem defeitos que se repetem em várias telas.
   - No banner do Orçamento, o estouro termina com " Revise o plano ou os lançamentos do mês."
   - O alerta do total, a contagem do sino e "E mais N alertas." continuam.
 - **R6. Saldo do Resumo.** O medidor do saldo usa a R4 e o limite global da conta, não 80 fixo.
-- **R7. Mesma categoria em dois tipos.** O alerta soma por tipo e categoria, como o medidor. Se o nome existir em mais de um tipo de despesa no mês, a frase mostra o tipo, com o rótulo curto da tela (Fixas, Variáveis, Anuais): "Lazer (Fixas) passou de 80% do planejado." Nome que não se repete fica sem o tipo.
+- **R7. Mesma categoria em dois tipos.** O alerta soma por tipo e categoria, como o medidor. O tipo entra na frase só quando duas categorias com o mesmo nome estão juntas nos alertas do mês, com o rótulo curto da tela (Fixas, Variáveis, Anuais): "Lazer (Fixas) passou de 80% do planejado." Uma só em alerta fica sem o tipo, mesmo com o nome repetido no catálogo (PM, 1 dez).
 - **R8. Nome do grupo.** Aparece uma vez, no cabeçalho; a barra mantém o nome para leitor de tela. Vale no web e no componente do app.
 - **R9. Coluna de valor.** Título e valores à direita, com dígitos de mesma largura, em Lançamentos e nas duas prévias. Na fatura, o campo editável também.
 - **R10. Gráfico de semanas.** Cartão com o título "Gasto por semana" e "Média diária: R$ 283,05 em 17 dias".
@@ -54,7 +54,7 @@ Claro e escuro nos de tela. Testes de domínio escritos antes do código.
 - [x] **CA6.** Categoria com gasto igual ao plano: banner de info e medidor azul no Orçamento, mesma frase no Resumo. Só com categorias no limite, em atenção e estourada, o banner mostra o estouro e o Orçamento diz "E mais 2 alertas." (R5).
 - [x] **CA7.** Banner e painel Alertas usam exatamente as frases da R5.
 - [x] **CA8.** Resumo com 100,4% usado: medidor do saldo na cor de erro. Com limite 90 e 85% usado: cor de dentro do planejado (R6).
-- [x] **CA9.** "Lazer" em Fixas (estourada) e em Variáveis (folgada): só a de Fixas gera alerta, com "Lazer (Fixas)". As duas em atenção: duas frases, cada uma com o seu tipo. "Mercado", só em Variáveis, fica sem o tipo (R7).
+- [x] **CA9.** "Lazer" em Fixas (estourada) e em Variáveis (folgada): só a de Fixas alerta, sem o tipo. As duas em alerta: duas frases, cada uma com o seu tipo (R7).
 - [x] **CA10.** R8 em todas as categorias, abertas e fechadas.
 - [x] **CA11.** Com valores de tamanhos diferentes, a borda direita de título e valores coincide nas três tabelas, também em 390 px (R9).
 - [x] **CA12.** Gráfico em 1280 px: os elementos da R10, com a maior barra na altura total. Em 360 e 390 px, com 5 semanas de R$ 12.345,67, nada é cortado nem passa da largura (R10).

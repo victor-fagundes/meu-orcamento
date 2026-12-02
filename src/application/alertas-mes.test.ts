@@ -37,14 +37,25 @@ afterEach(async () => {
 });
 
 describe("alertas do mês (062)", () => {
-  it("CA9: soma por tipo e categoria, e mostra o tipo só no nome repetido", async () => {
+  it("CA9: soma por tipo e categoria; só uma Lazer em alerta, sem o tipo", async () => {
     await categoria("a", "F", "Lazer", 10000, 10100);
     await categoria("a", "V", "Lazer", 50000, 100);
     await categoria("a", "V", "Mercado", 10000, 8500);
     const { alertas } = await loadAlertasMes(db, "a", "2026-11");
     expect(alertas.map((a) => a.msg)).toEqual([
-      `Lazer (Fixas) estourou em ${formatarBRL(100)}.`,
+      `Lazer estourou em ${formatarBRL(100)}.`,
       "Mercado passou de 80% do planejado.",
+    ]);
+  });
+
+  it("CA9: duas Lazer em alerta, cada uma com o seu tipo", async () => {
+    await categoria("a", "F", "Lazer", 10000, 10100);
+    await categoria("a", "V", "Lazer", 10000, 9000);
+    const { alertas } = await loadAlertasMes(db, "a", "2026-11");
+    expect(alertas.map((a) => a.msg)).toEqual([
+      "As despesas do mês passaram de 80% do planejado.",
+      `Lazer (Fixas) estourou em ${formatarBRL(100)}.`,
+      "Lazer (Variáveis) passou de 80% do planejado.",
     ]);
   });
 

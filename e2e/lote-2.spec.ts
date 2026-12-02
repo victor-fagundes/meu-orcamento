@@ -260,15 +260,26 @@ for (const t of TEMAS) {
       await expect(barra).toHaveAttribute("style", /--md-error/);
     });
 
-    test("CA9: nome repetido mostra o tipo", async ({ page }) => {
+    test("CA9: o tipo só aparece com o nome repetido entre os alertas", async ({ page }) => {
       const conta = await novaConta(page);
       await conta.plano("Transporte F", 10000);
       await conta.plano("Transporte V", 90000);
       await conta.gasto("Transporte F", 10100);
       await conta.gasto("Transporte V", 100);
       await abrir(page, `/app/resumo?mes=${MES}`, 1280);
-      await expect(page.locator(".mo-banner")).toHaveText(/^Transporte \(Fixas\) estourou em R\$\s1,00\.$/);
+      await expect(page.locator(".mo-banner")).toHaveText(/^Transporte estourou em R\$\s1,00\.$/);
       await expect(page.getByRole("button", { name: "Alertas, 1" })).toBeVisible();
+
+      await conta.gasto("Transporte V", 79900, "11");
+      await abrir(page, `/app/resumo?mes=${MES}`, 1280);
+      await expect(page.locator(".mo-banner")).toHaveText(/^Transporte \(Fixas\) estourou em R\$\s1,00\.$/);
+      await page.getByRole("button", { name: "Alertas, 3" }).click();
+      const frases = await page.getByRole("dialog").getByRole("link").allTextContents();
+      expect(frases.map((f) => f.replace(/\s/g, " "))).toEqual([
+        "As despesas do mês passaram de 80% do planejado.",
+        "Transporte (Fixas) estourou em R$ 1,00.",
+        "Transporte (Variáveis) passou de 80% do planejado.",
+      ]);
     });
 
     test("CA11: coluna de valor em Lançamentos e nas prévias", async ({ page }) => {

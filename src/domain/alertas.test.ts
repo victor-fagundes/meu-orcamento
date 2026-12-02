@@ -135,10 +135,18 @@ describe("062 CA6: ordem do banner", () => {
   });
 });
 
-describe("062 CA9: mesmo nome em dois tipos", () => {
-  it("só a de Fixas alerta, com o tipo", () => {
-    expect(frases([cat("Lazer", 10000, 10100, "F"), cat("Lazer", 50000, 100, "V")])).toEqual([
-      `Lazer (Fixas) estourou em ${formatarBRL(100)}.`,
+describe("062 CA9: mesmo nome em dois tipos (D-25)", () => {
+  it("só uma Saúde em alerta: sem o tipo, mesmo com outra Saúde no catálogo", () => {
+    expect(frases([cat("Saúde", 10000, 10100, "F"), cat("Saúde", 50000, 100, "E")])).toEqual([
+      `Saúde estourou em ${formatarBRL(100)}.`,
+    ]);
+    expect(frases([cat("Saúde", 10000, 10000, "F"), cat("Saúde", 0, 0, "E")])).toEqual(["Saúde está no limite do planejado."]);
+  });
+
+  it("duas Saúde em alerta: cada uma com o seu tipo", () => {
+    expect(frases([cat("Saúde", 10000, 10100, "F"), cat("Saúde", 10000, 10000, "E")])).toEqual([
+      `Saúde (Fixas) estourou em ${formatarBRL(100)}.`,
+      "Saúde (Anuais) está no limite do planejado.",
     ]);
   });
 
@@ -147,12 +155,13 @@ describe("062 CA9: mesmo nome em dois tipos", () => {
       "Lazer (Fixas) passou de 80% do planejado.",
       "Lazer (Variáveis) passou de 80% do planejado.",
     ]);
-    expect(frases([cat("Saúde", 0, 100, "E"), cat("Saúde", 10000, 0, "F")])).toEqual(["Saúde (Anuais) tem gasto sem valor planejado."]);
+    expect(frases([cat("Saúde", 0, 100, "E"), cat("Saúde", 10000, 0, "F")])).toEqual(["Saúde tem gasto sem valor planejado."]);
   });
 
   it("maiúscula e acento não escondem a repetição; nome que não se repete fica sem o tipo", () => {
-    expect(frases([cat("saude", 100, 90, "F"), cat("Saúde", 100, 0, "V"), cat("Mercado", 100, 90)])).toEqual([
+    expect(frases([cat("saude", 100, 90, "F"), cat("Saúde", 100, 100, "V"), cat("Mercado", 100, 90)])).toEqual([
       "saude (Fixas) passou de 80% do planejado.",
+      "Saúde (Variáveis) está no limite do planejado.",
       "Mercado passou de 80% do planejado.",
     ]);
   });

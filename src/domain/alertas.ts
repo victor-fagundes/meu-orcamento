@@ -63,15 +63,12 @@ function estadoDoAlerta(plano: number, realizado: number, limite: number): Alert
   return realizado * 100 >= plano * limite ? "atencao" : null;
 }
 
-/** "Lazer (Fixas)" só quando o nome existe em mais de um tipo de despesa (062, R7). */
-function nomesDasCategorias(categorias: readonly CatAgg[]): string[] {
-  const tipos = new Map<string, Set<TipoDespesa>>();
-  for (const c of categorias) {
-    const chave = chaveNome(c.grupo);
-    tipos.set(chave, (tipos.get(chave) ?? new Set<TipoDespesa>()).add(c.tipo));
-  }
-  return categorias.map((c) =>
-    (tipos.get(chaveNome(c.grupo))?.size ?? 0) > 1 ? `${c.grupo} (${ROTULO_DESPESA[c.tipo]})` : c.grupo,
+/** "Lazer (Fixas)" só quando outra categoria com o mesmo nome também está nos alertas (062, R7, D-25). */
+function nomesDasCategorias(emAlerta: readonly CatAgg[]): string[] {
+  const vezes = new Map<string, number>();
+  for (const c of emAlerta) vezes.set(chaveNome(c.grupo), (vezes.get(chaveNome(c.grupo)) ?? 0) + 1);
+  return emAlerta.map((c) =>
+    (vezes.get(chaveNome(c.grupo)) ?? 0) > 1 ? `${c.grupo} (${ROTULO_DESPESA[c.tipo]})` : c.grupo,
   );
 }
 
@@ -124,10 +121,12 @@ export function alertasDoMes(
     });
   }
 
-  const nomes = nomesDasCategorias(categorias);
-  categorias.forEach((c, i) => {
+  const emAlerta = categorias.flatMap((c) => {
     const estado = estadoDoAlerta(c.plano, c.realizado, limite);
-    if (estado === null) return;
+    return estado === null ? [] : [{ c, estado }];
+  });
+  const nomes = nomesDasCategorias(emAlerta.map(({ c }) => c));
+  emAlerta.forEach(({ c, estado }, i) => {
     out.push({
       nivel: NIVEL[estado],
       estado,
