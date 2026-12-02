@@ -42,3 +42,6 @@ auditoria-visual/
 
 # Registro completo de cada rodada de testes
 registros-de-testes/
+
+# Configuração local do preview do Claude Code
+.claude/launch.json

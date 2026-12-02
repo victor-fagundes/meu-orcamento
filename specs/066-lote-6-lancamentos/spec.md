@@ -1,6 +1,6 @@
 # 066 · Lote 6, parte 1: Lançamentos no celular e no computador
 
-Status: draft · Conferida em 2 dez; ajustada com as respostas do PM · Criada: 2026-12-02 · Depende de: 045 (implemented), 053, 063, 064, 065 (verified)
+Status: ready · Ready: PM, 2 dez · Conferida em 2 dez; ajustada com as respostas do PM · Criada: 2026-12-02 · Depende de: 045 (implemented), 053, 063, 064, 065 (verified)
 
 ## Objetivo
 A lista de Lançamentos fica como o artboard: no computador, uma tabela com hierarquia (só a descrição em negrito, valor junto de "Editar"); no celular, um cartão por lançamento em vez da tabela espremida. A pessoa lê o mês de relance e abre a edição com um toque.
