@@ -157,7 +157,8 @@ async function confereVespera(page: Page, v: Vespera) {
 
   for (const [area, nome] of AREAS) {
     const html = await (await page.request.get(`/app/${area}`)).text();
-    expect(html.replaceAll("<!-- -->", "")).toContain(`${nome} · ${v.nome}`);
+    // Título e mês ficam em partes separadas do cabeçalho (063, R15): compara só o texto.
+    expect(html.replace(/<[^>]*>/g, "")).toContain(`${nome} · ${v.nome}`);
   }
 }
 

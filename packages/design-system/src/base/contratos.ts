@@ -93,6 +93,13 @@ export interface OpcaoUnicaProps<T extends string> {
   readonly onSelecionar: (valor: T) => void;
 }
 
+/** Cartão genérico (063, R2). Sem título, `rotulo` dá nome à região. */
+export interface CartaoProps {
+  readonly titulo?: string;
+  readonly rotulo?: string;
+  readonly children: ReactNode;
+}
+
 export interface CheckboxProps {
   readonly id: string;
   readonly rotulo: string;
@@ -319,6 +326,8 @@ export interface LinhaTabelaMeses {
   readonly nivel: NivelLinhaAno;
   /** 12 valores, Jan a Dez, em centavos. Zero é sem movimento. */
   readonly valoresPorMes: ReadonlyArray<number>;
+  /** Mês com registro (lançamento). Sem ele, zero é traço (063, R13). */
+  readonly comRegistro?: ReadonlyArray<boolean>;
 }
 
 export interface TabelaMesesProps {

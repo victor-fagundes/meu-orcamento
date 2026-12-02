@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatarBRLGrupo,
   calcularPercentual,
   estadoConsumo,
   formatarBRL,
@@ -81,5 +82,15 @@ describe('percentual e estado de consumo (inteiros)', () => {
     expect(estadoConsumo(81, 100)).toBe('atencao');
     expect(estadoConsumo(100, 100)).toBe('no-limite');
     expect(estadoConsumo(101, 100)).toBe('estourou');
+  });
+});
+
+describe('formatarBRLGrupo (063, R9)', () => {
+  it('reais inteiros quando os centavos são zero; com centavos quando não', () => {
+    expect(formatarBRLGrupo(210000)).toBe('R$ 2.100');
+    expect(formatarBRLGrupo(210050)).toBe('R$ 2.100,50');
+    expect(formatarBRLGrupo(0)).toBe('R$ 0');
+    expect(formatarBRLGrupo(-4000)).toBe('−R$ 40');
+    expect(formatarBRLGrupo(-4001)).toBe('−R$ 40,01');
   });
 });

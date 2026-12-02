@@ -103,3 +103,11 @@ function assertInteiro(valor: number, origem: string): void {
     throw new Error(`${origem}: valor em centavos deve ser inteiro, recebeu ${valor}`);
   }
 }
+
+/**
+ * Valor de grupo e item do Orçamento: "R$ 2.100" sem centavos zero; "R$ 2.100,50" com centavos (063, R9).
+ */
+export function formatarBRLGrupo(centavos: Centavos): string {
+  assertInteiro(centavos, 'formatarBRLGrupo');
+  return centavos % 100 === 0 ? formatarBRLInteiro(centavos) : formatarBRL(centavos);
+}

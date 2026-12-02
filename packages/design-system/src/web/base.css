@@ -48,7 +48,7 @@
 .mo-medidor__cabecalho { display: flex; justify-content: space-between; font-size: var(--type-label-size); line-height: var(--type-label-line); }
 .mo-medidor__trilha { height: 8px; border-radius: var(--radius-full); background: var(--md-line); overflow: hidden; }
 .mo-medidor__barra { height: 100%; }
-.mo-medidor__frase { font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 700; }
+.mo-medidor__frase { font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 700; color: var(--medidor-cor, var(--md-text-muted)); }
 
 .mo-banner { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); font-size: var(--type-label-size); line-height: var(--type-label-line); }
 .mo-banner--info { background: var(--md-selected); color: var(--md-on-selected); }
@@ -556,3 +556,114 @@ div.mo-linha { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .mo-entrada, .mo-entrada * { transition: none; animation: none; }
 }
+
+/* ---- 063, PR 2: cartão, tabelas e telas ---- */
+
+/* R2. Cartão genérico */
+.mo-cartao {
+  background: var(--md-card); color: var(--md-text); border-radius: var(--radius-xl); box-shadow: var(--elevation-1);
+  padding: var(--space-4); box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3);
+  font-family: var(--font-family);
+}
+.mo-cartao__titulo { margin: 0; font-size: var(--type-title-md-size); line-height: var(--type-title-md-line); font-weight: 800; }
+@media (min-width: 720px) {
+  .mo-cartao { padding: var(--space-6); }
+}
+/* Dentro do cartão do tipo, cada categoria perde o cartão próprio e ganha divisória. */
+.mo-cartao .mo-grupo { background: transparent; box-shadow: none; border-radius: 0; padding: var(--space-3) 0; }
+.mo-cartao .mo-grupo + .mo-grupo { border-top: 1px solid var(--md-line); }
+.mo-cartao .mo-cartao-vazio { background: transparent; box-shadow: none; padding: var(--space-4) 0; }
+.mo-cartao .mo-linha-item { background: transparent; }
+
+/* R8. Valor em reais numa linha só: se não couber, desce inteiro */
+.mo-grupo__valores, .mo-linha-item__valores, .mo-total__valor, .mo-total__apoio, .mo-bloco-saldo__valor,
+.mo-linha__valor, .mo-semana__valor, .mo-semana__media, .mo-tabela .mo-tabela__numero { white-space: nowrap; }
+.mo-grupo__cabecalho, .mo-linha-item__topo, .mo-linha__topo { flex-wrap: wrap; }
+.mo-grupo__valores, .mo-linha-item__valores { margin-left: auto; }
+
+/* R11. Clicáveis: hover e pressionado, sem hover preso no toque */
+.mo-tabela tr[tabindex="0"], .mo-linha-ajuste, .mo-linha-item, .mo-grupo__cabecalho, .mo-semana__botao, .mo-nav__item, button.mo-total {
+  transition: background-color var(--motion-fast) var(--motion-easing), transform var(--motion-fast) var(--motion-easing);
+}
+@media (hover: hover) {
+  .mo-tabela tr[tabindex="0"]:hover, .mo-linha-ajuste:hover, .mo-linha-item:hover, .mo-grupo__cabecalho:hover,
+  .mo-semana__botao:hover, .mo-nav__item:not([aria-current="page"]):hover, button.mo-total:hover { background-color: var(--md-field); }
+}
+.mo-tabela tr[tabindex="0"]:active, .mo-linha-ajuste:active, .mo-linha-item:active, .mo-grupo__cabecalho:active,
+.mo-semana__botao:active, .mo-nav__item:active, button.mo-total:active { background-color: var(--md-line); }
+@media (prefers-reduced-motion: reduce) {
+  .mo-tabela tr[tabindex="0"], .mo-linha-ajuste, .mo-linha-item, .mo-grupo__cabecalho, .mo-semana__botao, .mo-nav__item, button.mo-total { transition: none; }
+}
+
+/* R12. Tabela dentro do cartão, cabeçalho 14 px secundário, linhas de 48 px */
+.mo-cartao .mo-tabela-rolagem { margin-inline: calc(-1 * var(--space-2)); }
+.mo-tabela thead th { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 700; color: var(--md-text-muted); }
+.mo-tabela tbody td { height: var(--controle-altura); box-sizing: border-box; }
+
+/* R13. TabelaMeses: ponto no mês atual, linhas de tipo com fundo de campo, Total em negrito */
+.mo-tabela-meses__ponto {
+  display: block; width: var(--space-1); height: var(--space-1); margin: var(--space-1) auto 0;
+  border-radius: var(--radius-full); background: currentColor;
+}
+.mo-tabela-meses__tipo th, .mo-tabela-meses__tipo td { background: var(--md-field); }
+.mo-tabela-meses__tipo td.mo-tabela-meses__ativo { background: var(--md-selected); }
+.mo-tabela-meses th:last-child, .mo-tabela-meses .mo-tabela-meses__total { font-weight: 800; }
+
+/* R14. BlocoSaldo: frase em 14 px secundário; no celular, sem cartão */
+.mo-bloco-saldo .mo-medidor__frase, .mo-bloco-saldo__apoio {
+  font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 400; color: var(--md-text-muted);
+}
+@media (max-width: 719px) {
+  .mo-bloco-saldo { background: transparent; box-shadow: none; padding: var(--space-2) 0; border-radius: 0; }
+}
+
+/* R15. CabecalhoTela: no celular, título numa linha e "‹ mês ›" centralizado embaixo */
+.mo-cabecalho__mes-curto { display: none; }
+@media (max-width: 719px) {
+  .mo-cabecalho--mes { flex-wrap: wrap; row-gap: var(--space-2); }
+  .mo-cabecalho--mes .mo-cabecalho__titulo { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mo-cabecalho__mes-titulo { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mo-cabecalho--mes .mo-cabecalho__meses { order: 2; flex: 1 0 100%; justify-content: center; gap: var(--space-3); }
+  .mo-cabecalho__mes-curto {
+    display: inline-block; min-width: calc(var(--space-12) + var(--space-8)); text-align: center;
+    font-size: var(--type-body-size); font-weight: 700; color: var(--md-text);
+  }
+  /* O mês ocupa a linha de baixo inteira; título e ações ficam na de cima. */
+  .mo-shell__cabecalho:has(.mo-cabecalho--mes) { flex-wrap: wrap; row-gap: var(--space-2); }
+  .mo-shell__cabecalho .mo-cabecalho--mes { display: contents; }
+  .mo-shell__cabecalho .mo-cabecalho--mes .mo-cabecalho__titulo { order: 0; flex: 1 1 0; }
+  .mo-shell__cabecalho:has(.mo-cabecalho--mes) .mo-cabecalho__acoes { order: 1; margin-left: auto; }
+  .mo-shell__cabecalho .mo-cabecalho--mes .mo-cabecalho__meses { order: 2; flex: 1 0 100%; }
+}
+
+/* R16. Navegação lateral só com texto, 16 px negrito */
+@media (min-width: 720px) {
+  .mo-shell__nav .mo-nav__icone { display: none; }
+  .mo-shell__nav .mo-nav__item { font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: 700; }
+}
+
+/* R17. Menu de Ajustes: lista compacta em cartão, linhas de 48 px, sem chevron */
+.mo-ajustes__menu { gap: var(--space-3); }
+.mo-ajustes__grupo {
+  background: var(--md-card); border-radius: var(--radius-xl); box-shadow: var(--elevation-1); overflow: hidden;
+}
+.mo-ajustes__grupo > .mo-ajustes__titulo { margin: 0; padding: var(--space-3) var(--space-4) var(--space-1); }
+.mo-ajustes__menu > .mo-linha-ajuste { border-radius: var(--radius-xl); box-shadow: var(--elevation-1); border-top: 0; }
+.mo-linha-ajuste { min-height: var(--controle-altura); padding: var(--space-2) var(--space-4); background: transparent; }
+.mo-ajustes__grupo > .mo-linha-ajuste:first-of-type { border-top: 0; }
+.mo-ajustes__menu > .mo-linha-ajuste { background: var(--md-card); }
+
+/* R18. Alertas e Semana: popover de 360 px no computador */
+@media (min-width: 720px) {
+  .mo-painel-fundo--popover { background: transparent; }
+  .mo-painel--popover {
+    position: fixed; top: var(--popover-topo, var(--space-8)); left: var(--popover-esquerda, auto); right: auto;
+    width: var(--formulario-popover-largura); max-width: calc(100vw - var(--space-8));
+    height: auto; max-height: var(--popover-altura, 70vh); overflow-y: auto;
+    border-radius: var(--radius-xl); padding: var(--space-4);
+  }
+}
+
+/* Texto só para leitor de tela dentro de tabela que rola: fica preso à área da tabela, sem alargar a página. */
+.mo-tabela-meses-wrapper, .mo-tabela-rolagem { position: relative; }
+.mo-tabela caption.mo-sr, .mo-tabela-meses caption.mo-sr { padding: 0; }

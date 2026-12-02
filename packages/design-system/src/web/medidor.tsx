@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { MedidorProps } from '../base/contratos.ts';
 import { larguraDaBarra, tokenDoEstado } from '../base/estado.ts';
 
@@ -21,7 +22,7 @@ export function Medidor({ rotulo, valor, estado, frase, ocultarRotulo = false }:
       >
         <div className="mo-medidor__barra" style={{ width: `${largura}%`, background: cor }} />
       </div>
-      <span className="mo-medidor__frase" style={{ color: cor }}>{frase}</span>
+      <span className="mo-medidor__frase" style={{ '--medidor-cor': cor } as CSSProperties}>{frase}</span>
     </div>
   );
 }

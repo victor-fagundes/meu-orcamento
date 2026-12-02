@@ -65,6 +65,7 @@ export function buildCss(): string {
     `  --formulario-folha-altura: ${formulario.folhaAltura};`,
     `  --formulario-puxador-largura: ${formulario.puxadorLargura}px;`,
     `  --formulario-puxador-altura: ${formulario.puxadorAltura}px;`,
+    `  --formulario-popover-largura: ${formulario.popoverLargura}px;`,
   ].join('\n');
   const controleVars = Object.entries(controle).map(([k, v]) => `  --controle-${kebab(k)}: ${v}px;`).join('\n');
   const graficoVars = [

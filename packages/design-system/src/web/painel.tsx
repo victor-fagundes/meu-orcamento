@@ -1,5 +1,5 @@
 'use client'
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useSobreposto } from './foco.ts';
 
 export interface PainelProps {
@@ -7,19 +7,60 @@ export interface PainelProps {
   readonly titulo: string;
   readonly onFechar: () => void;
   readonly children: ReactNode;
+  /** A partir de 720 px, abre como popover junto ao controle que o abriu (063, R18). */
+  readonly popover?: boolean;
 }
 
-/** Painel lateral. Fechado não desenha. Escape e Fechar devolvem o foco a quem abriu. */
-export function Painel({ aberto, titulo, onFechar, children }: PainelProps) {
+/** Folga entre o popover, o controle e a borda da janela, em px (igual a --space-2 e --space-4). */
+const FOLGA_CONTROLE = 8;
+const FOLGA_JANELA = 16;
+const LARGURA_DESKTOP = 720;
+const ALTURA_MAXIMA = 0.7;
+
+type Posicao = { topo: number; esquerda: number; altura: number };
+
+/** Coloca o popover abaixo do controle, alinhado à direita dele, sem sair da janela. */
+function posicionar(controle: HTMLElement, largura: number): Posicao {
+  const caixa = controle.getBoundingClientRect();
+  const esquerda = Math.min(Math.max(caixa.right - largura, FOLGA_JANELA), window.innerWidth - largura - FOLGA_JANELA);
+  const topo = caixa.bottom + FOLGA_CONTROLE;
+  const altura = Math.min(window.innerHeight * ALTURA_MAXIMA, window.innerHeight - topo - FOLGA_JANELA);
+  return { topo, esquerda, altura };
+}
+
+/** Painel lateral, ou popover no computador. Fechado não desenha. Escape, fora e Fechar devolvem o foco a quem abriu. */
+export function Painel({ aberto, titulo, onFechar, children, popover = false }: PainelProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [posicao, setPosicao] = useState<Posicao | null>(null);
+
+  // Antes de o foco entrar no painel: o controle focado é quem abriu.
+  useLayoutEffect(() => {
+    if (!aberto || !popover || window.innerWidth < LARGURA_DESKTOP) {
+      setPosicao(null);
+      return;
+    }
+    const controle = document.activeElement;
+    const largura = ref.current?.offsetWidth ?? 0;
+    setPosicao(controle instanceof HTMLElement && controle !== document.body ? posicionar(controle, largura) : null);
+  }, [aberto, popover]);
+
   useSobreposto(ref, aberto, onFechar);
 
   if (!aberto) return null;
+  const comoPopover = popover && posicao !== null;
+  const estilo = comoPopover
+    ? ({
+        '--popover-topo': `${posicao.topo}px`,
+        '--popover-esquerda': `${posicao.esquerda}px`,
+        '--popover-altura': `${posicao.altura}px`,
+      } as CSSProperties)
+    : undefined;
   return (
-    <div className="mo-dialogo-fundo mo-painel-fundo" onClick={onFechar}>
+    <div className={popover ? 'mo-dialogo-fundo mo-painel-fundo mo-painel-fundo--popover' : 'mo-dialogo-fundo mo-painel-fundo'} onClick={onFechar}>
       <div
         ref={ref}
-        className="mo-painel"
+        className={popover ? 'mo-painel mo-painel--popover' : 'mo-painel'}
+        style={estilo}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mo-painel-titulo"

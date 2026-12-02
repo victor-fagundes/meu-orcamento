@@ -119,6 +119,8 @@ export const formulario = {
   folhaAltura: 0.9,
   puxadorLargura: 32,
   puxadorAltura: 4,
+  /** Popover de Alertas e Semana no computador (063, R18). */
+  popoverLargura: 360,
 } as const;
 
 /** Controles: alturas e medidas fixas (063, D-14). */

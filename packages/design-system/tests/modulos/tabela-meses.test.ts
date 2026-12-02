@@ -37,3 +37,15 @@ describe('linhaValida', () => {
     expect(linhaValida({ ...linha, valoresPorMes: [1, 2] })).toBe(false);
   });
 });
+
+describe('textoCelulaAno com registro (063, R13)', () => {
+  it('sem registro é traço; com registro, zero mostra "0"', () => {
+    expect(textoCelulaAno(0, false, false)).toBe('—');
+    expect(textoCelulaAno(0, false, true)).toBe('0');
+    expect(textoCelulaAno(650099, false, true)).toBe('6.500');
+  });
+  it('oculto: número com registro vira máscara; sem registro, traço', () => {
+    expect(textoCelulaAno(0, true, true)).toBe('•••••');
+    expect(textoCelulaAno(0, true, false)).toBe('—');
+  });
+});

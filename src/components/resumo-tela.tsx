@@ -229,7 +229,7 @@ export function ResumoTela({
             : "Sem lançamentos neste mês. O gráfico aparece com o primeiro gasto."}
         </p>
       )}
-      <Painel aberto={painel?.tipo === "alertas"} titulo="Alertas" onFechar={() => setPainel(null)}>
+      <Painel popover aberto={painel?.tipo === "alertas"} titulo="Alertas" onFechar={() => setPainel(null)}>
         {alertas.length === 0 ? (
           <p className="mo-painel__vazio">Nenhum alerta neste mês.</p>
         ) : (
@@ -242,7 +242,7 @@ export function ResumoTela({
           </ul>
         )}
       </Painel>
-      <Painel aberto={semana !== undefined} titulo={semana?.nome ?? "Semana"} onFechar={() => setPainel(null)}>
+      <Painel popover aberto={semana !== undefined} titulo={semana?.nome ?? "Semana"} onFechar={() => setPainel(null)}>
         {semana && semana.lancamentos.length === 0 ? (
           <p className="mo-painel__vazio">Nenhum lançamento nesta semana.</p>
         ) : (
