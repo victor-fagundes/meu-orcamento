@@ -164,7 +164,7 @@ Uma história só é Done se:
 | Specs + tasks | Markdown em `/specs` (repo) |
 | Execução | Cursor Agent com `AGENTS.md` |
 | Testes domínio | `pnpm test` (Vitest) |
-| E2E | `pnpm test:e2e` (Playwright) |
+| E2E | `npm run test:e2e:partes` (Playwright, em partes) |
 | Tracking | `HISTORIAS_*.csv` ou Linear/Jira import |
 
 Não obrigatório: Spec Kit CLI. O processo acima **é** SDD; a pasta `/specs` é o artefato.
