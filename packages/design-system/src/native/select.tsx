@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SelectProps } from '../base/contratos.ts';
 import { radius, spacing, typography } from '../core/tokens.ts';
+import { animacaoModal, useReduzirMovimento } from './reduzir-movimento.ts';
 import { useCores } from './tema.tsx';
 
 export function Select({ id, rotulo, valor, grupos, onMudar, placeholder = 'Escolha', erro, desabilitado = false }: SelectProps) {
   const cores = useCores();
+  const reduzir = useReduzirMovimento();
   const [aberto, setAberto] = useState(false);
   const rotuloAtual = grupos.flatMap((g) => g.opcoes).find((o) => o.valor === valor)?.rotulo ?? placeholder;
   const temErro = erro !== undefined && erro !== '';
@@ -23,7 +25,7 @@ export function Select({ id, rotulo, valor, grupos, onMudar, placeholder = 'Esco
         <Text style={[styles.valor, { color: valor === null ? cores.textMuted : cores.text }]}>{rotuloAtual}</Text>
       </Pressable>
       {temErro ? <Text style={[styles.erro, { color: cores.error }]}>{erro}</Text> : null}
-      <Modal transparent visible={aberto} animationType="slide" onRequestClose={() => setAberto(false)}>
+      <Modal transparent visible={aberto} animationType={animacaoModal('slide', reduzir)} onRequestClose={() => setAberto(false)}>
         <View style={styles.fundo}>
           <View style={[styles.folha, { backgroundColor: cores.card }]}>
             <ScrollView>

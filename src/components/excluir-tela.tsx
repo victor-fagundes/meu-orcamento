@@ -30,7 +30,7 @@ export function ExcluirTela() {
   if (passo === 1) {
     return (
       <section>
-        <h2>Excluir conta</h2>
+        <h1>Excluir conta</h1>
         <p>Excluir a conta remove o orçamento, lançamentos, cartões e limites. Não há como desfazer.</p>
         <Botao variante="destrutivo" onPress={() => setPasso(2)}>
           Excluir conta
@@ -41,7 +41,7 @@ export function ExcluirTela() {
 
   return (
     <section>
-      <h2>Excluir conta</h2>
+      <h1>Excluir conta</h1>
       <p>Digite a frase para liberar a exclusão definitiva.</p>
       <Campo
         id="frase-excluir"

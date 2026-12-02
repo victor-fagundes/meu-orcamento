@@ -71,7 +71,7 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
           )
         }
       >
-        <div id="conteudo" tabIndex={-1}>{children}</div>
+        <main id="conteudo" tabIndex={-1}>{children}</main>
       </ShellApp>
     </>
   );

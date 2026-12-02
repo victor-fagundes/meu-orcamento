@@ -25,6 +25,8 @@ export const lightColors = {
   /** Banner info: hoje com os valores de seleção (064, R8). */
   infoBg: '#D7E3FF',
   infoText: '#001B3F',
+  /** Contorno do campo: o cinza mais leve acima de 3:1, com pequena margem (065, R4, D-14). */
+  campoContorno: '#898C94',
 } as const;
 
 export const darkColors = {
@@ -51,10 +53,13 @@ export const darkColors = {
   snackbarAction: '#0058BE',
   infoBg: '#00458F',
   infoText: '#D8E2FF',
+  campoContorno: '#696B74',
 } as const;
 
-/** Cor da marca: não muda entre temas. */
+/** Cores da marca: não mudam entre temas (065, R1). */
 export const brandYellow = '#FFE600';
+export const brandInk = '#191C20';
+export const brandBlue = '#0058BE';
 
 export type ColorToken = keyof typeof lightColors;
 
@@ -84,7 +89,8 @@ export const typography = {
 export const borda = { linha: 1, contorno: 1.5 } as const;
 
 /** Larguras de componente, em px (064, R9). */
-export const larguras = { dialogo: 440, filtro: 240, textoVazio: 420 } as const;
+/** `paginaAviso`: bloco central da 404 e do erro geral (065, web-404). */
+export const larguras = { dialogo: 440, filtro: 240, textoVazio: 420, paginaAviso: 460 } as const;
 
 /**
  * Elevação. `css` vale para web; `native` vale para React Native
@@ -97,7 +103,7 @@ export const elevation = {
   fab: { css: '0 4px 12px rgba(0, 88, 190, 0.3)', native: { shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 } },
 } as const;
 
-/** Movimento, em ms. Com reduzir movimento, a duração é zero (aplicado em css.ts e no hook de tema). */
+/** Movimento, em ms. Com reduzir movimento, a duração é zero: no web pelo CSS (css.ts), no nativo pelos modais (native/reduzir-movimento.ts, 065). */
 export const motion = {
   fast: 150,
   base: 200,
@@ -156,6 +162,14 @@ export const controle = {
   linhaAjusteAltura: 56,
   medidorAltura: 8,
   seloPadding: 2,
+  /** Área mínima de toque e clique (065, R2). */
+  alvo: 48,
+  /** Letra das setas ‹ › do cabeçalho. */
+  setaFonte: 22,
+  /** Campo dentro da tabela de importação (lote 8 decide a montagem). */
+  campoTabela: 40,
+  /** Nome "Meu Orçamento" ao lado da marca na barra lateral. */
+  marcaNomeFonte: 18,
 } as const;
 
 /**

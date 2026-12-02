@@ -116,7 +116,7 @@ export function CategoriasTela({
 
   return (
     <section>
-      <h2>Categorias e itens</h2>
+      <h1>Categorias e itens</h1>
       <SeletorSegmentado
         rotuloGrupo="Categorias"
         selecionado={aba}
@@ -140,7 +140,7 @@ export function CategoriasTela({
             const linhas = categorias.filter((categoria) => categoria.tipo === tipo.valor);
             return (
               <section key={tipo.valor}>
-                <h3 className="mo-categorias__tipo" aria-current={tipoMarcado === tipo.valor ? "true" : undefined}>
+                <h2 className="mo-categorias__tipo" aria-current={tipoMarcado === tipo.valor ? "true" : undefined}>
                   <button
                     type="button"
                     aria-expanded={aberto}
@@ -149,7 +149,7 @@ export function CategoriasTela({
                   >
                     {tipo.rotulo}
                   </button>
-                </h3>
+                </h2>
                 {aberto ? (
                   <ul id={`tipo-${tipo.valor}`} className="mo-ajustes__lista">
                     {linhas.map((categoria) => (

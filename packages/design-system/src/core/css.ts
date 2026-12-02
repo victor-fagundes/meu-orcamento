@@ -1,4 +1,4 @@
-import { borda, brandYellow, camadas, controle, darkColors, elevation, formulario, grafico, grid, larguras, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
+import { borda, brandBlue, brandInk, brandYellow, camadas, controle, darkColors, elevation, formulario, grafico, grid, larguras, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
 
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -43,6 +43,7 @@ export function buildCss(): string {
     `  --dialogo-largura: ${larguras.dialogo}px;`,
     `  --filtro-largura: ${larguras.filtro}px;`,
     `  --texto-vazio-largura: ${larguras.textoVazio}px;`,
+    `  --pagina-aviso-largura: ${larguras.paginaAviso}px;`,
   ].join('\n');
   /** Escuro: scrim próprio, sem sombras e com contorno nas peças flutuantes (064, R3, R4). */
   const escuroExtra = (recuo: string): string =>
@@ -100,6 +101,8 @@ export function buildCss(): string {
 :root {
   --font-family: var(--font-manrope), "Segoe UI", sans-serif;
   --md-brand-yellow: ${brandYellow};
+  --md-brand-ink: ${brandInk};
+  --md-brand-blue: ${brandBlue};
   --md-scrim: ${scrim.claro};
 ${colorVars(lightColors)}
 ${espaco}

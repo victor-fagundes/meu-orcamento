@@ -121,7 +121,7 @@ export function CartoesTela({ cartoes }: { cartoes: CartaoLinha[] }) {
 
   return (
     <section>
-      <h2>Cartões</h2>
+      <h1>Cartões</h1>
       <p className="mo-ajustes__apoio">Use o dia de fechamento para definir em qual fatura cada compra entra.</p>
       {ativos.length === 0 ? <p>Nenhum cartão ativo.</p> : null}
       <ul className="mo-ajustes__lista">
@@ -145,7 +145,7 @@ export function CartoesTela({ cartoes }: { cartoes: CartaoLinha[] }) {
       </Botao>
       {inativos.length > 0 ? (
         <section>
-          <h3>Inativos</h3>
+          <h2>Inativos</h2>
           <ul className="mo-ajustes__lista">
             {inativos.map((cartao) => (
               <li key={cartao.id}>

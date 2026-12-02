@@ -8,7 +8,7 @@ async function largura(page: Page, width: number) {
 
 test("marca em duas colunas no largo e uma no estreito", async ({ page }) => {
   await page.goto("/login");
-  const frase = page.getByRole("heading", { name: "O que ainda cabe neste mês." });
+  const frase = page.getByText("O que ainda cabe neste mês.", { exact: true });
   const titulo = page.getByRole("heading", { name: "Entrar" });
   const apoio = page.getByText("Entre para ver o que ainda cabe no mês.");
 

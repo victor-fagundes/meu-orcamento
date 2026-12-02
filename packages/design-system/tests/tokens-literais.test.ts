@@ -8,8 +8,8 @@ const ARQUIVOS = ['../src/web/base.css', '../../../src/app/globals.css'];
 
 /**
  * Valores que não podem aparecer escritos direto no CSS (064, R9).
- * Fora da varredura, por lote: alvos de toque (36, 40, 44 px) e tamanhos da marca (18/24 px) no lote 5;
- * margens dos painéis de importação (estilo inline nos .tsx) no lote 8. Nenhum deles casa com os padrões abaixo.
+ * Fora da varredura: margens dos painéis de importação (estilo inline nos .tsx), no lote 8.
+ * Os alvos de toque e a letra da marca entraram na varredura no lote 5 (065, CA6).
  */
 const PROIBIDOS: Array<[string, RegExp]> = [
   ['cor fixa', /#[0-9a-fA-F]{3,8}\b|rgba?\(/g],
@@ -19,6 +19,8 @@ const PROIBIDOS: Array<[string, RegExp]> = [
   ['largura de componente', /\b(440|420|240)px/g],
   ['FAB, linha de ajuste e trilho', /\b(92|56)px|height:\s*8px/g],
   ['selo', /padding:\s*2px/g],
+  ['alvo de toque abaixo de 48 px (065)', /\b(36|40|44)px/g],
+  ['tamanho de letra fixo (065)', /font-size:\s*\d+px/g],
 ];
 
 /** Exceções explícitas: nenhuma até aqui. */
@@ -61,6 +63,10 @@ describe('064 · CA2: tokens novos no tokens.css gerado', () => {
     '--md-info-bg: #D7E3FF',
     '--md-info-text: #001B3F',
     '--md-scrim: rgba(25, 28, 32, 0.32)',
+    '--md-brand-ink: #191C20',
+    '--md-brand-blue: #0058BE',
+    '--md-campo-contorno: #898C94',
+    '--controle-alvo: 48px',
   ])('%s', (token) => {
     expect(css).toContain(token);
   });
@@ -77,6 +83,8 @@ describe('064 · CA2: tokens novos no tokens.css gerado', () => {
     expect(bloco).toContain('--elevation-fab: none');
     expect(bloco).toContain('--contorno-flutuante: var(--borda-linha) solid var(--md-line)');
     expect(bloco).toContain('--md-info-bg: #00458F');
+    expect(bloco).toContain('--md-campo-contorno: #696B74');
+    expect(bloco).toContain('--md-campo-contorno: #696B74');
   });
   it('no claro, sem contorno flutuante', () => {
     expect(css).toContain('--contorno-flutuante: none');

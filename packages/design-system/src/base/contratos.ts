@@ -100,6 +100,29 @@ export interface CartaoProps {
   readonly children: ReactNode;
 }
 
+/** Símbolo da marca, igual nos dois temas (065, R1). O tamanho vem do CSS de quem usa. */
+export interface MarcaProps {
+  readonly className?: string;
+}
+
+/** Página inteira de aviso: 404 e erro geral (065, web-404). A ação vem pronta (link ou botão). */
+export interface PaginaAvisoProps {
+  /** Número grande acima do título, como "404". */
+  readonly codigo?: string;
+  readonly titulo: string;
+  readonly texto: string;
+  readonly acao: ReactNode;
+}
+
+/** Campo de arquivo: botão com contorno, foco visível e 48 px (065, CA3). */
+export interface CampoArquivoProps {
+  readonly rotulo: string;
+  /** Tipos aceitos, como no atributo accept. */
+  readonly aceita: string;
+  readonly desabilitado?: boolean;
+  readonly onArquivo: (arquivo: File) => void;
+}
+
 /** Dois campos na mesma linha, meio a meio (045, web-lanc-registrar). */
 export interface LinhaCamposProps {
   readonly children: ReactNode;

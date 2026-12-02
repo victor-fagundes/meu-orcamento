@@ -21,8 +21,7 @@ import {
   type PreviewRow,
 } from "@/domain/import-planilha";
 import { competenciaDestinoImport, textoDestinoImport } from "@/domain/navegacao-mes";
-import { formatarBRL } from "@meu-orcamento/design-system";
-import { FileField } from "@/components/file-field";
+import { CampoArquivo, formatarBRL } from "@meu-orcamento/design-system";
 import { MdFilledButton, MdOption, MdOutlinedButton, MdSelect } from "@/components/controles-ajuste";
 
 type CartaoOpt = { id: string; apelido: string };
@@ -185,16 +184,16 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
 
   return (
     <section className="aj-block" style={{ marginTop: 16 }}>
-      <h2 className="aj-h2">Importar planilha</h2>
+      <h1 className="aj-h2">Importar planilha</h1>
       <p className="aj-help">
         CSV, XLSX, XLS ou ODS até 4 MB. Prévia obrigatória — nada é gravado sem confirmar.
       </p>
 
-      <FileField
-        label="Escolher planilha"
-        accept=".csv,.xlsx,.xls,.ods,text/csv"
-        disabled={pending}
-        onFile={(file) => {
+      <CampoArquivo
+        rotulo="Escolher planilha"
+        aceita=".csv,.xlsx,.xls,.ods,text/csv"
+        desabilitado={pending}
+        onArquivo={(file) => {
           const fd = new FormData();
           fd.set("file", file);
           start(async () => {
