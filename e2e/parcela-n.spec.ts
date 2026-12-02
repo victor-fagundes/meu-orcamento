@@ -26,7 +26,7 @@ test.afterEach(async ({ page }) => {
 
 const conteudo = (page: Page) => page.locator("main#conteudo");
 const painel = (page: Page) => page.getByRole("dialog", { name: "Registrar lançamento" });
-const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
 const erro = (page: Page, texto: string) => painel(page).getByRole("alert").filter({ hasText: texto });
 
 async function criarCartao(page: Page): Promise<string> {
@@ -152,9 +152,11 @@ for (const width of [1280, 390]) {
       await expect(p).toHaveCount(0);
       await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
       await expect(page.locator("#registrar")).toBeFocused();
-      await expect(linha(page, descricao)).toContainText("Parcela 4 de 10 · restam 6");
-      await expect(linha(page, descricao)).toContainText("Fatura 08/2026");
+      await expect(linha(page, descricao)).toContainText("4/10");
       await foto(page, "lista-agosto");
+      await linha(page, descricao).click();
+      // Parcela e fatura por extenso, só no painel (066, R2).
+      await expect(page.getByRole("dialog", { name: "Editar lançamento" })).toContainText("Parcela 4 de 10 · restam 6 · Fatura 08/2026");
       await page.goto("/app/lancamentos?mes=2026-07");
       await expect(conteudo(page)).toBeVisible();
       await expect(linha(page, descricao)).toHaveCount(0);

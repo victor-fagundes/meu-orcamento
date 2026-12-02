@@ -44,6 +44,9 @@ export function buildCss(): string {
     `  --filtro-largura: ${larguras.filtro}px;`,
     `  --texto-vazio-largura: ${larguras.textoVazio}px;`,
     `  --pagina-aviso-largura: ${larguras.paginaAviso}px;`,
+    `  --tabela-data-largura: ${larguras.tabelaData}px;`,
+    `  --tabela-valor-largura: ${larguras.tabelaValor}px;`,
+    `  --filtro-menu-altura: ${larguras.filtroMenuAltura}px;`,
   ].join('\n');
   /** Escuro: scrim próprio, sem sombras e com contorno nas peças flutuantes (064, R3, R4). */
   const escuroExtra = (recuo: string): string =>

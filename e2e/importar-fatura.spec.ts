@@ -550,7 +550,9 @@ test("055 CA24: com referência não há campo; a parcela aparece em junho, não
   await page.goto("/app/lancamentos?mes=2026-06");
   const naLista = page.getByRole("row").filter({ hasText: descricao });
   await expect(naLista).toContainText("R$ 33,33");
-  await expect(naLista).toContainText("Fatura 06/2026");
+  // A fatura aparece ao abrir o lançamento (066, R2).
+  await naLista.click();
+  await expect(page.getByRole("dialog", { name: "Editar lançamento" })).toContainText("Fatura 06/2026");
   await page.goto("/app/lancamentos?mes=2026-05");
   await expect(page.getByRole("heading").first()).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: descricao })).toHaveCount(0);
@@ -703,7 +705,8 @@ test("056 CA19: J com vencimento grava 6; de novo, 4 duplicatas; aparece em jane
 
   await page.goto("/app/lancamentos?mes=2027-01");
   const naLista = page.getByRole("row").filter({ hasText: "MERCADO ALFA" }).filter({ hasText: cartao });
-  await expect(naLista).toContainText("Fatura 01/2027");
+  await naLista.click();
+  await expect(page.getByRole("dialog", { name: "Editar lançamento" })).toContainText("Fatura 01/2027");
 });
 
 test("056 CA4 e CA14: sem vencimento com ano, pede o mês; trocar o cartão limpa a escolha", async ({ page }) => {

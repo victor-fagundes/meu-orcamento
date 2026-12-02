@@ -84,6 +84,21 @@ export function textoParcela(parcelaN: number | null, parcelaTotal: number | nul
   return `Parcela ${parcelaN} de ${parcelaTotal} · restam ${restam}`;
 }
 
+export type MarcaParcela = { readonly texto: string; readonly leitor: string };
+
+/** Marca curta da lista (066, R1): "1/3", lida como "parcela 1 de 3". À vista não tem marca. */
+export function marcaParcela(parcelaN: number | null, parcelaTotal: number | null): MarcaParcela | null {
+  if (parcelaN == null || parcelaTotal == null || parcelaTotal <= 1) return null;
+  return { texto: `${parcelaN}/${parcelaTotal}`, leitor: `parcela ${parcelaN} de ${parcelaTotal}` };
+}
+
+/** Rodapé da lista (066, R4). Sem lançamento visível, não há rodapé. */
+export function rodapeLista(visiveis: number, total: number): string | null {
+  if (visiveis <= 0) return null;
+  const palavra = total === 1 ? "lançamento" : "lançamentos";
+  return `Mostrando ${visiveis} de ${total} ${palavra} do mês.`;
+}
+
 /** "2026-06" -> "Fatura 06/2026". */
 export function textoFatura(competencia: string): string {
   const partes = partesCompetencia(competencia);

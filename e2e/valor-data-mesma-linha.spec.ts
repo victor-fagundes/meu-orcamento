@@ -42,7 +42,7 @@ async function abrirFormulario(page: Page, modo: "Registrar" | "Editar") {
   if (modo === "Registrar") {
     await page.getByRole("button", { name: "Registrar", exact: true }).first().click();
   } else {
-    await conteudo(page).getByRole("row", { name: "Editar Compra de teste" }).click();
+    await conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Compra de teste" }) }).click();
   }
   const dialogo = page.getByRole("dialog", { name: `${modo} lançamento` });
   await expect(dialogo).toBeVisible();

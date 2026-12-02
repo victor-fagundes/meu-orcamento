@@ -11,6 +11,7 @@ import {
   Cartao,
   CartaoVazio,
   Dialogo,
+  FiltroLista,
   FormularioContainer,
   OpcaoUnica,
   Select,
@@ -33,7 +34,9 @@ import { buildLancamentoDraft, ERRO_PARCELA_ZERADA, ERRO_PARCELAS, erroParcelaIn
 import {
   filtrarLancamentos,
   itemDoFiltro,
+  marcaParcela,
   opcoesDoFiltroDeItem,
+  rodapeLista,
   textoData,
   textoFaturaSe,
   textoMes,
@@ -54,12 +57,21 @@ const ALCANCE_EXCLUSAO = [...ALCANCE_EDICAO, { valor: "all", rotulo: "Todas do p
 const CHAVE_OCULTAR = "mo-ocultar-valores";
 const MASCARA = "R$ •••••";
 
+/** Grade do artboard web-lanc-lista: 100 px · 1,4fr · 1,2fr · 1fr · 130 px (066, CA1). O valor cresce se "Editar" não couber. */
 const COLUNAS = [
-  { id: "data", rotulo: "Data", tipo: "texto" as const },
-  { id: "descricao", rotulo: "Descrição", tipo: "texto" as const },
-  { id: "item", rotulo: "Item", tipo: "texto" as const },
-  { id: "pagamento", rotulo: "Pagamento", tipo: "texto" as const },
-  { id: "valor", rotulo: "Valor", tipo: "numero" as const },
+  { id: "data", rotulo: "Data", tipo: "texto" as const, largura: "var(--tabela-data-largura)" },
+  { id: "descricao", rotulo: "Descrição", tipo: "texto" as const, largura: "1.4fr", destaque: true },
+  { id: "item", rotulo: "Item", tipo: "texto" as const, largura: "1.2fr" },
+  { id: "pagamento", rotulo: "Pagamento", tipo: "texto" as const, largura: "1fr" },
+  { id: "valor", rotulo: "Valor", tipo: "numero" as const, largura: "minmax(var(--tabela-valor-largura), max-content)" },
+];
+
+const OPCOES_PAGAMENTO = [
+  { valor: "", rotulo: "Todos os pagamentos" },
+  { valor: "deb", rotulo: "Débito" },
+  { valor: "pix", rotulo: "Pix" },
+  { valor: "din", rotulo: "Dinheiro" },
+  { valor: "cartao", rotulo: "Crédito" },
 ];
 
 const ORDEM_ITENS = [
@@ -183,13 +195,14 @@ function rotuloPagamento(linha: LinhaTela): string {
   return apelido ? apelido : "Crédito";
 }
 
-function textoDescricao(linha: LinhaTela): string {
-  const partes = [linha.descricao];
+/** Parcela e fatura só ao abrir o lançamento, abaixo do título do painel (066, R2). */
+function textoApoio(linha: LinhaTela): string | undefined {
+  const partes: string[] = [];
   const parcela = textoParcela(linha.parcelaN, linha.parcelaTotal);
   if (parcela) partes.push(parcela);
   const fatura = textoFaturaSe(linha.meio, linha.cartaoFechamento, linha.competencia);
   if (fatura) partes.push(fatura);
-  return partes.join(" · ");
+  return partes.length > 0 ? partes.join(" · ") : undefined;
 }
 
 function gruposDeItens(itens: readonly ItemTela[]) {
@@ -502,6 +515,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
   const visiveis = filtrarLancamentos(linhas, textoBusca, itemFiltro, pagamentoFiltro);
   const vazio = vazioDaLista({ linhas, visiveis: visiveis.length, texto: textoBusca, q, item: itemAtivo });
   const itensFiltro = opcoesDoFiltroDeItem(linhas, itemAtivo);
+  const rodape = vazio === "mes" ? null : rodapeLista(visiveis.length, linhas.length);
 
   const itemSelecionado = itensForm.find((item) => item.id === itemId) ?? null;
   const cartaoSelecionado = cartoesForm.find((cartao) => cartao.id === cartaoId) ?? null;
@@ -562,29 +576,22 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
               escreverQuery({ q: texto });
             }}
           />
-          <Select
-            id="filtro-item"
-            rotulo="Item"
-            valor={itemFiltro}
-            grupos={[{ rotulo: "Itens", opcoes: [{ valor: "", rotulo: "Todos os itens" }, ...itensFiltro] }]}
-            onMudar={(valorEscolhido) => escreverQuery({ item: valorEscolhido })}
-          />
-          <Select
-            id="filtro-pagamento"
-            rotulo="Pagamento"
-            valor={pagamentoFiltro}
-            grupos={[{
-              rotulo: "Pagamentos",
-              opcoes: [
-                { valor: "", rotulo: "Todos os pagamentos" },
-                { valor: "deb", rotulo: "Débito" },
-                { valor: "pix", rotulo: "Pix" },
-                { valor: "din", rotulo: "Dinheiro" },
-                { valor: "cartao", rotulo: "Crédito" },
-              ],
-            }]}
-            onMudar={(valorEscolhido) => escreverQuery({ pagamento: valorEscolhido })}
-          />
+          <div className="mo-lancamentos__botoes">
+            <FiltroLista
+              id="filtro-item"
+              rotulo="Item"
+              valor={itemFiltro}
+              opcoes={[{ valor: "", rotulo: "Todos os itens" }, ...itensFiltro]}
+              onMudar={(valorEscolhido) => escreverQuery({ item: valorEscolhido })}
+            />
+            <FiltroLista
+              id="filtro-pagamento"
+              rotulo="Pagamento"
+              valor={pagamentoFiltro}
+              opcoes={OPCOES_PAGAMENTO}
+              onMudar={(valorEscolhido) => escreverQuery({ pagamento: valorEscolhido })}
+            />
+          </div>
         </div>
       )}
 
@@ -595,12 +602,14 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
           <Tabela
             caption={`Lançamentos de ${textoMesAno(competencia)}`}
             colunas={COLUNAS}
+            idPrefixo="lancamento-"
             linhas={visiveis.map((linha) => ({
               id: linha.id,
               nomeAcao: `Editar ${linha.descricao}`,
+              marca: marcaParcela(linha.parcelaN, linha.parcelaTotal) ?? undefined,
               celulas: {
                 data: textoData(linha.dataTransacao),
-                descricao: textoDescricao(linha),
+                descricao: linha.descricao,
                 item: linha.itemNome,
                 pagamento: rotuloPagamento(linha),
                 valor: ocultar ? MASCARA : textoValor(linha.valorCentavos),
@@ -625,11 +634,13 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
         {vazio === "filtro" ? <p>Nenhum lançamento com esses filtros.</p> : null}
         </Cartao>
         )}
+        {rodape ? <p className="mo-lancamentos__rodape">{rodape}</p> : null}
       </div>
 
       <FormularioContainer
         aberto={painel !== null}
         titulo={novo ? "Registrar lançamento" : "Editar lançamento"}
+        apoio={linhaEdit ? textoApoio(linhaEdit) : undefined}
         textoSalvar="Salvar"
         salvarDesabilitado={gravando}
         onCancelar={fecharPainel}

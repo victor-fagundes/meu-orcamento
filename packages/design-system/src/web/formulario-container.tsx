@@ -26,7 +26,7 @@ function useAreaVisivel(aberto: boolean) {
 }
 
 /** Painel lateral de 460 px a partir de 720 px; folha de baixo abaixo disso (051, R2). */
-export function FormularioContainer({ aberto, titulo, children, textoCancelar = 'Cancelar', textoSalvar, salvarDesabilitado = false, onCancelar, onSalvar, pergunta }: FormularioContainerProps) {
+export function FormularioContainer({ aberto, titulo, children, textoCancelar = 'Cancelar', textoSalvar, salvarDesabilitado = false, onCancelar, onSalvar, pergunta, apoio }: FormularioContainerProps) {
   const painel = useRef<HTMLElement | null>(null);
   const areaPergunta = useRef<HTMLDivElement | null>(null);
   const botaoSalvar = useRef<HTMLButtonElement | null>(null);
@@ -66,7 +66,14 @@ export function FormularioContainer({ aberto, titulo, children, textoCancelar = 
         onClick={(evento) => evento.stopPropagation()}
       >
         <span className="mo-formulario__puxador" aria-hidden="true" />
-        <h2 className="mo-dialogo__titulo">{pergunta?.titulo ?? titulo}</h2>
+        {apoio && !pergunta ? (
+          <div className="mo-formulario__cabeca">
+            <h2 className="mo-dialogo__titulo">{titulo}</h2>
+            <p className="mo-formulario__apoio">{apoio}</p>
+          </div>
+        ) : (
+          <h2 className="mo-dialogo__titulo">{pergunta?.titulo ?? titulo}</h2>
+        )}
         {pergunta ? (
           <div ref={areaPergunta} className="mo-formulario__corpo">
             <p id={idDescricao} className="mo-dialogo__descricao">{pergunta.descricao}</p>

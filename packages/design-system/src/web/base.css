@@ -143,6 +143,8 @@
 .mo-formulario-fundo { position: fixed; inset: 0; z-index: var(--camada-fundo); background: var(--md-scrim); display: flex; justify-content: flex-end; }
 .mo-formulario { position: relative; z-index: var(--camada-painel); width: var(--formulario-painel-largura); max-width: 100%; height: 100%; background: var(--md-card); color: var(--md-text); padding: var(--space-6); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); }
 .mo-formulario__puxador { display: none; }
+.mo-formulario__cabeca { display: flex; flex-direction: column; gap: var(--space-1); }
+.mo-formulario__apoio { margin: 0; font-family: var(--font-family); font-size: var(--type-label-size); line-height: var(--type-label-line); color: var(--md-text-muted); }
 .mo-formulario__corpo { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-4); margin-inline: calc(-1 * var(--space-1)); padding-inline: var(--space-1); }
 .mo-formulario__corpo[hidden] { display: none; }
 .mo-formulario__corpo > * { flex: none; }
@@ -355,16 +357,48 @@ div.mo-linha { cursor: default; }
   }
 }
 
-@media (max-width: 959px) {
-  .mo-tabela-rolagem { overflow-x: auto; min-width: 0; }
+/* Tabela (066): grade pelas larguras das colunas a partir de 720 px; cartão por linha abaixo disso. */
+.mo-tabela-rolagem { min-width: 0; }
+.mo-tabela { display: block; width: 100%; font-family: var(--font-family); color: var(--md-text); font-size: var(--type-label-size); line-height: var(--type-label-line); }
+.mo-tabela thead, .mo-tabela tbody { display: block; }
+.mo-tabela tr { display: grid; grid-template-columns: var(--tabela-grade); column-gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); min-height: var(--controle-alvo); box-sizing: border-box; }
+.mo-tabela tbody tr { border-top: var(--borda-linha) solid var(--md-line); }
+.mo-tabela th, .mo-tabela td { display: block; padding: 0; text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.mo-tabela thead tr { background: var(--md-field); }
+.mo-tabela .mo-tabela__numero { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-tabela .mo-tabela__destaque { font-weight: var(--type-weight-bold); }
+.mo-tabela__marca-topo { margin-left: var(--space-2); }
+.mo-tabela__marca { display: inline-block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--type-weight-regular); color: var(--md-text-muted); }
+.mo-tabela .mo-tabela__marca-celula { display: none; }
+.mo-tabela__acao {
+  border: 0; background: transparent; padding: 0 0 0 var(--space-3); margin: 0; cursor: pointer;
+  font-family: inherit; font-size: inherit; line-height: inherit; font-weight: var(--type-weight-bold); color: var(--md-action);
+  min-height: var(--controle-alvo); min-width: var(--controle-alvo); text-align: right;
+  margin-block: calc((var(--type-label-line) - var(--controle-alvo)) / 2);
 }
-.mo-tabela { width: 100%; border-collapse: collapse; font-family: var(--font-family); color: var(--md-text); }
-.mo-tabela caption { caption-side: top; text-align: left; font-weight: var(--type-weight-bold); padding: var(--space-2); }
-.mo-tabela th, .mo-tabela td { padding: var(--space-2); text-align: left; border-bottom: var(--borda-linha) solid var(--md-line); }
-.mo-tabela .mo-tabela__numero { text-align: right; font-variant-numeric: tabular-nums; }
+.mo-tabela__acao:focus-visible { outline: var(--state-focus-width) solid var(--md-action); outline-offset: var(--state-focus-offset); }
 .mo-tabela tr[aria-selected="true"] { background: var(--md-selected); color: var(--md-on-selected); }
-.mo-tabela tr[tabindex="0"] { cursor: pointer; height: var(--controle-alvo); }
-.mo-tabela tr[tabindex="0"]:focus-visible { outline: var(--state-focus-width) solid var(--md-action); outline-offset: var(--state-focus-offset); }
+.mo-tabela .mo-tabela__linha--acao { cursor: pointer; }
+
+@media (max-width: 719px) {
+  /* Cabeçalho só para leitor de tela, como .mo-sr. */
+  .mo-tabela thead { position: absolute; width: var(--borda-linha); height: var(--borda-linha); margin: calc(-1 * var(--borda-linha)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mo-tabela tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); row-gap: var(--space-1); padding: var(--space-4) 0; }
+  .mo-tabela tbody .mo-tabela__celula-destaque { margin-right: var(--space-2); }
+  .mo-tabela tbody tr:first-child { border-top: 0; }
+  .mo-tabela tbody tr::before { content: ""; order: 2; flex-basis: 100%; height: 0; }
+  .mo-tabela tbody .mo-tabela__celula-destaque { order: 0; flex: 1 1 0; font-size: var(--type-body-size); line-height: var(--type-body-line); }
+  .mo-tabela tbody .mo-tabela__numero { order: 1; flex: none; font-size: var(--type-body-size); line-height: var(--type-body-line); }
+  .mo-tabela tbody .mo-tabela__meta, .mo-tabela tbody .mo-tabela__marca-celula { order: 3; flex: 0 1 auto; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--md-text-muted); }
+  .mo-tabela tbody .mo-tabela__meta ~ .mo-tabela__meta::before { content: "·"; margin-right: var(--space-1); }
+  .mo-tabela tbody .mo-tabela__marca-celula { display: block; order: 4; }
+  .mo-tabela .mo-tabela__marca-topo { display: none; }
+  .mo-tabela__acao { font-size: var(--type-caption-size); margin-block: calc((var(--type-body-line) - var(--controle-alvo)) / 2); }
+}
+@media (min-width: 720px) {
+  /* No cartão, a tabela vai até a borda: o cabeçalho com fundo de campo encosta nas laterais (web-lanc-lista). */
+  .mo-cartao .mo-tabela-rolagem { margin: calc(-1 * var(--space-6)); border-radius: var(--radius-cartao); overflow: hidden; }
+}
 
 .mo-orcamento__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .mo-orcamento__corpo { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -529,10 +563,77 @@ div.mo-linha { cursor: default; }
 
 .mo-lancamentos { display: flex; flex-direction: column; gap: var(--space-4); }
 .mo-lancamentos__topo { display: flex; justify-content: flex-end; }
-.mo-lancamentos__filtros { display: flex; flex-direction: column; gap: var(--space-3); }
+.mo-lancamentos__filtros { display: flex; flex-direction: column; gap: var(--space-2); }
+/* Celular (066, P4): busca na largura toda; os dois filtros lado a lado, meia largura cada. */
+.mo-lancamentos__botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 @media (min-width: 720px) {
-  .mo-lancamentos__filtros { flex-flow: row wrap; align-items: flex-end; }
+  .mo-lancamentos__filtros { flex-flow: row wrap; align-items: center; }
   .mo-lancamentos__filtros .mo-campo { flex: 0 1 var(--busca-largura); }
+  .mo-lancamentos__botoes { display: flex; }
+}
+.mo-lancamentos__rodape { margin: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--md-text-muted); }
+
+/* Filtro de lista em botão (066, D-12): fundo de campo, nome da opção e "›". */
+.mo-filtro-lista { position: relative; min-width: 0; }
+.mo-filtro-lista__botao {
+  display: flex; align-items: center; gap: var(--space-1); width: 100%; height: var(--controle-altura); padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-lg); background: var(--md-field); color: var(--md-text);
+  box-shadow: inset 0 0 0 var(--borda-linha) var(--md-campo-contorno);
+  font-family: var(--font-family); font-size: var(--type-body-size); line-height: var(--type-body-line); white-space: nowrap; cursor: pointer;
+}
+.mo-filtro-lista__texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mo-filtro-lista__botao:focus-visible { outline: none; box-shadow: inset 0 0 0 var(--state-focus-width) var(--md-action); }
+.mo-filtro-lista__menu {
+  position: absolute; left: 0; z-index: var(--camada-menu); min-width: 100%; max-height: var(--filtro-menu-altura); overflow-y: auto;
+  margin: var(--space-1) 0 0; padding: var(--space-1); list-style: none; box-sizing: border-box;
+  background: var(--md-card); color: var(--md-text); border-radius: var(--radius-md); box-shadow: var(--elevation-2);
+  outline: var(--contorno-flutuante); outline-offset: calc(-1 * var(--borda-linha));
+}
+.mo-filtro-lista__menu button {
+  display: block; width: 100%; min-height: var(--controle-alvo); text-align: left; border: 0; background: transparent; color: inherit; white-space: nowrap;
+  font-family: var(--font-family); font-size: var(--type-label-size); padding: 0 var(--space-3); cursor: pointer; border-radius: var(--radius-sm);
+}
+.mo-filtro-lista__menu button[aria-checked="true"], .mo-folha-opcoes__opcao[aria-current="true"] {
+  background: var(--md-selected); color: var(--md-on-selected); font-weight: var(--type-weight-bold);
+}
+.mo-filtro-lista__menu button:focus-visible, .mo-folha-opcoes__opcao:focus-visible, .mo-folha-opcoes__fechar:focus-visible {
+  outline: var(--state-focus-width) solid var(--md-action); outline-offset: calc(-1 * var(--state-focus-width));
+}
+@media (hover: hover) {
+  .mo-filtro-lista__menu button:not([aria-checked="true"]):hover, .mo-folha-opcoes__opcao:not([aria-current="true"]):hover { background: var(--md-field); }
+}
+
+/* Folha de opções: a folha de baixo do formulário (051), sem Salvar e Cancelar. */
+.mo-folha-opcoes-fundo {
+  position: fixed; inset: 0; z-index: var(--camada-fundo); background: var(--md-scrim);
+  display: flex; align-items: flex-end; justify-content: stretch;
+}
+.mo-folha-opcoes {
+  position: relative; z-index: var(--camada-painel); width: 100%; max-height: calc(100% * var(--formulario-folha-altura)); overflow-y: auto;
+  box-sizing: border-box; padding: var(--space-3) var(--grid-margin-mobile) var(--grid-margin-mobile);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--md-card); color: var(--md-text);
+  font-family: var(--font-family); display: flex; flex-direction: column; gap: var(--space-2);
+  animation: mo-folha-entra var(--motion-base) var(--motion-easing);
+  outline: var(--contorno-flutuante); outline-offset: calc(-1 * var(--borda-linha));
+}
+.mo-folha-opcoes__puxador {
+  display: block; flex: none; align-self: center; width: var(--formulario-puxador-largura); height: var(--formulario-puxador-altura);
+  border-radius: var(--radius-full); background: var(--md-line);
+}
+.mo-folha-opcoes__topo { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.mo-folha-opcoes__titulo { margin: 0; font-size: var(--type-title-md-size); line-height: var(--type-title-md-line); font-weight: var(--type-weight-bold); }
+.mo-folha-opcoes__fechar {
+  border: 0; background: transparent; color: var(--md-action); font-family: inherit; font-size: var(--type-label-size);
+  font-weight: var(--type-weight-bold); cursor: pointer; min-height: var(--controle-alvo); padding: 0 var(--space-2);
+}
+.mo-folha-opcoes__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mo-folha-opcoes__opcao {
+  display: block; width: 100%; min-height: var(--controle-alvo); padding: 0 var(--space-4); text-align: left;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: inherit;
+  font-family: inherit; font-size: var(--type-body-size); line-height: var(--type-body-line); cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mo-folha-opcoes { animation: none; }
 }
 .mo-lancamentos__resultado { display: flex; flex-direction: column; gap: var(--space-3); font-family: var(--font-family); color: var(--md-text); }
 .mo-lancamentos__previa { display: flex; flex-direction: column; gap: var(--space-1); font-family: var(--font-family); color: var(--md-text); }
@@ -597,23 +698,21 @@ div.mo-linha { cursor: default; }
 .mo-grupo__valores, .mo-linha-item__valores { margin-left: auto; }
 
 /* R11. Clicáveis: hover e pressionado, sem hover preso no toque */
-.mo-tabela tr[tabindex="0"], .mo-linha-ajuste, .mo-linha-item, .mo-grupo__cabecalho, .mo-semana__botao, .mo-nav__item, button.mo-total {
+.mo-tabela .mo-tabela__linha--acao, .mo-linha-ajuste, .mo-linha-item, .mo-grupo__cabecalho, .mo-semana__botao, .mo-nav__item, button.mo-total {
   transition: background-color var(--motion-fast) var(--motion-easing), transform var(--motion-fast) var(--motion-easing);
 }
 @media (hover: hover) {
-  .mo-tabela tr[tabindex="0"]:hover, .mo-linha-ajuste:hover, .mo-linha-item:hover, .mo-grupo__cabecalho:hover,
+  .mo-tabela .mo-tabela__linha--acao:hover, .mo-linha-ajuste:hover, .mo-linha-item:hover, .mo-grupo__cabecalho:hover,
   .mo-semana__botao:hover, .mo-nav__item:not([aria-current="page"]):hover, button.mo-total:hover { background-color: var(--md-field); }
 }
-.mo-tabela tr[tabindex="0"]:active, .mo-linha-ajuste:active, .mo-linha-item:active, .mo-grupo__cabecalho:active,
+.mo-tabela .mo-tabela__linha--acao:active, .mo-linha-ajuste:active, .mo-linha-item:active, .mo-grupo__cabecalho:active,
 .mo-semana__botao:active, .mo-nav__item:active, button.mo-total:active { background-color: var(--md-line); }
 @media (prefers-reduced-motion: reduce) {
-  .mo-tabela tr[tabindex="0"], .mo-linha-ajuste, .mo-linha-item, .mo-grupo__cabecalho, .mo-semana__botao, .mo-nav__item, button.mo-total { transition: none; }
+  .mo-tabela .mo-tabela__linha--acao, .mo-linha-ajuste, .mo-linha-item, .mo-grupo__cabecalho, .mo-semana__botao, .mo-nav__item, button.mo-total { transition: none; }
 }
 
-/* R12. Tabela dentro do cartão, cabeçalho 14 px secundário, linhas de 48 px */
-.mo-cartao .mo-tabela-rolagem { margin-inline: calc(-1 * var(--space-2)); }
-.mo-tabela thead th { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--type-weight-bold); color: var(--md-text-muted); }
-.mo-tabela tbody td { height: var(--controle-altura); box-sizing: border-box; }
+/* R12. Tabela dentro do cartão, linhas de 48 px. Cabeçalho de 12 px secundário em Lançamentos, como o artboard (066, PM 2 dez). */
+.mo-tabela thead th { font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--type-weight-bold); color: var(--md-text-muted); }
 
 /* R13. TabelaMeses: ponto no mês atual, linhas de tipo com fundo de campo, Total em negrito */
 .mo-tabela-meses__ponto {

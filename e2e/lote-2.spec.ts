@@ -167,13 +167,13 @@ for (const t of TEMAS) {
       await conta.gasto("Lazer", 5000);
       await abrir(page, `/app/lancamentos?mes=${MES}`, 1280);
       const busca = page.getByLabel("Buscar por descrição");
-      const alvos = [busca, page.getByLabel("Item", { exact: true }), page.getByLabel("Pagamento", { exact: true })];
+      const alvos = [busca, page.locator("#filtro-item"), page.locator("#filtro-pagamento")];
       const bases = await Promise.all(alvos.map(async (alvo) => Math.round((await caixa(alvo)).y + (await caixa(alvo)).height)));
       expect(new Set(bases).size).toBe(1);
       expect(Math.round((await caixa(page.locator(".mo-lancamentos__filtros .mo-campo"))).width)).toBe(360);
       expect((await caixa(busca)).height).toBe((await caixa(alvos[1] ?? busca)).height);
       await busca.fill("não existe");
-      await expect(conteudo(page).getByRole("row", { name: /^Editar/ })).toHaveCount(0);
+      await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: /^Editar/ }) })).toHaveCount(0);
       for (const alvo of alvos) await expect(alvo).toBeVisible();
       await abrir(page, `/app/lancamentos?mes=${MES}`, 720);
       await semEstouro(page);
@@ -286,10 +286,11 @@ for (const t of TEMAS) {
       const conta = await novaConta(page);
       await conta.gasto("Lazer", 100);
       await conta.gasto("Moradia", 123456789);
-      const celulas = page.locator(".mo-tabela__numero");
+      // O valor em reais, sem o "Editar" que vem depois dele (066, R3).
+      const celulas = page.locator("tbody .mo-tabela__numero > span:first-child");
       for (const largura of [1280, 390]) {
         await abrir(page, `/app/lancamentos?mes=${MES}`, largura);
-        await mesmaDireita(celulas, 3);
+        await mesmaDireita(celulas, 2);
       }
 
       const apelido = `Cartão lote 2 ${Date.now()}`;

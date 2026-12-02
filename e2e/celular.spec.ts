@@ -33,7 +33,7 @@ async function ir(page: Page, endereco: string) {
 type Linha = { id: string; descricao: string; valorCentavos: number; parcelaN: number | null };
 
 const conteudo = (page: Page) => page.locator("main#conteudo");
-const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
 const dialogo = (page: Page, nome: string | RegExp) => page.getByRole("dialog", { name: nome });
 const botao = (alvo: Locator | Page, nome: string | RegExp) => alvo.getByRole("button", { name: nome, exact: typeof nome === "string" });
 const unico = (texto: string) => `${texto} ${Date.now()}`;
@@ -618,7 +618,7 @@ test.describe("CA9 em 390 px", () => {
     }
     await page.goBack();
     await expect(editar).toHaveCount(0);
-    await expect(linha(page, descricao)).toBeFocused();
+    await expect(conteudo(page).getByRole("button", { name: `Editar ${descricao}` })).toBeFocused();
   });
 
   test("voltar depois de usar formulários sai da página num passo só", async ({ page }) => {

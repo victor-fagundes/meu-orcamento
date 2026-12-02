@@ -100,7 +100,50 @@ describe('Tabela', () => {
     expect(screen.getByRole('table', { name: 'Gastos' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Valor' })).toHaveAttribute('scope', 'col');
     expect(screen.getByRole('row', { selected: true })).toBeInTheDocument();
-    expect(screen.getByText('R$ 10,00')).toHaveClass('mo-tabela__numero');
+    expect(screen.getByText('R$ 10,00').closest('td')).toHaveClass('mo-tabela__numero');
+  });
+
+  const colunasLanc = [
+    { id: 'data', rotulo: 'Data', tipo: 'texto' as const, largura: 'var(--tabela-data-largura)' },
+    { id: 'nome', rotulo: 'Descrição', tipo: 'texto' as const, largura: '1.4fr', destaque: true },
+    { id: 'valor', rotulo: 'Valor', tipo: 'numero' as const, largura: 'var(--tabela-valor-largura)' },
+  ];
+  const linhasLanc = [
+    { id: 'a', celulas: { data: '12/11/2026', nome: 'Geladeira', valor: 'R$ 1.000,00' }, nomeAcao: 'Editar Geladeira', marca: { texto: '1/3', leitor: 'parcela 1 de 3' } },
+    { id: 'b', celulas: { data: '13/11/2026', nome: 'Uber', valor: 'R$ 32,50' }, nomeAcao: 'Editar Uber' },
+  ];
+
+  it('mostra "Editar" visível como única parada de Tab da linha (066, R3)', () => {
+    const onSelecionar = vi.fn();
+    render(<Tabela caption="Lançamentos" colunas={colunasLanc} linhas={linhasLanc} onSelecionar={onSelecionar} idPrefixo="lancamento-" />);
+    const editar = screen.getByRole('button', { name: 'Editar Geladeira' });
+    expect(editar).toHaveTextContent('Editar');
+    expect(editar).toHaveAttribute('id', 'lancamento-a');
+    const linha = editar.closest('tr');
+    expect(linha).not.toHaveAttribute('tabindex');
+    expect(document.querySelectorAll('[tabindex="0"]')).toHaveLength(0);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    fireEvent.click(editar);
+    expect(onSelecionar).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('12/11/2026'));
+    expect(onSelecionar).toHaveBeenCalledTimes(2);
+    expect(onSelecionar).toHaveBeenLastCalledWith('a');
+  });
+
+  it('põe o destaque em negrito, a marca com texto do leitor e a grade das colunas (066, R1)', () => {
+    render(<Tabela caption="Lançamentos" colunas={colunasLanc} linhas={linhasLanc} onSelecionar={() => undefined} />);
+    expect(screen.getByText('Geladeira')).toHaveClass('mo-tabela__destaque');
+    const marcas = screen.getAllByText('1/3');
+    expect(marcas.length).toBeGreaterThan(0);
+    expect(marcas[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByText('parcela 1 de 3')[0]).toHaveClass('mo-sr');
+    const tabela = screen.getByRole('table', { name: 'Lançamentos' });
+    expect(tabela.getAttribute('style')).toContain('--tabela-grade: var(--tabela-data-largura) 1.4fr var(--tabela-valor-largura)');
+  });
+
+  it('sem onSelecionar, não há botão de ação', () => {
+    render(<Tabela caption="Só leitura" colunas={colunasLanc} linhas={linhasLanc} />);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });
 

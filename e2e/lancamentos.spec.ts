@@ -45,7 +45,7 @@ test("tabela do mês com linha Editar", async ({ page }) => {
   for (const header of ["Data", "Descrição", "Item", "Pagamento", "Valor"]) {
     await expect(tabela.getByRole("columnheader", { name: header })).toBeVisible();
   }
-  await expect(tabela.getByRole("row", { name: `Editar ${descricao}` })).toBeVisible();
+  await expect(tabela.getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) })).toBeVisible();
   await expect(tabela.getByRole("button", { name: /Excluir/ })).toHaveCount(0);
   await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
 });
@@ -78,7 +78,7 @@ test("busca vazia não muda o mês e o valor vazio não grava", async ({ page })
 test("descrição vazia grava o nome do item e o aviso não desfaz", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/lancamentos?mes=2026-11");
-  const nome = conteudo(page).getByRole("row", { name: "Editar Supermercado" });
+  const nome = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Supermercado" }) });
   const antes = await nome.count();
   await page.locator("#registrar").click();
   const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
@@ -121,12 +121,15 @@ test("parcela no cartão pede alcance e cancelar não grava", async ({ page }) =
 
   try {
     await page.goto("/app/lancamentos?mes=2026-06");
-    const linha = conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+    const linha = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
     await expect(linha).toContainText("26/05/2026");
-    await expect(linha).toContainText("Fatura 06/2026");
-    await expect(linha).toContainText("Parcela 1 de 3 · restam 2");
+    // Na lista, só a marca "1/3"; fatura e parcela por extenso, só no painel (066, CA3 e CA4).
+    await expect(linha).toContainText("1/3");
+    await expect(linha).not.toContainText("Fatura");
+    await expect(linha).not.toContainText("restam");
     await linha.click();
     const edicao = page.getByRole("dialog", { name: "Editar lançamento" });
+    await expect(edicao).toContainText("Parcela 1 de 3 · restam 2 · Fatura 06/2026");
     await edicao.getByLabel("Descrição").fill(`${descricao} editado`);
     await edicao.getByRole("button", { name: "Salvar" }).click();
     const correcao = page.getByRole("dialog", { name: "Corrigir parcelamento" });
@@ -151,7 +154,7 @@ test("editar à vista fecha o painel e excluir desfaz sem reabrir", async ({ pag
   await page.goto("/app/lancamentos?mes=2026-11");
   const descricao = `Cafe undo ${Date.now()}`;
   await registrarVista(page, descricao);
-  const linha = conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+  const linha = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
   await linha.click();
   const edicao = page.getByRole("dialog", { name: "Editar lançamento" });
   const nova = `${descricao} ok`;
@@ -160,7 +163,7 @@ test("editar à vista fecha o painel e excluir desfaz sem reabrir", async ({ pag
   await expect(edicao).toHaveCount(0);
   await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
   await expect(conteudo(page).getByRole("button", { name: "Desfazer" })).toHaveCount(0);
-  const linhaNova = conteudo(page).getByRole("row", { name: `Editar ${nova}` });
+  const linhaNova = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${nova}` }) });
   await expect(linhaNova).toBeVisible();
 
   await linhaNova.click();
@@ -175,7 +178,7 @@ test("editar à vista fecha o painel e excluir desfaz sem reabrir", async ({ pag
   await expect(conteudo(page).getByRole("button", { name: "Desfazer" })).toBeVisible();
   await conteudo(page).getByRole("button", { name: "Desfazer" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(conteudo(page).getByRole("row", { name: `Editar ${nova}` })).toBeVisible();
+  await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${nova}` }) })).toBeVisible();
   await expect(conteudo(page).getByRole("table").getByRole("button", { name: "Excluir" })).toHaveCount(0);
 });
 
@@ -184,7 +187,7 @@ test("050 CA5: registrar e editar R$ 1.234,56", async ({ page }) => {
   await page.goto("/app/lancamentos?mes=2026-11");
   const descricao = `Valor 050 ${Date.now()}`;
   await registrarVista(page, descricao);
-  const linha = conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+  const linha = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
   await expect(linha).toContainText("R$ 186,40");
   await linha.click();
   const edicao = page.getByRole("dialog", { name: "Editar lançamento" });
@@ -203,7 +206,7 @@ test("050 CA5: registrar e editar R$ 1.234,56", async ({ page }) => {
   await painel.getByLabel("Pagamento").selectOption({ label: "Débito" });
   await painel.getByRole("button", { name: "Salvar" }).click();
   await expect(painel).toHaveCount(0);
-  await expect(conteudo(page).getByRole("row", { name: `Editar ${outra}` })).toContainText("R$ 1.234,56");
+  await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${outra}` }) })).toContainText("R$ 1.234,56");
 });
 
 test("mês vazio, claro e escuro, sem botão flutuante", async ({ page }) => {

@@ -116,10 +116,12 @@ test("CA3 e CA4: alvos de 48 px com foco visível, em 390", async ({ page }) => 
   await alvoAcessivel(page, arquivo.locator('input[type="file"]'), "Importar planilha: campo de arquivo");
 });
 
-test("CA4: linha clicável da tabela de Lançamentos com 48 px, em 1280", async ({ page }) => {
+test("CA4: \"Editar\" de Lançamentos com 48 px e foco visível, em 1280 e 390 (066, CA5)", async ({ page }) => {
   await novaConta(page);
-  await abrir(page, "/app/lancamentos", 1280);
-  await alvoAcessivel(page, page.getByRole("row", { name: "Editar Compra" }), "Lançamentos: linha");
+  for (const largura of [1280, 390]) {
+    await abrir(page, "/app/lancamentos", largura);
+    await alvoAcessivel(page, page.getByRole("button", { name: "Editar Compra" }), `Lançamentos: Editar, ${largura}`);
+  }
 });
 
 test("CA3: campo de arquivo da fatura com foco visível", async ({ page }) => {

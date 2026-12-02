@@ -3,7 +3,9 @@ import { buildLancamentoDraft } from "@/domain/lancamentos";
 import {
   filtrarLancamentos,
   itemDoFiltro,
+  marcaParcela,
   opcoesDoFiltroDeItem,
+  rodapeLista,
   textoFatura,
   textoFaturaSe,
   textoParcela,
@@ -35,6 +37,28 @@ describe("textos da lista", () => {
     expect(textoFaturaSe("cartao", 29, "2026-06")).toBeNull();
     expect(textoFaturaSe("deb", 25, "2026-06")).toBeNull();
     expect(textoFaturaSe("cartao", 25, "2026-06")).toBe("Fatura 06/2026");
+  });
+});
+
+describe("marca de parcela e rodapé (066)", () => {
+  it("parcela vira marca curta com texto para leitor de tela (R1)", () => {
+    expect(marcaParcela(1, 3)).toEqual({ texto: "1/3", leitor: "parcela 1 de 3" });
+    expect(marcaParcela(4, 10)).toEqual({ texto: "4/10", leitor: "parcela 4 de 10" });
+  });
+
+  it("à vista não tem marca (R1)", () => {
+    expect(marcaParcela(null, null)).toBeNull();
+    expect(marcaParcela(1, 1)).toBeNull();
+  });
+
+  it("rodapé mostra quantos aparecem do total do mês (R4)", () => {
+    expect(rodapeLista(12, 14)).toBe("Mostrando 12 de 14 lançamentos do mês.");
+    expect(rodapeLista(14, 14)).toBe("Mostrando 14 de 14 lançamentos do mês.");
+    expect(rodapeLista(1, 1)).toBe("Mostrando 1 de 1 lançamento do mês.");
+  });
+
+  it("sem lançamento visível não há rodapé (R4)", () => {
+    expect(rodapeLista(0, 14)).toBeNull();
   });
 });
 

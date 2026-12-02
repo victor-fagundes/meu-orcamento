@@ -29,7 +29,7 @@ test.afterEach(async ({ page }) => {
 });
 
 const conteudo = (page: Page) => page.locator("main#conteudo");
-const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
 const edicao = (page: Page) => page.getByRole("dialog", { name: "Editar lançamento" });
 
 async function criarCartao(page: Page): Promise<{ id: string; apelido: string }> {
@@ -98,12 +98,13 @@ test("CA22: mudar o valor mantém a parcela em junho; mudar a data leva a maio",
   await expect(edicao(page)).toHaveCount(0);
   await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
   await expect(linha(page, descricao)).toContainText("R$ 40,00");
-  await expect(linha(page, descricao)).toContainText("Fatura 06/2026");
-  await expect(linha(page, descricao)).toContainText("Parcela 2 de 3");
-  await expect(linha(page, descricao)).toBeFocused();
+  await expect(linha(page, descricao)).toContainText("2/3");
+  await expect(conteudo(page).getByRole("button", { name: `Editar ${descricao}` })).toBeFocused();
   expect(await doMes(page, "2026-05", descricao)).toEqual([]);
 
   await linha(page, descricao).click();
+  // Parcela e fatura só no painel (066, R2).
+  await expect(edicao(page)).toContainText("Parcela 2 de 3 · restam 1 · Fatura 06/2026");
   await edicao(page).getByLabel("Data").fill("2026-05-11");
   await edicao(page).getByRole("button", { name: "Salvar" }).click();
   await expect(edicao(page)).toHaveCount(0);
@@ -124,7 +125,7 @@ test("esta e as próximas: meses mantidos e foco na parcela aberta", async ({ pa
   await alcance.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(linha(page, descricao)).toContainText("R$ 40,00");
-  await expect(linha(page, descricao)).toBeFocused();
+  await expect(conteudo(page).getByRole("button", { name: `Editar ${descricao}` })).toBeFocused();
   for (const [mes, valorCentavos] of [["2026-05", 3334], ["2026-06", 4000], ["2026-07", 4000]] as const) {
     expect(await doMes(page, mes, descricao)).toMatchObject([{ valorCentavos, dataTransacao: "2026-05-10" }]);
   }
