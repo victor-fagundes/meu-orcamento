@@ -98,7 +98,7 @@ for (const width of [390, 1280]) {
       await seta(page, "Próximo mês").click();
       await expect(titulo(page)).toHaveText("Orçamento · dezembro de 2026");
       await parametros(page, { mes: "2026-12", tipo: "V" });
-      await expect(page.getByRole("button", { name: "Variáveis", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("radio", { name: "Variáveis", exact: true })).toBeChecked();
       for (const categoria of ["Alimentação", "Lazer"]) {
         await expect(conteudo(page).locator(".mo-grupo__cabecalho", { hasText: categoria })).toHaveAttribute("aria-expanded", "true");
       }
@@ -171,7 +171,7 @@ for (const width of [390, 1280]) {
       await expect(titulo(page)).toHaveText("Orçamento · dezembro de 2026");
       await page.goBack();
       await expect(titulo(page)).toHaveText("Orçamento · novembro de 2026");
-      await expect(page.getByRole("button", { name: "Variáveis", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("radio", { name: "Variáveis", exact: true })).toBeChecked();
       await seta(page, "Próximo mês").click();
       await parametros(page, { mes: "2026-12" });
       await page.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Lançamentos" }).click();

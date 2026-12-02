@@ -25,6 +25,11 @@ export function CampoMoeda({ id, rotulo, valor, onMudar, erro, ajuda, desabilita
           setTexto(proximo);
           onMudar(proximo.trim() === '' ? null : lerBRL(proximo));
         }}
+        onBlur={() => {
+          // Ao sair, mostra o ponto de milhar (063, R7). Texto inválido fica como está.
+          const centavos = texto.trim() === '' ? null : lerBRL(texto);
+          if (centavos !== null) setTexto(textoDoCampoMoeda(centavos));
+        }}
       />
       {temErro ? <span id={idErro} className="mo-campo__erro" role="alert">{erro}</span> : null}
       {!temErro && ajuda ? <span id={idAjuda} className="mo-campo__ajuda">{ajuda}</span> : null}

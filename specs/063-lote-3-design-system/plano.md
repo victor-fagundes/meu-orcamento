@@ -39,13 +39,13 @@ DS: vitest + Testing Library (`packages/design-system/tests/web/`); domínio: `t
 
 ## Tarefas
 **PR 1 · Controles**
-- T1 Testes de CA1, CA3, CA5 a CA7, CA10 (falhando).
-- T2 OpcaoUnica e troca dos rádios em Lançamentos (R1).
-- T3 SeletorSegmentado e ChipFiltro; Orçamento, Ano, abas de Categorias, filtros do Resumo (R3).
-- T4 Campos 48 px, espaço 16 e rodapé logo abaixo (R4).
-- T5 Switch com trilho (R5); Botao carregando e texto longo (R6).
-- T6 CampoMoeda, CampoBusca, Checkbox, Avatar (R7); Icone (R10).
-- T7 Tipos, testes, capturas para o PM.
+- [x] T1 Testes de CA1, CA3, CA5 a CA7, CA10 (falhando).
+- [x] T2 OpcaoUnica e troca dos rádios em Lançamentos (R1).
+- [x] T3 SeletorSegmentado e ChipFiltro; Orçamento, Ano, abas de Categorias, filtros do Resumo (R3).
+- [x] T4 Campos 48 px, espaço 16 e rodapé logo abaixo (R4).
+- [x] T5 Switch com trilho (R5); Botao carregando e texto longo (R6).
+- [x] T6 CampoMoeda, CampoBusca, Checkbox, Avatar (R7); Icone (R10).
+- [x] T7 Tipos, testes, capturas para o PM.
 
 **PR 2 · Cartão, tabelas e telas**
 - T8 Testes de CA2, CA8, CA9, CA11 a CA19 e o de domínio do Ano (falhando).

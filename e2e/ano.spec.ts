@@ -39,7 +39,7 @@ test("planejado troca o título e mantém o ano", async ({ page }) => {
   await page.goto("/app/ano");
   const ano = page.locator(".mo-ano__ano");
   const antes = await ano.textContent();
-  await page.getByRole("button", { name: "Planejado", exact: true }).click();
+  await page.getByRole("radiogroup").getByText("Planejado", { exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ano · planejado" })).toBeVisible();
   await expect(page.getByRole("table", { name: /Planejado de/ })).toBeVisible();
   await expect(ano).toHaveText(antes ?? "");

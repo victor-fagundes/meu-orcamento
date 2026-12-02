@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { textoDoCampoMoeda } from '../../src/base/estado.ts';
 import { Botao } from '../../src/web/botao.tsx';
@@ -15,7 +16,7 @@ import { Switch } from '../../src/web/switch.tsx';
 /** 063, PR 1: controles do design system. */
 afterEach(() => cleanup());
 
-const css = readFileSync(new URL('../../src/web/base.css', import.meta.url), 'utf8');
+const css = readFileSync(path.join(import.meta.dirname, '../../src/web/base.css'), 'utf8');
 const regra = (seletor: string): string => {
   const inicio = css.indexOf(`${seletor} {`);
   if (inicio < 0) return '';

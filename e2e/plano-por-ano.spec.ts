@@ -169,7 +169,7 @@ test("CA4 e CA10: copia tudo na tela Ano, e o botão some", async ({ page }) => 
   await expect(botao).toBeVisible();
   await expect(page.getByText("Copie o planejamento de 2026 para começar.")).toBeVisible();
   await capturar(page, "ano-com-botao");
-  await page.getByRole("button", { name: "Planejado", exact: true }).click();
+  await page.getByRole("radiogroup").getByText("Planejado", { exact: true }).click();
   await expect(botao).toBeVisible();
 
   await page.route("**/app/ano**", (rota) => (rota.request().method() === "POST" ? rota.abort() : rota.continue()));

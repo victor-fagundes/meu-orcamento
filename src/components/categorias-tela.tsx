@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Botao,
   Campo,
-  Chips,
+  SeletorSegmentado,
   Dialogo,
   FormularioContainer,
   Select,
@@ -117,7 +117,7 @@ export function CategoriasTela({
   return (
     <section>
       <h2>Categorias e itens</h2>
-      <Chips
+      <SeletorSegmentado
         rotuloGrupo="Categorias"
         selecionado={aba}
         onSelecionar={(valor) => router.push(hrefAba(valor, tipoMarcado))}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { carregarAnoAction, copiarPlanejamentoAction } from "@/app/actions/ano";
 import type { GradeAno, LinhaGrade } from "@/domain/ano-grade";
-import { Banner, Botao, Chips, EstadoErro, TabelaMeses } from "@meu-orcamento/design-system";
+import { Banner, Botao, SeletorSegmentado, EstadoErro, TabelaMeses } from "@meu-orcamento/design-system";
 
 const CHAVE_OCULTAR = "mo-ocultar-valores";
 const AVISO_SOBRA =
@@ -96,7 +96,7 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
           </button>
         </div>
       </div>
-      <Chips
+      <SeletorSegmentado
         rotuloGrupo="Modo do ano"
         opcoes={[
           { valor: "realizado", rotulo: "Realizado" },

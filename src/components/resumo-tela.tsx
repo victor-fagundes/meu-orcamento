@@ -7,7 +7,7 @@ import {
   BlocoSaldo,
   Botao,
   CartaoVazio,
-  Chips,
+  ChipFiltro,
   GradeTotais,
   GraficoSemanas,
   Icone,
@@ -157,8 +157,8 @@ export function ResumoTela({
       <AcoesNoCabecalho>{ferramentas}</AcoesNoCabecalho>
       {mostrarFiltros ? (
         <div className="mo-resumo__filtros">
-          <Chips rotuloGrupo="Tipo" opcoes={TIPOS} selecionado={filtros.tipo} onSelecionar={(valor) => ir({ tipo: valor })} />
-          <Chips
+          <ChipFiltro rotuloGrupo="Tipo" opcoes={TIPOS} selecionado={filtros.tipo} onSelecionar={(valor) => ir({ tipo: valor })} />
+          <ChipFiltro
             rotuloGrupo="Pagamento"
             opcoes={pagamentos}
             selecionado={filtros.pagamento}

@@ -10,6 +10,7 @@ import {
   CartaoVazio,
   Dialogo,
   FormularioContainer,
+  OpcaoUnica,
   Select,
   Snackbar,
   Switch,
@@ -41,6 +42,12 @@ import {
   vazioDaLista,
   type ItemFiltro,
 } from "@/domain/lancamentos-lista";
+
+const ALCANCE_EDICAO = [
+  { valor: "one", rotulo: "Só esta parcela" },
+  { valor: "future", rotulo: "Esta e as próximas" },
+] as const;
+const ALCANCE_EXCLUSAO = [...ALCANCE_EDICAO, { valor: "all", rotulo: "Todas do parcelamento" }] as const;
 
 const CHAVE_OCULTAR = "mo-ocultar-valores";
 const MASCARA = "R$ •••••";
@@ -632,20 +639,17 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
             if (escopoEditar) void gravar(escopoEditar);
           },
           children: (
-            <fieldset className="mo-lancamentos__opcoes">
-              <label>
-                <input type="radio" name="alcance-edicao" checked={escopoEditar === "one"} onChange={() => setEscopoEditar("one")} />
-                Só esta parcela
-              </label>
-              <label>
-                <input type="radio" name="alcance-edicao" checked={escopoEditar === "future"} onChange={() => setEscopoEditar("future")} />
-                Esta e as próximas
-              </label>
-            </fieldset>
+            <OpcaoUnica
+              nome="alcance-edicao"
+              rotuloGrupo="Alcance da correção"
+              opcoes={ALCANCE_EDICAO}
+              selecionado={escopoEditar}
+              onSelecionar={setEscopoEditar}
+            />
           ),
         } : undefined}
       >
-        <div key={painel?.modo === "editar" ? painel.id : "novo"}>
+        <div key={painel?.modo === "editar" ? painel.id : "novo"} className="mo-formulario__campos">
           <Select
             id="item"
             rotulo="Item"
@@ -796,22 +800,17 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
           onConfirmar={() => void confirmarExclusao()}
         >
           {grupo.length > 1 ? (
-            <fieldset className="mo-lancamentos__opcoes">
-              <label>
-                <input type="radio" name="alcance-exclusao" checked={escopoExcluir === "one"} onChange={() => setEscopoExcluir("one")} />
-                Só esta parcela
-              </label>
-              <label>
-                <input type="radio" name="alcance-exclusao" checked={escopoExcluir === "future"} onChange={() => setEscopoExcluir("future")} />
-                Esta e as próximas
-              </label>
-              <label>
-                <input type="radio" name="alcance-exclusao" checked={escopoExcluir === "all"} onChange={() => setEscopoExcluir("all")} />
-                Todas do parcelamento
-              </label>
+            <div className="mo-lancamentos__opcoes">
+              <OpcaoUnica
+                nome="alcance-exclusao"
+                rotuloGrupo="Alcance da exclusão"
+                opcoes={ALCANCE_EXCLUSAO}
+                selecionado={escopoExcluir}
+                onSelecionar={setEscopoExcluir}
+              />
               {planoExclusao && planoExclusao.ok ? <p>{fraseSaem(planoExclusao.count)}</p> : null}
               <p>Você pode desfazer por 10 segundos.</p>
-            </fieldset>
+            </div>
           ) : null}
         </Dialogo>
       ) : null}

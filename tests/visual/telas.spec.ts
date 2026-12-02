@@ -95,7 +95,7 @@ const ESTADOS: Estado[] = [
     await expect(page.getByRole("dialog", { name: "Excluir parcela?" })).toBeVisible();
   } },
   { nome: "ano", rota: "/app/ano" },
-  { nome: "ano-planejado", rota: "/app/ano", preparar: async (page) => page.getByRole("button", { name: "Planejado" }).click() },
+  { nome: "ano-planejado", rota: "/app/ano", preparar: async (page) => page.getByRole("radiogroup").getByText("Planejado", { exact: true }).click() },
   { nome: "ajustes", rota: "/app/ajustes" },
   ...["cartoes", "categorias", "conta", "limites", "exportar", "importar-planilha", "importar-fatura", "exemplo", "excluir"].map(
     (sub) => ({ nome: `ajustes-${sub}`, rota: `/app/ajustes/${sub}` }),

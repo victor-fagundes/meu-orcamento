@@ -7,7 +7,7 @@ import {
   Botao,
   CampoMoeda,
   CartaoVazio,
-  Chips,
+  SeletorSegmentado,
   Dialogo,
   FormularioContainer,
   GrupoComMedidor,
@@ -291,7 +291,7 @@ export function OrcamentoTela({
           {`Novo item em ${ROTULO_TIPO[tipo]}`}
         </Botao>
       </AcoesNoCabecalho>
-      <Chips
+      <SeletorSegmentado
         rotuloGrupo="Tipo"
         opcoes={TIPOS_ORCAMENTO.map((valor) => ({ valor, rotulo: ROTULO_TIPO[valor] }))}
         selecionado={tipo}
