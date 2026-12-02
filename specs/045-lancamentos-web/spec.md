@@ -20,6 +20,7 @@
 - AC-V1: hierarquia e textos iguais à tela de referência, salvo as diferenças registradas em Assumptions.
 - AC-V2: todos os componentes vêm do DS.
 - AC-V3: estados (vazio, erro, carregando) iguais aos da referência.
+- AC-V4 (correção de 2026-12-02, GAP-046): em Registrar e Editar lançamento, Valor e Data dividem a linha, meio a meio, como em `web-lanc-registrar`, no celular e no computador. Cada caixa ocupa a largura toda da sua metade, também no Chrome do Android. Abaixo de 340 px, cada um volta para a sua linha. Teste: `e2e/valor-data-mesma-linha.spec.ts`. Componente novo do DS: `LinhaCampos`.
 
 ## Clarifications
 

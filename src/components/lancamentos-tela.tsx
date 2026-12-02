@@ -7,6 +7,7 @@ import {
   CampoBusca,
   CampoData,
   CampoMoeda,
+  LinhaCampos,
   Cartao,
   CartaoVazio,
   Dialogo,
@@ -667,27 +668,29 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
               setErros((atual) => ({ ...atual, item: undefined, acao: undefined }));
             }}
           />
-          <CampoMoeda
-            id="valor"
-            rotulo="Valor (R$)"
-            valor={valor}
-            erro={erros.valor}
-            ajuda={parcelando && inicialValida && parcelaInicial > 1 ? "Valor total da compra, com as parcelas anteriores." : undefined}
-            onMudar={(centavos) => {
-              setValor(centavos);
-              setErros((atual) => ({ ...atual, valor: undefined, acao: undefined }));
-            }}
-          />
-          <CampoData
-            id="data"
-            rotulo="Data"
-            valor={data}
-            erro={erros.data}
-            onMudar={(valorEscolhido) => {
-              setData(valorEscolhido);
-              setErros((atual) => ({ ...atual, data: undefined, acao: undefined }));
-            }}
-          />
+          <LinhaCampos>
+            <CampoMoeda
+              id="valor"
+              rotulo="Valor (R$)"
+              valor={valor}
+              erro={erros.valor}
+              ajuda={parcelando && inicialValida && parcelaInicial > 1 ? "Valor total da compra, com as parcelas anteriores." : undefined}
+              onMudar={(centavos) => {
+                setValor(centavos);
+                setErros((atual) => ({ ...atual, valor: undefined, acao: undefined }));
+              }}
+            />
+            <CampoData
+              id="data"
+              rotulo="Data"
+              valor={data}
+              erro={erros.data}
+              onMudar={(valorEscolhido) => {
+                setData(valorEscolhido);
+                setErros((atual) => ({ ...atual, data: undefined, acao: undefined }));
+              }}
+            />
+          </LinhaCampos>
           <Campo
             id="descricao"
             rotulo="Descrição"
