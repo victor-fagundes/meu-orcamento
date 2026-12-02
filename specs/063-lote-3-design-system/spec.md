@@ -33,7 +33,7 @@ Corrigir as peças do design system web que destoam da identidade e criar as que
 - **R14. BlocoSaldo.** Frase em 14 px, peso normal, cor secundária. Abaixo de 720 px, sem cartão.
 - **R15. CabecalhoTela.** Abaixo de 720 px, título em uma linha (reticências) e "‹ mês ›" centralizado na linha de baixo (D-23). De 720 a 959 px, tudo na mesma linha; o botão da tela desce se não couber. Em Resumo, Orçamento e Lançamentos.
 - **R16. Navegação lateral.** Só texto, 16 px negrito, sem ícone. A barra inferior não muda.
-- **R17. LinhaAjuste no web.** Lista compacta num cartão, linhas de 48 px com divisória, sem chevron.
+- **R17. LinhaAjuste no web.** Lista compacta num cartão, linhas de 48 px com divisória, sem chevron. *Correção de 2026-12-02 (PM, comparação com `web-ajustes-conta`): a partir de 720 px, o menu é lista compacta sem cartões e sem divisória, rótulo 14 px negrito, Excluir e Sair em vermelho, Sair separado no fim. As linhas mantêm 48 px (alvo de toque). Abaixo de 720 px, continua em cartões. O popover de Alertas e Semana (R18) abre acima do botão quando não cabe abaixo.*
 - **R18. Painel de Alertas e Semana.** A partir de 720 px, popover de 360 px junto ao botão, altura pelo conteúdo até 70% da janela. Esc e fora fecham e devolvem o foco.
 
 ## Critérios de aceite
