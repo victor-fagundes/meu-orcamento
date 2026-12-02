@@ -1,6 +1,6 @@
 # 063 · Demais componentes do design system (lote 3 da correção visual)
 
-Status: implemented (2026-12-02) · Ready: PM, 2026-12-01 · Conferida, com 4 ajustes · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-26) · Depende de: 051, 053, 062 · Origem: auditoria visual (2.2, G15 a G34), D-14, D-23, GAP-034, GAP-035
+Status: verified (PM, 2026-12-02: conferida pelo PM a partir das capturas lado a lado dos dois PRs) · Implemented: 2026-12-02 · Ready: PM, 2026-12-01 · Conferida, com 4 ajustes · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-26) · Depende de: 051, 053, 062 · Origem: auditoria visual (2.2, G15 a G34), D-14, D-23, GAP-034, GAP-035
 
 ## Objetivo
 Corrigir as peças do design system web que destoam da identidade e criar as que faltam (opção única e cartão), para as telas herdarem a correção.
