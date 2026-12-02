@@ -37,6 +37,7 @@ Origem: GAP-054 e a comparação por coluna no backlog ("Lançamentos no lote 6"
   - alturas de 48 px nos alvos (065), onde o artboard usa 44.
 
 ## Substituições
+Na 063 (R12, CA12), só na tabela de Lançamentos: cabeçalho de 12 px (`--type-caption-size`) em vez de 14 px, como o artboard (PM, 2 dez). Não vale para todas as tabelas: o Ano também desenha 12 px, mas Itens arquivados desenha 14 px; o Ano decide na sua parte do lote 6.
 D-12 (PM, 2 dez): filtros de lista deixam o controle do navegador e passam a botões com menu ou folha (R5); campos de formulário não mudam. Esta é a primeira tela a aplicar.
 Na 045: o selo "Fatura MM/AAAA" e "Parcela k de N · restam R" na linha da lista passam ao painel de edição; na lista fica a marca "k/N" (R1, R2). Os testes de navegador que leem esses textos na linha (lancamentos, lancamentos-editar, parcela-n, importar-fatura) passam a lê-los no painel.
 
