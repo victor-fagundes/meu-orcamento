@@ -79,7 +79,7 @@ export default async function ResumoPage({
   const filtros = lerFiltrosResumo(sp, grupos, cartoesView.map((cartao) => cartao.id));
 
   return (
-    <main id="conteudo">
+    <div>
       <MesCarregado mesAtual={atual} />
       <ResumoTela
         competencia={competencia}
@@ -97,6 +97,6 @@ export default async function ResumoPage({
         filtros={filtros}
         limitePct={limites.globalPct}
       />
-    </main>
+    </div>
   );
 }

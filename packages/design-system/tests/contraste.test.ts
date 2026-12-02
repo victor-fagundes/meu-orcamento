@@ -35,6 +35,22 @@ const paresGrafico = (c: ColorSet): Array<[string, string, string]> => [
   ['barra de atenção sobre linha', c.warnBar, c.line],
 ];
 
+/** Contorno do campo: cinza mais leve acima de 3:1, com pequena margem (065, R4, D-14). */
+const paresContorno = (c: ColorSet): Array<[string, string, string]> => [
+  ['contorno do campo sobre cartão', c.campoContorno, c.card],
+  ['contorno do campo sobre superfície', c.campoContorno, c.surface],
+];
+
+describe('065 · CA5: contorno do campo >= 3,2:1 nos dois temas', () => {
+  for (const [tema, cores] of [['claro', lightColors], ['escuro', darkColors]] as const) {
+    for (const [nome, cor, fundo] of paresContorno(cores)) {
+      it(`${tema}: ${nome}`, () => {
+        expect(razao(cor, fundo)).toBeGreaterThanOrEqual(3.2);
+      });
+    }
+  }
+});
+
 describe('contraste WCAG 2.2 AA · tema claro', () => {
   for (const [nome, texto, fundo] of paresTexto(lightColors)) {
     it(`${nome} >= 4.5:1`, () => {

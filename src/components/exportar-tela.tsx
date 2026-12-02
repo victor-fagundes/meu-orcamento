@@ -32,7 +32,7 @@ export function ExportarTela() {
 
   return (
     <section>
-      <h2>Exportar</h2>
+      <h1>Exportar</h1>
       <p>O arquivo é gerado no seu navegador e você escolhe onde salvar.</p>
       <p className="mo-ajustes__apoio">Orçamento e lançamentos, para abrir no Excel ou no Planilhas Google.</p>
       <Botao variante="secundario" disabled={pendente} onPress={() => void exportar("csv")}>

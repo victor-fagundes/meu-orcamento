@@ -18,7 +18,7 @@ test("doze meses em realizado, sem seta de mês", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/ano");
   await expect(page.getByRole("button", { name: "Mês anterior" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 2, name: "Ano · realizado" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ano · realizado" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ano anterior" })).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Próximo ano" })).toHaveCount(1);
   await expect(
@@ -40,7 +40,7 @@ test("planejado troca o título e mantém o ano", async ({ page }) => {
   const ano = page.locator(".mo-ano__ano");
   const antes = await ano.textContent();
   await page.getByRole("radiogroup").getByText("Planejado", { exact: true }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Ano · planejado" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ano · planejado" })).toBeVisible();
   await expect(page.getByRole("table", { name: /Planejado de/ })).toBeVisible();
   await expect(ano).toHaveText(antes ?? "");
   await expect(page.getByRole("row", { name: /Sobra no ano \(receitas − despesas\)/ })).toBeVisible();

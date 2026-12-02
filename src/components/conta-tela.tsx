@@ -12,11 +12,13 @@ export function ContaTela({ nome, email }: { nome: string; email: string }) {
 
   return (
     <section>
-      <h2>Conta</h2>
+      <h1>Conta</h1>
       <Avatar iniciais={iniciaisDaConta(nome)} nome={nome} comNome />
       <p className="mo-ajustes__apoio">{email}</p>
       <p>
-        <a href="/esqueci-senha">Esqueci a senha</a>
+        <a className="mo-botao mo-botao--texto" href="/esqueci-senha">
+          Esqueci a senha
+        </a>
       </p>
       <p className="mo-ajustes__apoio">Dados da sua conta neste aparelho.</p>
       <p>Esta conta está ativa neste navegador.</p>

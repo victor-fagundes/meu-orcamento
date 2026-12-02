@@ -92,6 +92,8 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
   }, []);
 
   const caminho = pathname === MENU && aoLado ? `${MENU}/categorias` : pathname;
+  // Só com o menu na tela, "Ajustes" é o título principal; com uma página ao lado, o título é o dela (065, R5).
+  const soMenu = pathname === MENU && !aoLado;
 
   const abrir = (href: string) => router.push(href);
   const classe = pathname === MENU ? "mo-ajustes mo-ajustes--so-menu" : "mo-ajustes mo-ajustes--so-pagina";
@@ -99,7 +101,7 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
   return (
     <div className={classe}>
       <nav className="mo-ajustes__menu" aria-label="Ajustes">
-        <p className="mo-ajustes__titulo">Ajustes</p>
+        {soMenu ? <h1 className="mo-ajustes__titulo">Ajustes</h1> : <p className="mo-ajustes__titulo">Ajustes</p>}
         <Grupo titulo="Dia a dia" entradas={DIA_A_DIA} caminho={caminho} aba={aba} onAbrir={abrir} />
         <Grupo titulo="Dados e arquivos" entradas={DADOS} caminho={caminho} aba={aba} onAbrir={abrir} />
         <LinhaAjuste

@@ -1,13 +1,15 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DialogoProps } from '../base/contratos.ts';
 import { radius, spacing, typography } from '../core/tokens.ts';
+import { animacaoModal, useReduzirMovimento } from './reduzir-movimento.ts';
 import { useCores } from './tema.tsx';
 
 export function Dialogo({ aberto, titulo, descricao, textoCancelar = 'Cancelar', textoConfirmar, tipoConfirmar, onCancelar, onConfirmar, children, confirmarDesabilitado = false }: DialogoProps) {
   const cores = useCores();
+  const reduzir = useReduzirMovimento();
   const destrutivo = tipoConfirmar === 'destrutivo';
   return (
-    <Modal transparent visible={aberto} animationType="fade" onRequestClose={onCancelar}>
+    <Modal transparent visible={aberto} animationType={animacaoModal('fade', reduzir)} onRequestClose={onCancelar}>
       <View style={styles.fundo}>
         <View accessibilityRole="alert" style={[styles.caixa, { backgroundColor: cores.card }]}>
           <Text accessibilityRole="header" style={[styles.titulo, { color: cores.text }]}>{titulo}</Text>

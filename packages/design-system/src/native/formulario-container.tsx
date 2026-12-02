@@ -1,13 +1,15 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FormularioContainerProps } from '../base/contratos.ts';
 import { radius, spacing, stateTokens, typography } from '../core/tokens.ts';
+import { animacaoModal, useReduzirMovimento } from './reduzir-movimento.ts';
 import { useCores } from './tema.tsx';
 
 /** No celular, formulários e edições abrem em bottom sheet com puxador (DECISOES_identidade_visual.md, seção 6). */
 export function FormularioContainer({ aberto, titulo, children, textoCancelar = 'Cancelar', textoSalvar, salvarDesabilitado = false, onCancelar, onSalvar }: FormularioContainerProps) {
   const cores = useCores();
+  const reduzir = useReduzirMovimento();
   return (
-    <Modal transparent visible={aberto} animationType="slide" onRequestClose={onCancelar}>
+    <Modal transparent visible={aberto} animationType={animacaoModal('slide', reduzir)} onRequestClose={onCancelar}>
       <View style={styles.fundo}>
         <View style={[styles.folha, { backgroundColor: cores.card }]}>
           <View style={[styles.puxador, { backgroundColor: cores.line }]} />

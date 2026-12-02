@@ -42,7 +42,7 @@ export function LimitesTela({ globalPct }: { globalPct: number }) {
 
   return (
     <section>
-      <h2>Limites de alerta</h2>
+      <h1>Limites de alerta</h1>
       <p>
         Preventivo em {globalPct}% do planejado. O valor é um inteiro de 1 a 100.
       </p>

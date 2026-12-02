@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Banner, formatarBRL, Select } from "@meu-orcamento/design-system";
+import { Banner, CampoArquivo, formatarBRL, Select } from "@meu-orcamento/design-system";
 import { compararFaturaAction, confirmPdfImportAction, parsePdfFaturaAction } from "@/app/actions/import-pdf";
 import { datarLinhas, faltaAno, opcoesDoCampo, pedeAno, textoDiaMes } from "@/domain/ano-compra";
 import {
@@ -17,7 +17,6 @@ import { confiancaDaLeitura, type PdfPreviewRow } from "@/domain/import-pdf";
 import { aplicarData, aplicarValor, textoDoValor, valorComSinal } from "@/domain/import-pdf-valor";
 import { textoMesAno } from "@/domain/lancamentos-lista";
 import { ERRO_MES_FATURA, faltaMes } from "@/domain/mes-parcela";
-import { FileField } from "@/components/file-field";
 import { MdFilledButton, MdOption, MdOutlinedButton, MdSelect } from "@/components/controles-ajuste";
 
 type CartaoOpt = { id: string; apelido: string; diaFechamento: number | null };
@@ -192,7 +191,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
 
   return (
     <section className="aj-block" style={{ marginTop: 16 }}>
-      <h2 className="aj-h2">Importar fatura</h2>
+      <h1 className="aj-h2">Importar fatura</h1>
       <p className="aj-help">
         PDF com texto selecionável. Processado em memória — o arquivo não é guardado.
       </p>
@@ -209,11 +208,11 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
             ))}
           </MdSelect>
 
-          <FileField
-            label="Escolher PDF"
-            accept=".pdf,application/pdf"
-            disabled={pending || !cartaoId}
-            onFile={(file) => {
+          <CampoArquivo
+            rotulo="Escolher PDF"
+            aceita=".pdf,application/pdf"
+            desabilitado={pending || !cartaoId}
+            onArquivo={(file) => {
               const fd = new FormData();
               fd.set("file", file);
               start(async () => {
@@ -317,6 +316,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                       <input
                         type="checkbox"
                         title="Importar"
+                        aria-label={`Importar linha ${r.n}`}
                         checked={linhaMarcada(r)}
                         disabled={!r.ok}
                         onChange={(e) => alternar(r, e.target.checked)}
@@ -329,6 +329,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                         <input
                           className="imp-inline"
                           type="date"
+                          aria-label={`Data da linha ${r.n}`}
                           value={r.dt || ""}
                           onChange={(e) =>
                             editarLinha(aplicarData(r, e.target.value || null))
@@ -339,6 +340,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                     <td>
                       <input
                         className="imp-inline"
+                        aria-label={`Descrição da linha ${r.n}`}
                         value={r.desc}
                         title={r.desc}
                         onChange={(e) => {

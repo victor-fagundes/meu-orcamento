@@ -536,7 +536,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
     : null;
 
   return (
-    <main id="conteudo" className="mo-lancamentos">
+    <div className="mo-lancamentos">
       <AcoesNoCabecalho>
         <button id="registrar" type="button" className="mo-botao mo-botao--primario" onClick={() => abrirNovo("registrar")}>
           Registrar
@@ -829,6 +829,6 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
           onDesfazer={aviso.tipo === "desfazer" ? () => void desfazer() : undefined}
         />
       ) : null}
-    </main>
+    </div>
   );
 }

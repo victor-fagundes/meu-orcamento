@@ -86,7 +86,7 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
   return (
     <div className="mo-ano">
       <div className="mo-ano__topo">
-        <h2 className="mo-ano__titulo">{titulo}</h2>
+        <h1 className="mo-ano__titulo">{titulo}</h1>
         <div className="mo-ano__ano">
           <button type="button" className="mo-cabecalho__seta" aria-label="Ano anterior" onClick={() => void pedir(String(anoNumero - 1))}>
             ‹

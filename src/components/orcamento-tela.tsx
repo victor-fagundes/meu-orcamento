@@ -286,7 +286,7 @@ export function OrcamentoTela({
   const planejadoVisivel = ocultado ? "de R$ ••••• planejados" : total.planejado;
 
   return (
-    <main id="conteudo">
+    <div>
       <AcoesNoCabecalho>
         <Botao variante="primario" onPress={abrirNovoItem}>
           {`Novo item em ${ROTULO_TIPO[tipo]}`}
@@ -459,6 +459,6 @@ export function OrcamentoTela({
           void confirmarArquivar();
         }}
       />
-    </main>
+    </div>
   );
 }

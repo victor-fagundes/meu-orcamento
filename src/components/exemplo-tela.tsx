@@ -30,7 +30,7 @@ export function ExemploTela() {
 
   return (
     <section>
-      <h2>Dados de exemplo</h2>
+      <h1>Dados de exemplo</h1>
       <p>Preenche o planejamento de alguns itens com valores ilustrativos. Não cria lançamentos e só roda se você confirmar.</p>
       {armado ? (
         <>
