@@ -40,6 +40,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Todo PR roda os testes no GitHub (`.github/workflows/testes.yml`). Uma rodada completa por PR; três só quando o PR mexer na estrutura dos testes.
 - Junte o PR sem perguntar quando tudo passar, ou quando só falhar algo conhecido do GAP-029 que passa ao rodar sozinho (fluxo "Um arquivo sozinho").
 - Pare e chame o PM só em: falha nova, mudança no banco de produção, escolha de produto, ou para o verified, que é do PM.
+- Relatórios e perguntas ao PM em português.
 
 ## Comandos
 `npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada e de sessão; feche o site local antes). Cada rodada guarda o registro completo em `registros-de-testes/` (fora do git): leia lá o nome da falha.
