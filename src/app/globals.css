@@ -53,6 +53,9 @@ body {
 .imp-mes { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
 .imp-tbl { width: 100%; border-collapse: collapse; }
 .imp-tbl th, .imp-tbl td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--md-line); vertical-align: top; }
+.imp-tbl .imp-tbl__numero { text-align: right; font-variant-numeric: tabular-nums; }
+.imp-tbl-pdf th.imp-tbl__numero { padding-right: var(--space-4); }
+.imp-tbl__numero .imp-inline { text-align: right; font-variant-numeric: tabular-nums; }
 .imp-tbl tr.er { background: var(--md-error-bg); }
 .imp-inline {
   width: 100%;

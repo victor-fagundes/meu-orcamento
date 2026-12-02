@@ -70,6 +70,7 @@
   --bottom-bar-height: 76px;
   --content-max-width: 960px;
   --entrada-largura: 400px;
+  --busca-largura: 360px;
   --grid-columns-mobile: 4;
   --grid-margin-mobile: 16px;
   --grid-gutter-mobile: 16px;
@@ -88,6 +89,8 @@
   --formulario-folha-altura: 0.9;
   --formulario-puxador-largura: 32px;
   --formulario-puxador-altura: 4px;
+  --grafico-altura: 130px;
+  --grafico-barra-largura: 80px;
 }
 
 :root[data-theme="dark"] {

@@ -123,6 +123,14 @@ export function divisorDaMedia(competencia: string, hoje: string): number {
   return diasNoMes(competencia);
 }
 
+export type GraficoDoResumo = "semanas" | "sem-lancamentos" | "sem-gastos";
+
+/** Mês sem gasto e sem filtro troca o gráfico por uma frase. Com filtro, as semanas ficam (062, R11). */
+export function graficoDoResumo(tipos: readonly string[], filtroAtivo: boolean): GraficoDoResumo {
+  if (filtroAtivo || tipos.some((tipo) => TIPOS_DESPESA.has(tipo))) return "semanas";
+  return tipos.length === 0 ? "sem-lancamentos" : "sem-gastos";
+}
+
 /** Mês vazio antes de qualquer filtro: receita planejada zerada e nenhum lançamento. */
 export function mesVazio(planoReceitasCentavos: number, quantidadeLancamentos: number): boolean {
   return planoReceitasCentavos === 0 && quantidadeLancamentos === 0;

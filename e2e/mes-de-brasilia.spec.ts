@@ -151,7 +151,7 @@ async function confereVespera(page: Page, v: Vespera) {
   await abrir(page, "/app/resumo");
   await expect(conteudo(page).getByText("Usou 50% do planejado · Faltam 0 dias")).toBeVisible();
   await expect(conteudo(page).getByText(new RegExp(`^R\\$\\s${v.disponivel}$`)).first()).toBeVisible();
-  await expect(conteudo(page).getByText(/Média diária R\$\s10,00/)).toBeVisible();
+  await expect(conteudo(page).getByText(/^Média diária: R\$\s10,00 em /)).toBeVisible();
   await expect(titulo(page)).toHaveText(`Resumo · ${v.nome}`);
   await confereSetas(page, "/app/resumo", v);
 
@@ -228,7 +228,7 @@ for (const [fuso, width] of [
       await abrir(page, "/app/resumo");
       await expect(titulo(page)).toHaveText(`Resumo · ${nome}`);
       await expect(conteudo(page).getByText(/Faltam 30 dias/)).toBeVisible();
-      await expect(conteudo(page).getByText(new RegExp(`Média diária R\\$\\s${media}`))).toBeVisible();
+      await expect(conteudo(page).getByText(new RegExp(`^Média diária: R\\$\\s${media} em `))).toBeVisible();
       await confereAno(page, ano, coluna);
     }
     await contexto.close();

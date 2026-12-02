@@ -221,7 +221,7 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 ### D-25 · Lote 2 da correção visual (spec 062)
 - Saldo e totais do Resumo lado a lado só a partir de 960 px.
 - Gasto igual ao plano gera alerta azul, depois dos outros; no limite exato, "chegou a 80%". O alerta do total continua.
-- O medidor do saldo usa o limite da conta, e o alerta separa categorias de mesmo nome em tipos diferentes, com o tipo na frase só quando o nome se repete.
+- O medidor do saldo usa o limite da conta, e o alerta separa categorias de mesmo nome em tipos diferentes, com o tipo na frase só quando duas categorias com o mesmo nome estão juntas nos alertas (PM, 1 dez, após as capturas).
 - Semanas: barras horizontais no celular, semana inteira clicável, frase no lugar do gráfico em mês sem gasto e sem filtro.
 - O nome repetido é corrigido também no componente do app; o MenuAcoes é corrigido, não removido.
 

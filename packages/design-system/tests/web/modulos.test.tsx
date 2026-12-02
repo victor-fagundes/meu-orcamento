@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BlocoSaldo } from '../../src/web/modulos/bloco-saldo.tsx';
 import { CabecalhoTela } from '../../src/web/modulos/cabecalho-tela.tsx';
 import { CartaoVazio } from '../../src/web/modulos/cartao-vazio.tsx';
+import { GraficoSemanas } from '../../src/web/modulos/grafico-semanas.tsx';
 import { GradeTotais } from '../../src/web/modulos/grade-totais.tsx';
 import { GrupoComMedidor } from '../../src/web/modulos/grupo-com-medidor.tsx';
 import { LinhaLancamento } from '../../src/web/modulos/linha-lancamento.tsx';
@@ -74,5 +75,61 @@ describe('CabecalhoTela e CartaoVazio (web)', () => {
     expect(screen.getByRole('button', { name: 'Registrar lançamento' })).toHaveClass('mo-botao--primario');
     rerender(<CartaoVazio titulo="Nenhum lançamento" frase="Limpe o filtro." acao={{ rotulo: 'Limpar filtro', variante: 'secundario', onPress: () => undefined }} />);
     expect(screen.getByRole('button', { name: 'Limpar filtro' })).toHaveClass('mo-botao--secundario');
+  });
+});
+
+describe('062 CA10: nome do grupo uma vez', () => {
+  it.each([false, true])('aberto: %s', (aberto) => {
+    render(<GrupoComMedidor rotulo="Moradia" realizadoCentavos={100} planejadoCentavos={200} aberto={aberto} onAlternar={() => undefined}><p>Aluguel</p></GrupoComMedidor>);
+    expect(screen.getAllByText('Moradia')).toHaveLength(1);
+    expect(screen.getByRole('progressbar', { name: 'Moradia' })).toBeInTheDocument();
+  });
+});
+
+describe('062: estado do saldo', () => {
+  it('usa o estado recebido, e não o percentual cortado', () => {
+    render(<BlocoSaldo rotulo="Disponível neste mês" valorCentavos={-400} percentualUsado={100} estado="estourou" fraseApoio="Usou 100% do planejado" ocultado={false} onAlternarOcultar={() => undefined} />);
+    expect((screen.getByRole('progressbar').firstElementChild as HTMLElement).style.background).toBe('var(--md-error)');
+  });
+});
+
+describe('062: GraficoSemanas', () => {
+  const semanas = [365290, 115890, 0].map((valorCentavos, i) => ({ nome: `Semana ${i + 1}`, valorCentavos }));
+  const montar = (extra: Partial<Parameters<typeof GraficoSemanas>[0]> = {}) => {
+    const onVerDetalhes = vi.fn();
+    const { container } = render(<GraficoSemanas semanas={semanas} mediaCentavos={28305} diasMedia={17} ocultado={false} onVerDetalhes={onVerDetalhes} {...extra} />);
+    return { onVerDetalhes, container };
+  };
+
+  it('CA12: título, média com os dias, barras na proporção e traço na semana vazia', () => {
+    const { container } = montar();
+    expect(screen.getByRole('region', { name: 'Gasto por semana' })).toBeInTheDocument();
+    expect(screen.getByText(/^Média diária: R\$\s283,05 em 17 dias$/)).toBeInTheDocument();
+    const barras = Array.from(container.querySelectorAll<HTMLElement>('.mo-semana__barra'));
+    expect(barras.map((barra) => barra.style.getPropertyValue('--mo-parte'))).toEqual(['100%', '31%']);
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(container).toHaveTextContent(/Sem 1 · R\$\s3\.652,90/);
+    expect(screen.queryByText(/Ver detalhes/)).toBeNull();
+  });
+
+  it('CA13: a semana inteira é o botão', () => {
+    const { onVerDetalhes } = montar();
+    fireEvent.click(screen.getByRole('button', { name: /^Ver detalhes da semana 2, R\$\s1\.158,90$/ }));
+    expect(onVerDetalhes).toHaveBeenCalledWith(1);
+    expect(screen.getByRole('button', { name: 'Ver detalhes da semana 3, sem gasto' })).toBeInTheDocument();
+  });
+
+  it('CA13: um dia no singular; oculto não revela valor nem zero', () => {
+    const { container } = montar({ diasMedia: 1, ocultado: true });
+    expect(screen.getByText('Média diária: R$ ••••• em 1 dia')).toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(/\d,\d\d|—|sem gasto/);
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([1, 2, 3].map((n) => `Ver detalhes da semana ${n}, R$ •••••`));
+    expect(container.querySelectorAll('.mo-semana__barra')).toHaveLength(2);
+  });
+
+  it('semana negativa: sem barra, com o valor', () => {
+    const { container } = montar({ semanas: [{ nome: 'Semana 1', valorCentavos: -500 }, { nome: 'Semana 2', valorCentavos: 100 }] });
+    expect(container.querySelectorAll('.mo-semana__barra')).toHaveLength(1);
+    expect(container).toHaveTextContent(/5,00/);
   });
 });

@@ -47,6 +47,7 @@ Sem migração.
 - `e2e/lote-2.spec.ts` (novo), claro e escuro: CA1 a CA4, CA6, CA7, CA11 a CA14.
 
 ## Tarefas
+T1 a T10 feitas (01/12/2026).
 - **T1.** Testes e domínio dos alertas, com o tipo no nome repetido (R4, R5, R7; CA5, CA7, CA9).
 - **T2.** Alertas do mês por tipo e categoria (R7; CA9, CA16).
 - **T3.** Banner e segunda frase no Resumo e no Orçamento (R5; CA6, CA7).

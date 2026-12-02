@@ -1,12 +1,17 @@
 import { formatarBRL } from "@meu-orcamento/design-system";
+import { estadoConsumo } from "../../packages/design-system/src/core/formatters.ts";
+import type { EstadoConsumo } from "../../packages/design-system/src/core/types.ts";
+import { LIMITE_PREVENTIVO_PADRAO } from "@/domain/consumo";
 import type { ItemDoMes } from "@/domain/resumo-mes";
 import { totaisDoMes } from "@/domain/resumo-mes";
 import {
   divisorDaMedia,
   fraseDoResumo,
+  graficoDoResumo,
   mediaDiariaCentavos,
   mesVazio,
   semanasDoGasto,
+  type GraficoDoResumo,
   type LinhaSemana,
   type SemanaResumo,
 } from "@/domain/resumo-semana";
@@ -112,6 +117,10 @@ function casaPagamento(lancamento: Pick<LancFiltro, "meio" | "cartaoId">, pagame
   return lancamento.meio === pagamento;
 }
 
+export function temFiltro(filtros: FiltrosResumo): boolean {
+  return filtros.tipo !== "todas" || filtros.pagamento !== "todas" || filtros.categoria !== "todas";
+}
+
 export type ModeloResumo = {
   vazio: boolean;
   disponivelCentavos: number | null;
@@ -120,6 +129,9 @@ export type ModeloResumo = {
   cartoes: CartaoResumo[];
   semanas: SemanaResumo[];
   mediaCentavos: number;
+  diasMedia: number;
+  estadoSaldo: EstadoConsumo;
+  grafico: GraficoDoResumo;
 };
 
 export function montarResumo(input: {
@@ -128,6 +140,7 @@ export function montarResumo(input: {
   itens: readonly ItemDoMes[];
   lancamentos: readonly LancFiltro[];
   filtros: FiltrosResumo;
+  limitePct?: number;
 }): ModeloResumo {
   const planoReceitas = input.itens
     .filter((item) => item.tipo === "R")
@@ -171,6 +184,7 @@ export function montarResumo(input: {
     tipo: input.filtros.tipo,
     lancamentos: linhas,
   });
+  const diasMedia = divisorDaMedia(input.competencia, input.hoje);
   const gasto = semanas.reduce((soma, semana) => soma + semana.valorCentavos, 0);
 
   return {
@@ -180,6 +194,16 @@ export function montarResumo(input: {
     frase: apoio.frase,
     cartoes: cartoesDoResumo(pagamentoTodas ? totaisCategoria.porTipo : totaisGasto.porTipo, pagamentoTodas),
     semanas,
-    mediaCentavos: mediaDiariaCentavos(gasto, divisorDaMedia(input.competencia, input.hoje)),
+    mediaCentavos: mediaDiariaCentavos(gasto, diasMedia),
+    diasMedia,
+    estadoSaldo: estadoConsumo(
+      totaisCategoria.totalGastoDespesasCentavos,
+      totaisCategoria.totalOrcadoDespesasCentavos,
+      input.limitePct ?? LIMITE_PREVENTIVO_PADRAO,
+    ),
+    grafico: graficoDoResumo(
+      input.lancamentos.map((lancamento) => lancamento.itemTipo),
+      temFiltro(input.filtros),
+    ),
   };
 }

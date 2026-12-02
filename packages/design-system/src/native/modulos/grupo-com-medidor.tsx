@@ -16,7 +16,7 @@ export function GrupoComMedidor({ rotulo, realizadoCentavos, planejadoCentavos, 
           {formatarBRL(realizadoCentavos)} / {formatarBRL(planejadoCentavos)}
         </Text>
       </Pressable>
-      <Medidor rotulo={rotulo} valor={calcularPercentual(realizadoCentavos, planejadoCentavos)} estado={estadoConsumo(realizadoCentavos, planejadoCentavos)} frase={fraseDoEstado(realizadoCentavos, planejadoCentavos)} />
+      <Medidor rotulo={rotulo} ocultarRotulo valor={calcularPercentual(realizadoCentavos, planejadoCentavos)} estado={estadoConsumo(realizadoCentavos, planejadoCentavos)} frase={fraseDoEstado(realizadoCentavos, planejadoCentavos)} />
       {aberto ? <View style={{ borderTopWidth: 1, borderTopColor: cores.line }}>{children}</View> : null}
     </View>
   );

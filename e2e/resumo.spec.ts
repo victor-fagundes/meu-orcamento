@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { garantirPlano } from "./apoio/dados";
+import { apagarLancamentos, garantirPlano } from "./apoio/dados";
 
 test.describe.configure({ mode: "default", timeout: 90_000 });
 
@@ -12,6 +12,26 @@ async function entrar(page: Page) {
   await garantirPlano(page);
   await page.goto("/app/resumo");
   await expect(page.getByRole("region", { name: "Disponível neste mês" })).toBeVisible();
+}
+
+const criados: { mes: string; descricao: string }[] = [];
+
+test.afterEach(async ({ page }) => {
+  for (const { mes, descricao } of criados.splice(0)) await apagarLancamentos(page, mes, descricao);
+});
+
+/** Mês sem gasto mostra uma frase no lugar do gráfico (062, R11): o gráfico precisa de um gasto no mês. */
+async function comGasto(page: Page) {
+  const { competencia } = (await (await page.request.get("/api/v1/resumo")).json()) as { competencia: string };
+  const { itens } = (await (await page.request.get("/api/v1/itens")).json()) as { itens: { id: string; nome: string }[] };
+  const item = itens.find((i) => i.nome === "Supermercado");
+  if (!item) throw new Error("sem Supermercado");
+  const descricao = `Gasto do gráfico ${Date.now()}`;
+  criados.push({ mes: competencia, descricao });
+  const dados = { itemId: item.id, descricao, valorCentavos: 1000, dataISO: `${competencia}-01`, pagamento: "pix" };
+  expect((await page.request.post("/api/v1/lancamentos", { data: dados })).ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Gasto por semana" })).toBeVisible();
 }
 
 test("um bloco de disponível", async ({ page }) => {
@@ -67,8 +87,9 @@ test("ocultar valores mascara e sobrevive ao recarregar", async ({ page }) => {
 
 test("semana, média e foco ao fechar o detalhe", async ({ page }) => {
   await entrar(page);
-  await expect(page.getByText("Semana 1").first()).toBeVisible();
-  await expect(page.getByText(/Média diária/)).toBeVisible();
+  await comGasto(page);
+  await expect(page.getByRole("region", { name: "Gasto por semana" }).getByText("Sem 1", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Média diária: /)).toBeVisible();
   const ver = page.getByRole("button", { name: "Ver detalhes da semana 1" });
   await ver.click();
   const dialogo = page.getByRole("dialog");
@@ -97,6 +118,7 @@ test("sininho, faixa e alerta do mês sem forçar tipo", async ({ page }) => {
 
 test("mês no cabeçalho, teclado e sem intervalo nem flutuante", async ({ page }) => {
   await entrar(page);
+  await comGasto(page);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.getByRole("button", { name: "Mês anterior" })).toBeVisible();

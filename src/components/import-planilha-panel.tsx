@@ -543,7 +543,7 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
                   <th>Data</th>
                   <th>Competência</th>
                   <th>Descrição</th>
-                  <th>Valor</th>
+                  <th className="imp-tbl__numero">Valor</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -554,7 +554,7 @@ export function ImportPlanilhaPanel({ cartoes = [] }: { cartoes?: CartaoOpt[] })
                     <td>{r.dt || "—"}</td>
                     <td>{r.competencia || "—"}</td>
                     <td>{r.desc}</td>
-                    <td>{r.valCents ? formatarBRL(r.valCents) : "—"}</td>
+                    <td className="imp-tbl__numero">{r.valCents ? formatarBRL(r.valCents) : "—"}</td>
                     <td>{!r.ok ? r.why : r.duplicate ? "Duplicata" : "OK"}</td>
                   </tr>
                 ))}

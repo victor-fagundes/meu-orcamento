@@ -121,6 +121,12 @@ export const formulario = {
   puxadorAltura: 4,
 } as const;
 
+/** Gráfico de semanas do Resumo (062, web-resumo-dados). */
+export const grafico = {
+  altura: 130,
+  barraLargura: 80,
+} as const;
+
 /** Fundo escurecido atrás de painel, folha e diálogo. Não muda entre temas. */
 export const scrim = 'rgba(25, 28, 32, 0.32)';
 
@@ -131,6 +137,7 @@ export const grid = {
   bottomBarHeight: 76,
   contentMaxWidth: 960,
   entradaLargura: 400,
+  buscaLargura: 360,
   mobile: { columns: 4, margin: 16, gutter: 16 },
   desktop: { columns: 12, margin: 40, gutter: 24 },
 } as const;

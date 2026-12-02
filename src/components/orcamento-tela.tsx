@@ -25,7 +25,7 @@ import {
   type TipoOrcamentoLista,
 } from "@/components/orcamento-query";
 import { indiceMesAberto } from "@/components/arquivar-rotulo";
-import { bannerFromAlertas, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
+import { bannerFromAlertas, fraseDoBannerDoOrcamento, tipoDoBanner, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
 import { AcoesNoCabecalho } from "@/components/slot-cabecalho";
 import { validarNomeCategoria } from "@/domain/categorias";
 import { textoMes } from "@/domain/lancamentos-lista";
@@ -299,9 +299,9 @@ export function OrcamentoTela({
           if (valor !== tipo) router.push(hrefDoTipo(competencia, valor));
         }}
       />
-      {banner ? <Banner tipo={banner.nivel === "er" ? "erro" : "atencao"}>{banner.msg}</Banner> : null}
+      {banner ? <Banner tipo={tipoDoBanner(banner.nivel)}>{fraseDoBannerDoOrcamento(banner)}</Banner> : null}
       {demais ? <p>{demais}</p> : null}
-      <div className={painel === "plano" ? "mo-orcamento__corpo mo-orcamento__corpo--painel" : "mo-orcamento__corpo"}>
+      <div className="mo-orcamento__corpo">
         <div className="mo-orcamento__lista">
           <p>
             {realizadoVisivel} {planejadoVisivel}

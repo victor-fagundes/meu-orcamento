@@ -1,14 +1,16 @@
 import type { MedidorProps } from '../base/contratos.ts';
 import { larguraDaBarra, tokenDoEstado } from '../base/estado.ts';
 
-export function Medidor({ rotulo, valor, estado, frase }: MedidorProps) {
+export function Medidor({ rotulo, valor, estado, frase, ocultarRotulo = false }: MedidorProps) {
   const largura = larguraDaBarra(valor);
   const cor = `var(--md-${tokenDoEstado[estado].replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)})`;
   return (
     <div className="mo-medidor">
-      <div className="mo-medidor__cabecalho">
-        <span>{rotulo}</span>
-      </div>
+      {ocultarRotulo ? null : (
+        <div className="mo-medidor__cabecalho">
+          <span>{rotulo}</span>
+        </div>
+      )}
       <div
         className="mo-medidor__trilha"
         role="progressbar"

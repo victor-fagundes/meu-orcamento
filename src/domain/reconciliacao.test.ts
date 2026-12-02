@@ -121,11 +121,11 @@ describe("MO-1102 reconciliação §6", () => {
     expect(estadoConsumo(10500, 10000)).toBe("estourado");
     expect(estadoConsumo(2000, 0)).toBe("sem_planejado");
 
-    const als = alertasDoMes(10000, 8000, [{ grupo: "X", plano: 0, realizado: 2000 }], {
+    const als = alertasDoMes(10000, 8000, [{ tipo: "V", grupo: "X", plano: 0, realizado: 2000 }], {
       globalPct: 80,
     });
     expect(als.some((a) => a.nivel === "wa" && a.escopo === "total")).toBe(true);
-    expect(als.some((a) => a.msg.includes("sem orçamento"))).toBe(true);
+    expect(als.some((a) => a.msg === "X tem gasto sem valor planejado.")).toBe(true);
   });
 
   it("saldos Resumo e Ano", () => {
