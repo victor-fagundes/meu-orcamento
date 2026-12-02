@@ -252,7 +252,7 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 
 ### D-28 · Registrar lançamento de qualquer tela
 - Celular (abaixo de 720 px): botão flutuante no canto inferior direito, em Resumo, Orçamento, Lançamentos e Ano (não em Ajustes nem na Entrada). Sempre abre "Registrar lançamento", já no mês da tela, acima da barra de baixo e sem cobrir o aviso de Desfazer. No Orçamento, "Novo item" fica no cabeçalho.
-- Computador (720 px ou mais): botão "Registrar lançamento" fixo no topo da barra lateral, em todas as telas. O "Registrar" do cabeçalho de Lançamentos sai.
+- Computador (720 px ou mais): botão "Registrar lançamento" fixo no topo da barra lateral, em todas as telas. O "Registrar" do cabeçalho de Lançamentos sai em todas as larguras, também no celular (PM, 2 dez, spec 067).
 - Substitui a 042 (sem botão flutuante no site) e os botões flutuantes por tela dos artboards do app.
 
 *02/12/2026*
