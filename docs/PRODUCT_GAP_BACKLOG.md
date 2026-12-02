@@ -112,6 +112,8 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-049 | Ano: itens em negrito, hierarquia invertida | P2 | Lote 6. No artboard `web-ano-dados`, tipo e categoria em negrito e itens em texto normal, mais recuados. No site, todo nome de linha sai em negrito (regra da 046, de 22 nov). Não veio dos lotes 2 e 3. Visto pelo PM nas capturas do lote 3 (2 dez). |
 | GAP-050 | Resumo: barra do saldo antes da frase | P3 | Lote 6. No artboard `web-resumo-dados`, a frase "Usou 87% do planejado · Faltam 13 dias" vem antes da barra; no site, a barra vem antes. Ordem do Medidor desde 22 nov; não veio dos lotes 2 e 3. Mudar só no saldo ou no Medidor inteiro (Orçamento também usa) é decisão do lote 6. Visto pelo PM nas capturas do lote 3 (2 dez). |
 | GAP-051 | Ajustes › Conta sem troca de tema | P2 | Lote 6. O resumo (047, D-13) prevê Claro, Escuro ou Sistema guardado no navegador, mas a tela não tem o controle: o site só lê `mo-tema` do navegador na abertura. Achado AJ10 da auditoria (28 nov), conferido no site local pelo Claude Code em 2 dez. |
+| GAP-052 | Escuro: cartão quase não se destaca do fundo escurecido | P3 | Validação do tema escuro (D-13). No escuro, o cartão quase não se destaca do fundo escurecido (1,17:1). Opção: contorno de 1 px também em painéis, folhas e diálogos, como no popover. Aceito pelo PM na 064 (2 dez). |
+| GAP-053 | Registrar lançamento de qualquer tela | P2 | Lote 6, na spec de navegação comum (D-28). Celular: botão flutuante em Resumo, Orçamento, Lançamentos e Ano, sempre "Registrar lançamento" no mês da tela, acima da barra de baixo e sem cobrir o Desfazer; "Novo item" do Orçamento no cabeçalho. Computador: "Registrar lançamento" fixo no topo da barra lateral, em todas as telas; sai o "Registrar" do cabeçalho de Lançamentos. Decisão do PM, 2 dez. |
 
 ### GAP-015 corrigido em 30 nov 2026
 
@@ -120,6 +122,7 @@ Cinco testes estavam desatualizados ou dependiam de dados que não criavam, e fo
 ### Acrescentado aos lotes da correção visual (30 nov 2026)
 
 - **Lote 5 (acessibilidade):** título principal do Ano; setinha "›" de Categorias lida junto com o nome do tipo; identificador `conteudo` duplicado; região principal de Ano e Ajustes.
+- **Lote 6 (divisão, PM, 2 dez):** uma spec por tela, nesta ordem: navegação comum (com o botão de registrar lançamento, GAP-053 e D-28), Resumo, Orçamento, Lançamentos, Ano, Ajustes e Entrada.
 - **Lote 6 (montagem):** os testes do Resumo que usam o botão "Filtros" vão mudar, porque o botão sai (D-12).
 
 ## Depois do app: demais melhorias do benchmark appim

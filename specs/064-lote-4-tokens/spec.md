@@ -1,6 +1,6 @@
 # 064 · Tokens (lote 4 da correção visual)
 
-Status: implemented · Implemented: 2026-12-02 · Ready: PM, 2026-12-02 · Conferida, com 4 ajustes · Criada: 2026-12-02 · Perguntas respondidas: PM, 2026-12-02 (D-27) · Depende de: 062, 063 · Origem: auditoria visual (2.3, seção 5 "Lote 4", G5, G14, G22, G35; 02 §2, §3, §5, §8, §9), D-13, D-14, D-26, D-27
+Status: verified (PM, 2026-12-02: conferida pelo PM a partir das capturas lado a lado, incluindo 1600 px) · Implemented: 2026-12-02 (PR 26) · Ready: PM, 2026-12-02 · Conferida, com 4 ajustes · Criada: 2026-12-02 · Perguntas respondidas: PM, 2026-12-02 (D-27) · Depende de: 062, 063 · Origem: auditoria visual (2.3, seção 5 "Lote 4", G5, G14, G22, G35; 02 §2, §3, §5, §8, §9), D-13, D-14, D-26, D-27
 
 ## Objetivo
 Pôr em token os valores visuais que hoje estão escritos direto no CSS do web, e aplicar as decisões de token que faltam (raio 16, título 700, 960 px, scrim e sombras no escuro). As telas herdam a correção sem mudar a montagem.
@@ -34,8 +34,7 @@ Teste antes do código. Claro e escuro, em 390 e 1280 px.
 - [x] **CA1.** Um teste varre `base.css` e `globals.css` e falha se houver cor fixa (hex ou rgba), `font-weight` numérico, `letter-spacing` com número, borda de 1 ou 1,5 px escrita direto, ou um dos valores de largura e altura da R9 escrito direto. Exceções listadas no próprio teste: as do lote 5 (marca, alvos de toque) e as do lote 8 (importação) (R9).
 - [x] **CA2.** `tokens-sync.test.ts` passa; o teste novo confere que os tokens de R2 a R9 existem no `tokens.css` gerado (R1).
 - [x] **CA3.** BlocoSaldo do Resumo em 1280 px com raio 16, igual aos totais (R2).
-- [ ] **CA4.** No escuro, com um diálogo aberto (Sair), o fundo fica visivelmente mais escuro que a página; o teste de contraste do DS, com a cor do fundo calculada sobre a página, mede cartão sobre o fundo escurecido ≥ 1,5:1 (R3).
-  *Pendente do PM (2 dez): com preto 60% (D-27), cartão sobre o fundo escurecido mede 1,17:1; nenhum fundo escurecido chega a 1,5:1, porque o cartão escuro (#1B1C20) já é quase preto (preto puro dá 1,22:1). O teste confere que o fundo é preto 60% e que separa mais que o valor antigo (1,06:1). O fundo ficou visivelmente mais escuro nas capturas.*
+- [x] **CA4.** No escuro, com um diálogo aberto (Sair), o fundo é preto com 60% e fica visivelmente mais escuro que a página; o teste do DS, com a cor do fundo calculada sobre a página, mede o cartão sobre o fundo escurecido acima do valor antigo e acima do cartão sobre a página (1,17:1 contra 1,06:1). *Correção de 2026-12-02 (PM): 1,5:1 não é alcançável no escuro (preto puro dá 1,22:1); aceito 1,17:1, com a melhoria registrada no GAP-052.* (R3).
 - [x] **CA5.** No escuro, cartões, popover e FAB sem `box-shadow`; popover de Alertas e menu de ações com contorno de 1 px. No claro, sombras iguais às de hoje e sem contorno novo (R4).
 - [x] **CA6.** Títulos da R5 com peso 700 em Resumo, Orçamento, Ano, Ajustes, diálogo e entrada; valor do saldo e totais continuam 800 (R5).
 - [x] **CA7.** "Desfazer" após excluir lançamento usa o token, com contraste ≥ 4,5:1 sobre o snackbar nos dois temas (R6).

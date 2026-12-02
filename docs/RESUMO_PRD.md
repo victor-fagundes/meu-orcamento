@@ -25,7 +25,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 
 ## Telas do web
 - **Formulários:** folha de baixo abaixo de 720 px e painel de 460 px a partir daí, inclusive o plano do item; rodapé sempre visível. Voltar do navegador, Esc e toque fora fecham só o de cima, sem gravar. Aviso com Desfazer fixo na tela. Em 360 e 390 px, nada passa da largura. [051]
-- **Casca:** lateral de 240 px a partir de 720 px; barra inferior abaixo. Áreas: Resumo, Orçamento, Lançamentos, Ano, Ajustes. Sem botão flutuante no web. Conteúdo limitado a 960 px. [042, D-13]
+- **Casca:** lateral de 240 px a partir de 720 px; barra inferior abaixo. Áreas: Resumo, Orçamento, Lançamentos, Ano, Ajustes. "Registrar lançamento" de qualquer tela: botão flutuante abaixo de 720 px (Resumo, Orçamento, Lançamentos e Ano) e no topo da barra lateral a partir de 720 px. Conteúdo limitado a 960 px. [042, D-13, D-28: entra no lote 6]
 - **Resumo:** "Disponível neste mês" (planejado de despesas − gasto de despesas), frase de uso do planejado e dias restantes, quatro cartões por tipo que abrem o Orçamento, banner de alerta acima dos cartões, chips de filtro (sem botão "Filtros"), ocultar valores, cartão "Gasto por semana". A rosca e as barras do PRD saíram. [043, D-12]
 - **Orçamento:** tipos fechados por padrão, consumo por item com frase de estado, plano em painel lateral. Conta nova: cartão de orientação no topo ("Comece definindo o plano dos seus itens") e itens zerados recolhidos. [044, D-12]
 - **Lançamentos:** lista do mês por competência, busca no mês, selo da fatura, coluna Pagamento com o apelido do cartão, editar por escopo, excluir com desfazer em 10 s. [045, 009, 010, D-12]
