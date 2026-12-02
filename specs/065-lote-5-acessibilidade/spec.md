@@ -1,6 +1,6 @@
 # 065 · Lote 5 da correção visual: marca e acessibilidade
 
-Status: implemented (2 dez) · Ready: PM, 2 dez; conferida, sem ajustes · Criada: 2026-12-02 · Depende de: 062, 063, 064 (verified)
+Status: verified (PM, 2 dez) · Implemented: 2 dez · Ready: PM, 2 dez; conferida, sem ajustes · Criada: 2026-12-02 · Depende de: 062, 063, 064 (verified)
 
 ## Objetivo
 A marca fica igual nos dois temas, todo controle tem foco visível e alvo de 48 px, o campo se distingue do fundo, e quem usa leitor de tela encontra título e região principal em todas as telas. O endereço errado e a falha geral passam a ter páginas em português, com a identidade.
@@ -35,7 +35,7 @@ Origem: auditoria visual de nov/2026, seção 5, "Lote 5" (G4, G8, G21, G37, CO1
 - [x] **CA11.** Um teste de navegador percorre Resumo, Orçamento, Lançamentos, Ano, Ajustes (menu e cada página) e Entrar e confere: um `h1`, um `main`, um `id="conteudo"` e nenhum salto de nível de título (R5). Isso cobre: o título do Ano vira `h1`; Ano e Ajustes ganham região principal; o `id="conteudo"` deixa de aparecer na casca e na tela ao mesmo tempo (também nas páginas de carregando e erro); a frase "O que ainda cabe neste mês." deixa de ser `h2` antes do `h1` na entrada.
 - [x] **CA12.** Em Ajustes › Categorias, o leitor de tela lê o botão de cada tipo como "Despesas, recolhido" ou "expandido", sem ler a setinha (R6).
 - [x] **CA13.** Teste de unidade: com `AccessibilityInfo.isReduceMotionEnabled` verdadeiro, `Dialogo`, `FormularioContainer` e `Select` nativos usam `animationType="none"`; com falso, mantêm "fade" e "slide" (R7). O Android antigo em `android/` não muda.
-- [ ] **CA14.** Capturas antes e depois (390 e 1280 px, claro e escuro) mostram só as mudanças deste lote: marca no escuro, contorno dos campos, alvos maiores, Conta, 404.
+- [x] **CA14.** Capturas antes e depois (390 e 1280 px, claro e escuro) mostram só as mudanças deste lote: marca no escuro, contorno dos campos, alvos maiores, Conta, 404.
 
 ## Telas
 - Artboards: `docs/identidade-visual/telas-web/web-404.dc.html` (404), `web-resumo-erro.dc.html` (base do erro geral), `web-ajustes-conta.dc.html`, `web-entrar.dc.html`.
@@ -64,4 +64,4 @@ Respondidas pelo PM em 2 dez:
 - P5. Reduzir movimento no DS nativo agora, com teste de unidade; a conferência no aparelho fica para o app (CA13).
 
 ## Verificação
-Preenchido pelo PM: data e resultado.
+2 dez: o PM conferiu as capturas das telas e aprovou. PR 27 juntado com os testes locais (GitHub Actions fora do ar).
