@@ -201,6 +201,8 @@ export interface FormularioContainerProps {
   readonly onSalvar: () => void;
   /** Pergunta no lugar dos campos, que continuam preenchidos. Cancelar, Esc, toque fora e voltar saem só dela. */
   readonly pergunta?: PerguntaFormulario;
+  /** Texto de leitura em cinza logo abaixo do título (ex.: "Parcela 1 de 3 · restam 2 · Fatura 06/2026", 066). */
+  readonly apoio?: string;
 }
 
 export interface AbaNavegacao {
@@ -381,13 +383,24 @@ export interface ColunaTabela {
   readonly id: string;
   readonly rotulo: string;
   readonly tipo: 'texto' | 'numero';
+  /** Trilha da grade a partir de 720 px: token (`var(--tabela-data-largura)`) ou fração (`1.4fr`). Sem ela, `1fr`. */
+  readonly largura?: string;
+  /** Coluna em negrito; no celular, vai à 1ª linha do cartão (066). */
+  readonly destaque?: boolean;
+}
+
+/** Marca curta ao lado do destaque (ex.: parcela "1/3"), com o texto do leitor de tela. */
+export interface MarcaTabela {
+  readonly texto: string;
+  readonly leitor: string;
 }
 
 export interface LinhaTabela {
   readonly id: string;
   readonly celulas: Readonly<Record<string, string>>;
-  /** Nome acessível da linha quando ela abre a edição. */
+  /** Nome acessível do botão de ação da linha (ex.: "Editar Geladeira"). */
   readonly nomeAcao?: string;
+  readonly marca?: MarcaTabela;
 }
 
 export interface TabelaProps {
@@ -397,8 +410,44 @@ export interface TabelaProps {
   readonly linhas: ReadonlyArray<LinhaTabela>;
   /** A linha correspondente leva `aria-selected="true"`. */
   readonly selecionadaId?: string;
-  /** Sem este callback, a linha não é botão de seleção. */
+  /**
+   * Com este callback, cada linha ganha o botão de ação visível (`rotuloAcao`) depois da última coluna,
+   * única parada de Tab da linha; clicar no resto da linha faz o mesmo (066, R3).
+   */
   readonly onSelecionar?: (id: string) => void;
+  /** Texto visível do botão de ação. Padrão: "Editar". */
+  readonly rotuloAcao?: string;
+  /** Prefixo do `id` do botão de ação, para devolver o foco. Padrão: "linha-". */
+  readonly idPrefixo?: string;
+}
+
+export interface OpcaoFiltro {
+  readonly valor: string;
+  readonly rotulo: string;
+}
+
+/** Folha de baixo com uma opção por linha (066, D-12). Escolher fecha a folha. */
+export interface FolhaOpcoesProps {
+  readonly aberto: boolean;
+  readonly titulo: string;
+  readonly opcoes: ReadonlyArray<OpcaoFiltro>;
+  readonly selecionado: string;
+  readonly onEscolher: (valor: string) => void;
+  readonly onFechar: () => void;
+}
+
+/**
+ * Filtro de lista em botão, como o artboard ("Todos os itens ›") (066, D-12).
+ * A partir de 720 px abre um menu de escolha única; abaixo, a FolhaOpcoes.
+ * A primeira opção costuma ser "todos", com valor "".
+ */
+export interface FiltroListaProps {
+  readonly id: string;
+  /** Nome do filtro: título da folha e início do nome acessível ("Item: Mercado"). */
+  readonly rotulo: string;
+  readonly opcoes: ReadonlyArray<OpcaoFiltro>;
+  readonly valor: string;
+  readonly onMudar: (valor: string) => void;
 }
 
 export interface CampoBuscaProps {

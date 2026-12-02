@@ -68,7 +68,7 @@ async function abrirPrimeiraCategoria(page: Page): Promise<void> {
   }).toPass({ timeout: 20_000 });
 }
 
-const geladeira =(page: Page) => conteudo(page).getByRole("row", { name: /Editar Geladeira/ }).first();
+const geladeira = (page: Page) => conteudo(page).getByRole("button", { name: /Editar Geladeira/ }).first();
 
 const ESTADOS: Estado[] = [
   { nome: "resumo", rota: "/app/resumo" },
@@ -83,6 +83,12 @@ const ESTADOS: Estado[] = [
   { nome: "orcamento-novo-item", rota: "/app/orcamento", preparar: async (page) => page.getByRole("button", { name: /Novo item/ }).first().click() },
   { nome: "lancamentos", rota: "/app/lancamentos" },
   { nome: "lancamentos-registrar", rota: "/app/lancamentos", preparar: async (page) => page.locator("#registrar").click() },
+  // Menu do filtro a partir de 720 px; folha de opções abaixo disso (066, R5).
+  { nome: "lancamentos-filtro-item", rota: "/app/lancamentos", preparar: async (page) => page.locator("#filtro-item").click() },
+  { nome: "lancamentos-editar-parcela", rota: "/app/lancamentos", preparar: async (page) => {
+    await geladeira(page).click();
+    await expect(page.getByRole("dialog", { name: "Editar lançamento" })).toBeVisible();
+  } },
   { nome: "lancamentos-corrigir", rota: "/app/lancamentos", preparar: async (page) => {
     await geladeira(page).click();
     const edicao = page.getByRole("dialog", { name: "Editar lançamento" });

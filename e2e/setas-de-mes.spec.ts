@@ -20,7 +20,7 @@ async function recarregar(page: Page) {
 }
 
 const conteudo = (page: Page) => page.locator("main#conteudo");
-const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row", { name: `Editar ${descricao}` });
+const linha = (page: Page, descricao: string) => conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) });
 
 async function criarConta(page: Page) {
   const resposta = await page.request.post("/api/auth/sign-up/email", {
@@ -152,7 +152,7 @@ for (const width of [390, 1280]) {
       const confere = async () => {
         await parametros(page, { mes: "2026-12", q: "uber", pagamento: "deb" });
         await expect(page.getByLabel("Buscar por descrição")).toHaveValue("uber");
-        await expect(page.locator("#filtro-pagamento")).toHaveValue("deb");
+        await expect(page.locator("#filtro-pagamento")).toHaveAccessibleName("Pagamento: Débito");
         await expect(linha(page, "Uber dez")).toBeVisible();
         await expect(conteudo(page).locator("tbody tr")).toHaveCount(1);
       };
@@ -191,7 +191,7 @@ for (const width of [390, 1280]) {
       for (const vez of ["ao chegar", "ao recarregar"]) {
         await expect(motivo, vez).toBeVisible();
         await expect(conteudo(page).getByText("Limpe o filtro de item para ver os outros lançamentos.")).toBeVisible();
-        await expect(campo.locator("option:checked")).toHaveText("Supermercado");
+        await expect(campo).toHaveAccessibleName("Item: Supermercado");
         await recarregar(page);
       }
       await page.getByRole("button", { name: "Limpar filtro", exact: true }).click();
@@ -199,7 +199,7 @@ for (const width of [390, 1280]) {
       await expect(conteudo(page).locator("tbody tr")).toHaveCount(1);
       await parametros(page, { mes: "2026-12", item: null, pagamento: "deb" });
       await expect(campo).toBeFocused();
-      await expect(campo.locator("option:checked")).toHaveText("Todos os itens");
+      await expect(campo).toHaveAccessibleName("Item: Todos os itens");
 
       await lancar(page, "Supermercado", "Feira pix", "2026-12-08", 5000, "pix");
       await abrir(page, `/app/lancamentos?mes=2026-12&item=${mercado.id}&pagamento=deb`);
@@ -219,7 +219,7 @@ for (const width of [390, 1280]) {
       await seta(page, "Mês anterior").click();
       await expect(linha(page, "Uber nov")).toBeVisible();
       await parametros(page, { mes: "2026-11", item: mercado.id, pagamento: "deb" });
-      await expect(page.locator("#filtro-item").locator("option:checked")).toHaveText("Supermercado");
+      await expect(page.locator("#filtro-item")).toHaveAccessibleName("Item: Supermercado");
     });
 
     test("CA11: teclado, foco na seta e foco visível", async ({ page }) => {
@@ -277,7 +277,11 @@ for (const width of [390, 1280]) {
       await seta(page, "Próximo mês").click();
       await expect(linha(page, "Meu dez")).toBeVisible();
       await expect(page.getByText("Segredo alheio")).toHaveCount(0);
-      await expect(page.locator("#filtro-item option")).toHaveText(["Todos os itens", "Aluguel"]);
+      await page.locator("#filtro-item").click();
+      // Menu a partir de 720 px; folha de opções abaixo disso (066, R5).
+      const opcoes = page.getByRole("menuitemradio").or(page.locator(".mo-folha-opcoes__opcao"));
+      await expect(opcoes).toHaveText(["Todos os itens", "Aluguel"]);
+      await page.keyboard.press("Escape");
       expect((await page.request.patch(`/api/v1/lancamentos/${alheio.lancamentoId}`, { data: { itemId: (await item(page, "Aluguel")).id, descricao: "x", valorCentavos: 100, dataISO: "2026-12-07", pagamento: "deb" } })).status()).toBe(404);
 
       await abrir(page, `/app/orcamento?mes=2026-11&tipo=V&aberta=Alimenta%C3%A7%C3%A3o`);
@@ -288,7 +292,7 @@ for (const width of [390, 1280]) {
       for (const id of [alheio.itemId, "nao-existe"]) {
         await abrir(page, `/app/lancamentos?mes=2026-12&item=${id}`);
         await expect(linha(page, "Meu dez")).toBeVisible();
-        await expect(page.locator("#filtro-item").locator("option:checked")).toHaveText("Todos os itens");
+        await expect(page.locator("#filtro-item")).toHaveAccessibleName("Item: Todos os itens");
         await expect(page.getByText("Item secreto")).toHaveCount(0);
       }
     });

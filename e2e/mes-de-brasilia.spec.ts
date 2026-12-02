@@ -121,7 +121,7 @@ async function tocarSeta(page: Page, nome: "Mês anterior" | "Próximo mês", me
 
 async function soAparece(page: Page, descricao: string) {
   for (const gasto of GASTOS) {
-    await expect(conteudo(page).getByRole("row", { name: `Editar ${gasto}` })).toHaveCount(gasto === descricao ? 1 : 0);
+    await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${gasto}` }) })).toHaveCount(gasto === descricao ? 1 : 0);
   }
 }
 
@@ -341,9 +341,9 @@ for (const width of [390, 1280]) {
     await painel.locator("#descricao").fill("Depois da meia-noite");
     await painel.getByRole("button", { name: "Salvar" }).click();
     await expect(page.getByText("Lançamento salvo.")).toBeVisible();
-    await expect(conteudo(page).getByRole("row", { name: "Editar Depois da meia-noite" })).toBeVisible();
+    await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Depois da meia-noite" }) })).toBeVisible();
     await page.waitForTimeout(2_000);
-    await expect(conteudo(page).getByRole("row", { name: "Editar Depois da meia-noite" })).toBeVisible();
+    await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Depois da meia-noite" }) })).toBeVisible();
     await soAparece(page, "Gasto de novembro");
     await expect(titulo(page)).toHaveText("Lançamentos · novembro de 2030");
     await tocarSeta(page, "Próximo mês", "2030-12");
@@ -448,7 +448,7 @@ for (const [fuso, width] of [
       await painel.locator("#valor").fill("12,34");
       await painel.locator("#descricao").fill("Lançado na véspera");
       await painel.getByRole("button", { name: "Salvar" }).click();
-      await expect(conteudo(page).getByRole("row", { name: "Editar Lançado na véspera" })).toBeVisible();
+      await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Lançado na véspera" }) })).toBeVisible();
       const corpo = (await (await page.request.get(`/api/v1/lancamentos?competencia=${v.mes}`)).json()) as {
         lancamentos: { descricao: string; valorCentavos: number; competencia: string }[];
       };

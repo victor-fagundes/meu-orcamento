@@ -129,6 +129,9 @@
   --filtro-largura: 240px;
   --texto-vazio-largura: 420px;
   --pagina-aviso-largura: 460px;
+  --tabela-data-largura: 100px;
+  --tabela-valor-largura: 130px;
+  --filtro-menu-altura: 320px;
 }
 
 :root[data-theme="dark"] {

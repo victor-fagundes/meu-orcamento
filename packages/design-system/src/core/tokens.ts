@@ -90,7 +90,8 @@ export const borda = { linha: 1, contorno: 1.5 } as const;
 
 /** Larguras de componente, em px (064, R9). */
 /** `paginaAviso`: bloco central da 404 e do erro geral (065, web-404). */
-export const larguras = { dialogo: 440, filtro: 240, textoVazio: 420, paginaAviso: 460 } as const;
+/** `tabelaData` e `tabelaValor`: colunas fixas da tabela de Lançamentos (066, web-lanc-lista); `filtroMenuAltura`: altura máxima do menu do FiltroLista (066). */
+export const larguras = { dialogo: 440, filtro: 240, textoVazio: 420, paginaAviso: 460, tabelaData: 100, tabelaValor: 130, filtroMenuAltura: 320 } as const;
 
 /**
  * Elevação. `css` vale para web; `native` vale para React Native

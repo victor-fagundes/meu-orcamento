@@ -65,7 +65,7 @@ for (const t of TEMAS) {
       await parcelado(page, await novaConta(page));
       for (const largura of [390, 1280]) {
         await abrir(page, "/app/lancamentos", largura);
-        const linha = conteudo(page).getByRole("row", { name: /Editar Geladeira/ }).first();
+        const linha = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: /Editar Geladeira/ }) }).first();
         await linha.click();
         const edicao = page.getByRole("dialog", { name: "Editar lançamento" });
         await edicao.locator("#excluir-lancamento").click();

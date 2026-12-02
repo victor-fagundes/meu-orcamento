@@ -116,7 +116,7 @@ for (const t of TEMAS) {
       const conta = await novaConta(page);
       await conta.gasto("Supermercado", 5000);
       await abrir(page, "/app/lancamentos", 1280);
-      const linha = conteudo(page).getByRole("row", { name: /Editar/ }).first();
+      const linha = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: /Editar/ }) }).first();
       const fundo = () => linha.evaluate((el) => getComputedStyle(el).backgroundColor);
       const antes = await fundo();
       await linha.hover();
@@ -140,7 +140,7 @@ for (const t of TEMAS) {
       }))).toBe(true);
     });
 
-    test("CA12: tabela de Lançamentos no cartão, cabeçalho 14 px, legenda só no leitor", async ({ page }) => {
+    test("CA12: tabela de Lançamentos no cartão, cabeçalho 12 px (066), legenda só no leitor", async ({ page }) => {
       const conta = await novaConta(page);
       await conta.gasto("Supermercado", 5000);
       await abrir(page, "/app/lancamentos", 1280);
@@ -148,7 +148,7 @@ for (const t of TEMAS) {
       await expect(tabela).toBeAttached();
       const legenda = tabela.locator("caption");
       expect((await caixa(legenda)).height).toBeLessThanOrEqual(1);
-      expect(await tabela.locator("thead th").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+      expect(await tabela.locator("thead th").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
       expect(Math.round((await caixa(tabela.locator("tbody tr").first())).height)).toBeGreaterThanOrEqual(48);
     });
 
