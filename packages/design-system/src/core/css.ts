@@ -1,4 +1,4 @@
-import { brandYellow, camadas, controle, darkColors, elevation, formulario, grafico, grid, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
+import { borda, brandYellow, camadas, controle, darkColors, elevation, formulario, grafico, grid, larguras, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
 
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -31,7 +31,30 @@ export function buildCss(): string {
     `  --type-label-line: ${typography.label.line}px;`,
     `  --type-caption-size: ${typography.caption.size}px;`,
     `  --type-caption-line: ${typography.caption.line}px;`,
+    ...Object.entries(typography.weights).map(([k, v]) => `  --type-weight-${k}: ${v};`),
+    ...Object.entries(typography.tracking).map(([k, v]) => `  --type-tracking-${k}: ${v}em;`),
   ].join('\n');
+  const bordaVars = [
+    `  --borda-linha: ${borda.linha}px;`,
+    `  --borda-contorno: ${borda.contorno}px;`,
+    `  --contorno-flutuante: none;`,
+  ].join('\n');
+  const larguraVars = [
+    `  --dialogo-largura: ${larguras.dialogo}px;`,
+    `  --filtro-largura: ${larguras.filtro}px;`,
+    `  --texto-vazio-largura: ${larguras.textoVazio}px;`,
+  ].join('\n');
+  /** Escuro: scrim próprio, sem sombras e com contorno nas peças flutuantes (064, R3, R4). */
+  const escuroExtra = (recuo: string): string =>
+    [
+      `--md-scrim: ${scrim.escuro};`,
+      ...Object.keys(elevation)
+        .filter((k) => k !== '0')
+        .map((k) => `--elevation-${k}: none;`),
+      '--contorno-flutuante: var(--borda-linha) solid var(--md-line);',
+    ]
+      .map((l) => `${recuo}${l}`)
+      .join('\n');
   const movimento = [
     `  --motion-fast: ${motion.fast}ms;`,
     `  --motion-base: ${motion.base}ms;`,
@@ -77,7 +100,7 @@ export function buildCss(): string {
 :root {
   --font-family: var(--font-manrope), "Segoe UI", sans-serif;
   --md-brand-yellow: ${brandYellow};
-  --md-scrim: ${scrim};
+  --md-scrim: ${scrim.claro};
 ${colorVars(lightColors)}
 ${espaco}
 ${raios}
@@ -90,15 +113,19 @@ ${camadaVars}
 ${formularioVars}
 ${controleVars}
 ${graficoVars}
+${bordaVars}
+${larguraVars}
 }
 
 :root[data-theme="dark"] {
 ${colorVars(darkColors)}
+${escuroExtra('  ')}
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
 ${colorVars(darkColors)}
+${escuroExtra('    ')}
   }
 }
 
