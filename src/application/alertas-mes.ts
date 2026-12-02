@@ -1,10 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import { itens, lancamentos } from "@/db/schema";
-import { alertasDoMes, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
+import { alertasDoMes, type AlertaMes, type CatAgg, type LimitesConfig, type TipoDespesa } from "@/domain/alertas";
 import { anoDaCompetencia, planoDoMes } from "@/lib/competencia-nav";
 import { getLimites } from "./limites";
 import { lerPlanos } from "./plano";
+
+const ehDespesa = (tipo: string): tipo is TipoDespesa => tipo === "F" || tipo === "V" || tipo === "E";
 
 export async function loadAlertasMes(
   db: Db,
@@ -15,7 +17,7 @@ export async function loadAlertasMes(
   const limites = cfg ?? (await getLimites(db, orcamentoId));
   const allItens = await db.select().from(itens).where(eq(itens.orcamentoId, orcamentoId));
   const planosDoAno = await lerPlanos(db, orcamentoId, anoDaCompetencia(competencia));
-  const ativos = allItens.filter((i) => i.arquivado === 0 && i.tipo !== "R");
+  const ativos = allItens.filter((i) => i.arquivado === 0);
 
   const gastos = await db
     .select({
@@ -32,27 +34,23 @@ export async function loadAlertasMes(
 
   let totalP = 0;
   let totalR = 0;
-  const byGrupo = new Map<string, { plano: number; realizado: number }>();
+  const porCategoria = new Map<string, CatAgg>();
 
   for (const i of ativos) {
+    if (!ehDespesa(i.tipo)) continue;
     const plano = planoDoMes(planosDoAno.get(i.id), competencia);
     const real = realByItem.get(i.id) ?? 0;
     totalP += plano;
     totalR += real;
-    const cur = byGrupo.get(i.grupo) ?? { plano: 0, realizado: 0 };
+    const chave = `${i.tipo}|${i.grupo}`;
+    const cur = porCategoria.get(chave) ?? { tipo: i.tipo, grupo: i.grupo, plano: 0, realizado: 0 };
     cur.plano += plano;
     cur.realizado += real;
-    byGrupo.set(i.grupo, cur);
+    porCategoria.set(chave, cur);
   }
-
-  const categorias = [...byGrupo.entries()].map(([grupo, v]) => ({
-    grupo,
-    plano: v.plano,
-    realizado: v.realizado,
-  }));
 
   return {
     limites,
-    alertas: alertasDoMes(totalP, totalR, categorias, limites),
+    alertas: alertasDoMes(totalP, totalR, [...porCategoria.values()], limites),
   };
 }

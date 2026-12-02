@@ -4,13 +4,13 @@ import { larguraDaBarra, tokenDoEstado } from '../base/estado.ts';
 import { radius, spacing, typography } from '../core/tokens.ts';
 import { useCores } from './tema.tsx';
 
-export function Medidor({ rotulo, valor, estado, frase }: MedidorProps) {
+export function Medidor({ rotulo, valor, estado, frase, ocultarRotulo = false }: MedidorProps) {
   const cores = useCores();
   const largura = larguraDaBarra(valor);
   const cor = cores[tokenDoEstado[estado]];
   return (
     <View style={styles.bloco}>
-      <Text style={[styles.rotulo, { color: cores.text }]}>{rotulo}</Text>
+      {ocultarRotulo ? null : <Text style={[styles.rotulo, { color: cores.text }]}>{rotulo}</Text>}
       <View style={[styles.trilha, { backgroundColor: cores.line }]} accessibilityRole="progressbar" accessibilityLabel={rotulo} accessibilityValue={{ min: 0, max: 100, now: largura }}>
         <View style={{ height: '100%', width: `${largura}%`, backgroundColor: cor }} />
       </View>

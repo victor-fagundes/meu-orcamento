@@ -26,7 +26,7 @@ export default async function ResumoPage({
   const requested = sp.mes ?? atual;
   const competencia = parseCompetencia(requested) ? requested : atual;
 
-  const { itensView, cartoesView, lancView, alertas, grupos } = await runDb(async (db) => {
+  const { itensView, cartoesView, lancView, alertas, limites, grupos } = await runDb(async (db) => {
     const itens = await listItensAtivosParaLancamento(db, orcamento.id);
     const planosDoAno = await lerPlanos(db, orcamento.id, anoDaCompetencia(competencia));
     const cartoes = await listCartoesAtivos(db, orcamento.id);
@@ -44,7 +44,7 @@ export default async function ResumoPage({
       .from(lancamentos)
       .where(and(eq(lancamentos.orcamentoId, orcamento.id), eq(lancamentos.competencia, competencia)));
 
-    const { alertas: als } = await loadAlertasMes(db, orcamento.id, competencia);
+    const { alertas: als, limites: lim } = await loadAlertasMes(db, orcamento.id, competencia);
     const itemById = new Map(itens.map((i) => [i.id, i]));
     const itensView = itens.map((i) => ({
       id: i.id,
@@ -55,6 +55,7 @@ export default async function ResumoPage({
     }));
     return {
       alertas: als,
+      limites: lim,
       itensView,
       grupos: [...new Set(itensView.map((i) => i.grupo))].sort((a, b) => a.localeCompare(b, "pt-BR")),
       cartoesView: cartoes.map((c) => ({ id: c.id, apelido: c.apelido })),
@@ -94,6 +95,7 @@ export default async function ResumoPage({
         grupos={grupos}
         alertas={alertas}
         filtros={filtros}
+        limitePct={limites.globalPct}
       />
     </main>
   );

@@ -16,13 +16,14 @@ import {
   Select,
 } from "@meu-orcamento/design-system";
 import type { AlertaMes } from "@/domain/alertas";
-import { bannerFromAlertas } from "@/domain/alertas";
+import { bannerFromAlertas, tipoDoBanner } from "@/domain/alertas";
 import type { ItemDoMes } from "@/domain/resumo-mes";
 import { AcoesNoCabecalho } from "@/components/slot-cabecalho";
 import {
   hrefOrcamentoMes,
   hrefResumo,
   montarResumo,
+  temFiltro,
   type FiltrosResumo,
   type LancFiltro,
   type TipoFiltro,
@@ -47,6 +48,7 @@ export type ResumoTelaProps = {
   grupos: string[];
   alertas: AlertaMes[];
   filtros: FiltrosResumo;
+  limitePct: number;
 };
 
 type PainelAberto = { tipo: "alertas" } | { tipo: "semana"; indice: number } | null;
@@ -68,13 +70,14 @@ export function ResumoTela({
   grupos,
   alertas,
   filtros,
+  limitePct,
 }: ResumoTelaProps) {
   const router = useRouter();
   const [ocultado, setOcultado] = useState(false);
   const [painel, setPainel] = useState<PainelAberto>(null);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
-  const modelo = montarResumo({ competencia, hoje, itens, lancamentos, filtros });
-  const filtroAtivo = filtros.tipo !== "todas" || filtros.pagamento !== "todas" || filtros.categoria !== "todas";
+  const modelo = montarResumo({ competencia, hoje, itens, lancamentos, filtros, limitePct });
+  const filtroAtivo = temFiltro(filtros);
 
   useEffect(() => {
     setOcultado(window.localStorage.getItem(CHAVE_OCULTAR) === "1");
@@ -186,12 +189,13 @@ export function ResumoTela({
           </Botao>
         </div>
       )}
-      {banner ? <Banner tipo={banner.nivel === "er" ? "erro" : "atencao"}>{banner.msg}</Banner> : null}
+      {banner ? <Banner tipo={tipoDoBanner(banner.nivel)}>{banner.msg}</Banner> : null}
       <div className="mo-resumo__topo">
       <BlocoSaldo
         rotulo="Disponível neste mês"
         valorCentavos={modelo.disponivelCentavos}
         percentualUsado={modelo.percentual}
+        estado={modelo.estadoSaldo}
         fraseApoio={modelo.frase}
         ocultado={ocultado}
         onAlternarOcultar={alternarOcultar}
@@ -210,12 +214,21 @@ export function ResumoTela({
         }}
       />
       </div>
-      <GraficoSemanas
-        semanas={modelo.semanas}
-        mediaCentavos={modelo.mediaCentavos}
-        ocultado={ocultado}
-        onVerDetalhes={(indice) => setPainel({ tipo: "semana", indice })}
-      />
+      {modelo.grafico === "semanas" ? (
+        <GraficoSemanas
+          semanas={modelo.semanas}
+          mediaCentavos={modelo.mediaCentavos}
+          diasMedia={modelo.diasMedia}
+          ocultado={ocultado}
+          onVerDetalhes={(indice) => setPainel({ tipo: "semana", indice })}
+        />
+      ) : (
+        <p className="mo-resumo__nota">
+          {modelo.grafico === "sem-gastos"
+            ? "Sem gastos neste mês. O gráfico aparece com o primeiro gasto."
+            : "Sem lançamentos neste mês. O gráfico aparece com o primeiro gasto."}
+        </p>
+      )}
       <Painel aberto={painel?.tipo === "alertas"} titulo="Alertas" onFechar={() => setPainel(null)}>
         {alertas.length === 0 ? (
           <p className="mo-painel__vazio">Nenhum alerta neste mês.</p>

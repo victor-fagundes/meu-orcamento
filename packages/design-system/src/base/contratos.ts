@@ -40,6 +40,8 @@ export interface MedidorProps {
   readonly estado: EstadoConsumo;
   /** Frase de estado: obrigatória. A cor nunca é o único sinal. */
   readonly frase: string;
+  /** Quando o nome já está escrito ao lado. O leitor de tela continua a ouvir o rótulo. */
+  readonly ocultarRotulo?: boolean;
 }
 
 export type TipoBanner = 'info' | 'atencao' | 'erro';
@@ -202,6 +204,8 @@ export interface BlocoSaldoProps {
   readonly valorCentavos: number | null;
   /** Percentual usado do planejado (inteiro). Ausente quando não há plano ou o pagamento não é Todas. */
   readonly percentualUsado: number | null;
+  /** Estado em centavos. Ausente: sai do percentual. */
+  readonly estado?: EstadoConsumo;
   readonly fraseApoio: string;
   readonly ocultado: boolean;
   readonly onAlternarOcultar: () => void;
@@ -378,12 +382,25 @@ export interface SwitchProps {
   readonly desabilitado?: boolean;
 }
 
-export interface AcaoMenu {
+interface AcaoMenuBase {
   readonly id: string;
   readonly rotulo: string;
-  readonly destrutivo?: boolean;
   readonly onEscolher: () => void;
 }
+
+export interface AcaoMenuSimples extends AcaoMenuBase {
+  readonly destrutivo?: false;
+}
+
+/** Ação destrutiva pergunta antes e diz a consequência (062). */
+export interface AcaoMenuDestrutiva extends AcaoMenuBase {
+  readonly destrutivo: true;
+  readonly pergunta: string;
+  readonly consequencia: string;
+  readonly textoConfirmar: string;
+}
+
+export type AcaoMenu = AcaoMenuSimples | AcaoMenuDestrutiva;
 
 export interface MenuAcoesProps {
   readonly rotulo: string;

@@ -67,8 +67,8 @@ test("ocultar valores mascara e sobrevive ao recarregar", async ({ page }) => {
 
 test("semana, média e foco ao fechar o detalhe", async ({ page }) => {
   await entrar(page);
-  await expect(page.getByText("Semana 1").first()).toBeVisible();
-  await expect(page.getByText(/Média diária/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Gasto por semana" }).getByText("Sem 1", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Média diária: /)).toBeVisible();
   const ver = page.getByRole("button", { name: "Ver detalhes da semana 1" });
   await ver.click();
   const dialogo = page.getByRole("dialog");

@@ -217,3 +217,44 @@ describe("filtros da query", () => {
     expect(modelo.vazio).toBe(false);
   });
 });
+
+describe("062: medidor do saldo e gráfico", () => {
+  const com = (gasto: number, limitePct?: number, filtros = TODAS) =>
+    montarResumo({
+      competencia: MES,
+      hoje: HOJE,
+      itens: [item({ id: "f", tipo: "F", planoMesCentavos: 100_000 })],
+      lancamentos: [lanc({ valorCentavos: gasto, itemTipo: "F" })],
+      filtros,
+      limitePct,
+    });
+
+  it("CA8: compara centavos e usa o limite da conta", () => {
+    expect(com(100_400).estadoSaldo).toBe("estourou");
+    expect(com(100_400).percentual).toBe(100);
+    expect(com(100_000).estadoSaldo).toBe("no-limite");
+    expect(com(85_000, 90).estadoSaldo).toBe("ok");
+    expect(com(85_000, 80).estadoSaldo).toBe("atencao");
+    expect(com(85_000).estadoSaldo).toBe("atencao");
+  });
+
+  it("os dias são o divisor da média", () => {
+    expect(com(481_180)).toMatchObject({ mediaCentavos: 28_305, diasMedia: 17 });
+    expect(
+      montarResumo({ competencia: "2026-10", hoje: HOJE, itens: [], lancamentos: [], filtros: TODAS }).diasMedia,
+    ).toBe(31);
+  });
+
+  it("CA14: sem lançamento, só receita e filtro Receitas", () => {
+    const base = { competencia: MES, hoje: HOJE, itens: [item({ id: "r", tipo: "R", planoMesCentavos: 1 })] };
+    const receita = lanc({ valorCentavos: 500, itemTipo: "R" });
+    const gasto = lanc({ valorCentavos: 700, itemTipo: "V" });
+    expect(montarResumo({ ...base, lancamentos: [], filtros: TODAS }).grafico).toBe("sem-lancamentos");
+    expect(montarResumo({ ...base, lancamentos: [receita], filtros: TODAS }).grafico).toBe("sem-gastos");
+    expect(montarResumo({ ...base, lancamentos: [receita, gasto], filtros: TODAS }).grafico).toBe("semanas");
+    const filtrado = montarResumo({ ...base, lancamentos: [receita, gasto], filtros: { ...TODAS, tipo: "R" } });
+    expect(filtrado.grafico).toBe("semanas");
+    expect(filtrado.semanas.every((semana) => semana.valorCentavos === 0)).toBe(true);
+    expect(montarResumo({ ...base, lancamentos: [], filtros: { ...TODAS, pagamento: "pix" } }).grafico).toBe("semanas");
+  });
+});

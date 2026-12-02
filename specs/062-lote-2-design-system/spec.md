@@ -1,6 +1,6 @@
 # 062 · Causas raiz no design system (lote 2 da correção visual)
 
-Status: ready · Ready: PM, 2026-12-01 · Conferida, com 1 ajuste · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-25) · Depende de: 043, 044, 045, 050, 051 · Origem: auditoria visual (seção 5) e GAP-037
+Status: implemented (2026-12-01) · Ready: PM, 2026-12-01 · Conferida, com 1 ajuste · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-25) · Depende de: 043, 044, 045, 050, 051 · Origem: auditoria visual (seção 5) e GAP-037
 
 ## Objetivo
 Corrigir na origem defeitos que se repetem em várias telas.
@@ -46,22 +46,22 @@ Corrigir na origem defeitos que se repetem em várias telas.
 
 ## Critérios de aceite
 Claro e escuro nos de tela. Testes de domínio escritos antes do código.
-- **CA1.** Resumo em 1280 px: duas colunas iguais em altura. Em 720 e 959, empilhados. Em 960 px, com saldo de R$ 123.456,78, nada é cortado nem quebra (R1).
-- **CA2.** Em 1280 px, ocultar valores não muda o tamanho dos cartões (R1).
-- **CA3.** Lançamentos em 1280 px: três controles na mesma linha, base igual e campo de busca com a altura padrão. Em 720 px, nada passa da largura. R2 com busca sem resultado.
-- **CA4.** R3 em 720, 960 e 1280 px.
-- **CA5.** Domínio, plano 10000 e limite 80: 7999 sem alerta; 8000 "chegou a 80%"; 8001 a 9999 "passou de 80%"; 10000 no limite; 10001 "estourou em R$ 0,01". Limite 100: 9999 sem alerta, 10000 no limite. Plano zero: sem gasto, nada; com gasto, erro. O mesmo no total, menos plano zero (R4, R5).
-- **CA6.** Categoria com gasto igual ao plano: banner de info e medidor azul no Orçamento, mesma frase no Resumo. Só com categorias no limite, em atenção e estourada, o banner mostra o estouro e o Orçamento diz "E mais 2 alertas." (R5).
-- **CA7.** Banner e painel Alertas usam exatamente as frases da R5.
-- **CA8.** Resumo com 100,4% usado: medidor do saldo na cor de erro. Com limite 90 e 85% usado: cor de dentro do planejado (R6).
-- **CA9.** "Lazer" em Fixas (estourada) e em Variáveis (folgada): só a de Fixas gera alerta, com "Lazer (Fixas)". As duas em atenção: duas frases, cada uma com o seu tipo. "Mercado", só em Variáveis, fica sem o tipo (R7).
-- **CA10.** R8 em todas as categorias, abertas e fechadas.
-- **CA11.** Com valores de tamanhos diferentes, a borda direita de título e valores coincide nas três tabelas, também em 390 px (R9).
-- **CA12.** Gráfico em 1280 px: os elementos da R10, com a maior barra na altura total. Em 360 e 390 px, com 5 semanas de R$ 12.345,67, nada é cortado nem passa da largura (R10).
-- **CA13.** Cada semana abre o painel por clique, Enter e Espaço; fechar devolve o foco à semana. Dia 1: "em 1 dia". Oculto: nenhum valor, nem no nome do botão (R10).
-- **CA14.** R11 em mês só com plano, mês só com receita e filtro Receitas em mês com gasto.
-- **CA15.** MenuAcoes com os textos da R12 só executa ao confirmar. Destrutiva sem esses textos não passa na checagem de tipos (R12).
-- **CA16.** Alertas e gráfico não trazem dados de outra conta. Estilo novo só com tokens.
+- [x] **CA1.** Resumo em 1280 px: duas colunas iguais em altura. Em 720 e 959, empilhados. Em 960 px, com saldo de R$ 123.456,78, nada é cortado nem quebra (R1).
+- [x] **CA2.** Em 1280 px, ocultar valores não muda o tamanho dos cartões (R1).
+- [x] **CA3.** Lançamentos em 1280 px: três controles na mesma linha, base igual e campo de busca com a altura padrão. Em 720 px, nada passa da largura. R2 com busca sem resultado.
+- [x] **CA4.** R3 em 720, 960 e 1280 px.
+- [x] **CA5.** Domínio, plano 10000 e limite 80: 7999 sem alerta; 8000 "chegou a 80%"; 8001 a 9999 "passou de 80%"; 10000 no limite; 10001 "estourou em R$ 0,01". Limite 100: 9999 sem alerta, 10000 no limite. Plano zero: sem gasto, nada; com gasto, erro. O mesmo no total, menos plano zero (R4, R5).
+- [x] **CA6.** Categoria com gasto igual ao plano: banner de info e medidor azul no Orçamento, mesma frase no Resumo. Só com categorias no limite, em atenção e estourada, o banner mostra o estouro e o Orçamento diz "E mais 2 alertas." (R5).
+- [x] **CA7.** Banner e painel Alertas usam exatamente as frases da R5.
+- [x] **CA8.** Resumo com 100,4% usado: medidor do saldo na cor de erro. Com limite 90 e 85% usado: cor de dentro do planejado (R6).
+- [x] **CA9.** "Lazer" em Fixas (estourada) e em Variáveis (folgada): só a de Fixas gera alerta, com "Lazer (Fixas)". As duas em atenção: duas frases, cada uma com o seu tipo. "Mercado", só em Variáveis, fica sem o tipo (R7).
+- [x] **CA10.** R8 em todas as categorias, abertas e fechadas.
+- [x] **CA11.** Com valores de tamanhos diferentes, a borda direita de título e valores coincide nas três tabelas, também em 390 px (R9).
+- [x] **CA12.** Gráfico em 1280 px: os elementos da R10, com a maior barra na altura total. Em 360 e 390 px, com 5 semanas de R$ 12.345,67, nada é cortado nem passa da largura (R10).
+- [x] **CA13.** Cada semana abre o painel por clique, Enter e Espaço; fechar devolve o foco à semana. Dia 1: "em 1 dia". Oculto: nenhum valor, nem no nome do botão (R10).
+- [x] **CA14.** R11 em mês só com plano, mês só com receita e filtro Receitas em mês com gasto.
+- [x] **CA15.** MenuAcoes com os textos da R12 só executa ao confirmar. Destrutiva sem esses textos não passa na checagem de tipos (R12).
+- [x] **CA16.** Alertas e gráfico não trazem dados de outra conta. Estilo novo só com tokens.
 
 ## Telas
 - Artboards em `docs/identidade-visual/telas-web/`: `web-resumo-` (`dados`, `alertas`, `vazio`), `web-orc-` (`dados`, `alertas`, `arquivar`), `web-lanc-lista`.
@@ -79,3 +79,4 @@ Nenhuma.
 
 ## Verificação
 Pendente. Capturas em 1280 e 390 px ao lado dos artboards.
+CA1 a CA16 passam nos testes (01/12/2026), com `e2e/lote-2.spec.ts` no claro e no escuro. Ano, Ajustes e Entrada saíram idênticas. De 720 a 959 px, semana acima de R$ 10.000 quebra em duas linhas, sem cortar. CA10 no app só por leitura.

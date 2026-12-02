@@ -5,6 +5,7 @@ import { Avatar } from '../../src/web/avatar.tsx';
 import { BotaoIcone } from '../../src/web/botao-icone.tsx';
 import { CampoBusca } from '../../src/web/campo-busca.tsx';
 import { CampoData } from '../../src/web/campo-data.tsx';
+import type { AcaoMenu } from '../../src/base/contratos.ts';
 import { MenuAcoes } from '../../src/web/menu-acoes.tsx';
 import { ShellApp } from '../../src/web/shell-app.tsx';
 import { Switch } from '../../src/web/switch.tsx';
@@ -44,13 +45,13 @@ describe('MenuAcoes', () => {
         rotulo="Ações"
         acoes={[
           { id: 'editar', rotulo: 'Editar', onEscolher: editar },
-          { id: 'excluir', rotulo: 'Excluir', destrutivo: true, onEscolher: excluir },
+          { id: 'arquivar', rotulo: 'Arquivar Mercado', destrutivo: true, pergunta: 'Arquivar Mercado?', consequencia: 'Ele sai do Orçamento.', textoConfirmar: 'Arquivar', onEscolher: excluir },
         ]}
       />,
     );
-    expect(screen.queryByRole('menuitem', { name: 'Excluir' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Arquivar Mercado' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
-    const item = screen.getByRole('menuitem', { name: 'Excluir' });
+    const item = screen.getByRole('menuitem', { name: 'Arquivar Mercado' });
     expect(item.closest('.mo-menu-acoes__lista')).not.toBeNull();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
@@ -61,14 +62,14 @@ describe('MenuAcoes', () => {
     expect(editar).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Arquivar Mercado' }));
     expect(excluir).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(excluir).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ações' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Arquivar Mercado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Arquivar' }));
     expect(excluir).toHaveBeenCalledTimes(1);
   });
 });
@@ -154,5 +155,59 @@ describe('ShellApp', () => {
     expect(cabecalho()?.className).toBe('mo-shell__cabecalho');
     rerender(<ShellApp {...props} quebraCabecalho />);
     expect(cabecalho()).toHaveClass('mo-shell__cabecalho--quebra');
+  });
+});
+
+describe('062 CA15: MenuAcoes', () => {
+  const abrir = () => {
+    const arquivar = vi.fn();
+    render(
+      <MenuAcoes
+        rotulo="Ações"
+        acoes={[
+          { id: 'editar', rotulo: 'Editar', onEscolher: () => undefined },
+          { id: 'arquivar', rotulo: 'Arquivar Mercado', destrutivo: true, pergunta: 'Arquivar Mercado?', consequencia: 'Ele sai do Orçamento.', textoConfirmar: 'Arquivar', onEscolher: arquivar },
+        ]}
+      />,
+    );
+    const gatilho = screen.getByRole('button', { name: 'Ações' });
+    gatilho.focus();
+    fireEvent.click(gatilho);
+    const item = screen.getByRole('menuitem', { name: 'Arquivar Mercado' });
+    item.focus();
+    return { arquivar, gatilho, item };
+  };
+
+  it('mostra pergunta, consequência e botão, e a ação na cor de erro', () => {
+    const { item } = abrir();
+    expect(item).toHaveClass('mo-menu-acoes__destrutiva');
+    expect(screen.getByRole('menuitem', { name: 'Editar' })).not.toHaveClass('mo-menu-acoes__destrutiva');
+    fireEvent.click(item);
+    expect(screen.getByRole('dialog', { name: 'Arquivar Mercado?' })).toHaveTextContent('Ele sai do Orçamento.');
+    expect(screen.getByRole('button', { name: 'Arquivar' })).toHaveClass('mo-botao--destrutivo');
+  });
+
+  it.each(['Cancelar', 'Esc', 'fora'])('%s não executa e devolve o foco ao menu', (modo) => {
+    const { arquivar, gatilho, item } = abrir();
+    fireEvent.click(item);
+    if (modo === 'Cancelar') fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    if (modo === 'Esc') fireEvent.keyDown(window, { key: 'Escape' });
+    if (modo === 'fora') fireEvent.click(document.querySelector('.mo-dialogo-fundo') as Element);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(arquivar).not.toHaveBeenCalled();
+    expect(gatilho).toHaveFocus();
+  });
+
+  it('confirmar executa uma vez', () => {
+    const { arquivar, item } = abrir();
+    fireEvent.click(item);
+    fireEvent.click(screen.getByRole('button', { name: 'Arquivar' }));
+    expect(arquivar).toHaveBeenCalledTimes(1);
+  });
+
+  it('destrutiva sem os textos não passa na checagem de tipos', () => {
+    // @ts-expect-error faltam pergunta, consequencia e textoConfirmar
+    const invalida: AcaoMenu = { id: 'x', rotulo: 'Excluir', destrutivo: true, onEscolher: () => undefined };
+    expect(invalida.id).toBe('x');
   });
 });

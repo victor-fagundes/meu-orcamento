@@ -19,6 +19,7 @@ export function GrupoComMedidor({ rotulo, realizadoCentavos, planejadoCentavos, 
       </button>
       <Medidor
         rotulo={rotulo}
+        ocultarRotulo
         valor={calcularPercentual(realizadoCentavos, planejadoCentavos)}
         estado={estado}
         frase={fraseDoEstado(realizadoCentavos, planejadoCentavos, limiteAtencao)}

@@ -305,7 +305,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                   <th></th>
                   <th>Data</th>
                   <th>Descrição</th>
-                  <th>Valor</th>
+                  <th className="imp-tbl__numero">Valor</th>
                   <th>Parc.</th>
                   <th>Status</th>
                 </tr>
@@ -354,7 +354,7 @@ export function ImportPdfPanel({ cartoes }: { cartoes: CartaoOpt[] }) {
                       />
                       <span className="aj-help">{r.itemHint}</span>
                     </td>
-                    <td>
+                    <td className="imp-tbl__numero">
                       <input
                         className="imp-inline"
                         aria-label={`Valor da linha ${r.n}`}

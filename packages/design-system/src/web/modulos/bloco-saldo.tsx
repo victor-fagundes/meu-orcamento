@@ -4,7 +4,7 @@ import { estadoDoSaldo, textoDoSaldo } from '../../modulos/logica.ts';
 import { Icone } from '../icone.tsx';
 import { Medidor } from '../medidor.tsx';
 
-export function BlocoSaldo({ rotulo, valorCentavos, percentualUsado, fraseApoio, ocultado, onAlternarOcultar, exibirOcultar = true }: BlocoSaldoProps) {
+export function BlocoSaldo({ rotulo, valorCentavos, percentualUsado, estado, fraseApoio, ocultado, onAlternarOcultar, exibirOcultar = true }: BlocoSaldoProps) {
   const valor = ocultado ? 'R$ •••••' : valorCentavos === null ? '—' : textoDoSaldo(valorCentavos, false);
   return (
     <section className="mo-bloco-saldo" aria-labelledby="mo-bloco-saldo-rotulo">
@@ -26,7 +26,7 @@ export function BlocoSaldo({ rotulo, valorCentavos, percentualUsado, fraseApoio,
       {percentualUsado === null ? (
         fraseApoio ? <p className="mo-bloco-saldo__apoio">{fraseApoio}</p> : null
       ) : (
-        <Medidor rotulo={rotulo} valor={percentualUsado} estado={estadoDoSaldo(percentualUsado)} frase={fraseApoio} />
+        <Medidor rotulo={rotulo} valor={percentualUsado} estado={estado ?? estadoDoSaldo(percentualUsado)} frase={fraseApoio} />
       )}
     </section>
   );

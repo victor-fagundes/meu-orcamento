@@ -6,7 +6,7 @@ import { Icone } from '../icone.tsx';
 import { Medidor } from '../medidor.tsx';
 import { useCores } from '../tema.tsx';
 
-export function BlocoSaldo({ rotulo, valorCentavos, percentualUsado, fraseApoio, ocultado, onAlternarOcultar }: BlocoSaldoProps) {
+export function BlocoSaldo({ rotulo, valorCentavos, percentualUsado, estado, fraseApoio, ocultado, onAlternarOcultar }: BlocoSaldoProps) {
   const cores = useCores();
   const valor = ocultado ? 'R$ •••••' : valorCentavos === null ? '—' : textoDoSaldo(valorCentavos, false);
   return (
@@ -23,7 +23,7 @@ export function BlocoSaldo({ rotulo, valorCentavos, percentualUsado, fraseApoio,
       {percentualUsado === null ? (
         fraseApoio ? <Text style={{ fontFamily: typography.family, fontSize: typography.caption.size, color: cores.textMuted }}>{fraseApoio}</Text> : null
       ) : (
-        <Medidor rotulo={rotulo} valor={percentualUsado} estado={estadoDoSaldo(percentualUsado)} frase={fraseApoio} />
+        <Medidor rotulo={rotulo} valor={percentualUsado} estado={estado ?? estadoDoSaldo(percentualUsado)} frase={fraseApoio} />
       )}
     </View>
   );
