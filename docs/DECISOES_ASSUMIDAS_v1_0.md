@@ -102,7 +102,8 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Resumo sem botão "Filtros": seguem os chips do artboard.
 - "Aplicar também aos próximos meses" fica e entra no artboard do plano.
 - Coluna Pagamento mostra o apelido do cartão.
-- Data e lista de opções usam os controles do navegador.
+- Campos de formulário (data e lista de opções) usam os controles do navegador.
+- Filtros de lista usam botões como no artboard ("Todos os itens ›"): a lista de opções abre no menu do DS a partir de 720 px e numa folha que sobe de baixo abaixo disso, em todas as telas. A folha de opções é peça reutilizável do DS. Cada tela muda na sua parte do lote 6; a primeira é Lançamentos (066). Os chips de filtro do Resumo seguem o artboard do Resumo (D-14). (PM, 2 dez 2026; substitui "Data e lista de opções usam os controles do navegador" nos filtros.)
 - Sessão expirada: e-mail já preenchido, só o campo de senha.
 - Sair e Excluir conta só no menu de Ajustes, sem repetir na página Conta. Conta fica no grupo Dia a dia.
 - As setas de mês voltam em Orçamento e Lançamentos, como a 042 e a 045 pedem (PM, 30/11/2026; spec própria depois da 051).
