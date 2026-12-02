@@ -114,6 +114,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-051 | Ajustes › Conta sem troca de tema | P2 | Lote 6. O resumo (047, D-13) prevê Claro, Escuro ou Sistema guardado no navegador, mas a tela não tem o controle: o site só lê `mo-tema` do navegador na abertura. Achado AJ10 da auditoria (28 nov), conferido no site local pelo Claude Code em 2 dez. |
 | GAP-052 | Escuro: cartão quase não se destaca do fundo escurecido | P3 | Validação do tema escuro (D-13). No escuro, o cartão quase não se destaca do fundo escurecido (1,17:1). Opção: contorno de 1 px também em painéis, folhas e diálogos, como no popover. Aceito pelo PM na 064 (2 dez). |
 | GAP-053 | Registrar lançamento de qualquer tela | P2 | Lote 6, na spec de navegação comum (D-28). Celular: botão flutuante em Resumo, Orçamento, Lançamentos e Ano, sempre "Registrar lançamento" no mês da tela, acima da barra de baixo e sem cobrir o Desfazer; "Novo item" do Orçamento no cabeçalho. Computador: "Registrar lançamento" fixo no topo da barra lateral, em todas as telas; sai o "Registrar" do cabeçalho de Lançamentos. Decisão do PM, 2 dez. |
+| GAP-054 | Lançamentos diferente do artboard no celular e no computador | P1 | Lote 6, primeira parte. Já existia antes da 065: confirmado nas capturas "antes" de 2 dez. Celular: o artboard (`telas-app/lancamentos`) mostra um cartão por lançamento; o site mostra a tabela do computador espremida, com a descrição quebrando em várias linhas e Pagamento e Valor cortados. Computador (`web-lanc-lista`): tipografia, cabeçalho, "Editar", rodapé e descrição fora do artboard. Comparação por coluna na seção "Lançamentos no lote 6". Visto pelo PM nas capturas da 065 (2 dez). |
 
 ### GAP-015 corrigido em 30 nov 2026
 
@@ -122,7 +123,7 @@ Cinco testes estavam desatualizados ou dependiam de dados que não criavam, e fo
 ### Acrescentado aos lotes da correção visual (30 nov 2026)
 
 - **Lote 5 (acessibilidade):** título principal do Ano; setinha "›" de Categorias lida junto com o nome do tipo; identificador `conteudo` duplicado; região principal de Ano e Ajustes.
-- **Lote 6 (divisão, PM, 2 dez):** uma spec por tela, nesta ordem: navegação comum (com o botão de registrar lançamento, GAP-053 e D-28), Resumo, Orçamento, Lançamentos, Ano, Ajustes e Entrada.
+- **Lote 6 (divisão, PM, 2 dez; ordem revista pelo PM no mesmo dia):** uma spec por tela, nesta ordem: Lançamentos no celular e no computador (GAP-054), navegação comum (com o botão de registrar lançamento, GAP-053 e D-28), Resumo, Orçamento, Ano, Ajustes e Entrada.
 - **Lote 6 (montagem):** os testes do Resumo que usam o botão "Filtros" vão mudar, porque o botão sai (D-12).
 
 ## Depois do app: demais melhorias do benchmark appim
@@ -141,3 +142,34 @@ Só depois de uma conversa própria do PM:
 - Nota de saúde financeira.
 - Espaço familiar.
 - Leitura de notificações do banco.
+
+### Lançamentos no lote 6 (GAP-054, 2 dez 2026)
+
+Comparação feita no código e nas capturas "antes" da 065 (dados inventados). Valores do artboard lidos em `web-lanc-lista.dc.html` e `telas-app/lancamentos.dc.html`.
+
+**Computador (1280 px), tabela:**
+
+| Parte | Artboard | Site hoje |
+|---|---|---|
+| Colunas | grade fixa: 100 px · 1,4fr · 1,2fr · 1fr · 130 px | largura automática da tabela |
+| Cabeçalho | 12 px, peso 700, cinza (#43474E), fundo de campo (#ECEEF6), 12 × 16 px de respiro | 14 px, peso 700, cinza, sem fundo, 8 px de respiro |
+| Data | 14 px, peso 400, texto | 16 px, peso 400, texto |
+| Descrição | 14 px, **peso 700**, texto; só o nome | 16 px, peso 400; junta parcela e fatura num texto longo ("Geladeira · Parcela 1 de 3 · restam 2 · Fatura 12/2026") |
+| Item | 14 px, peso 400, texto | 16 px, peso 400, texto |
+| Pagamento | 14 px, peso 400, texto | 16 px, peso 400, texto |
+| Valor | 14 px, peso 400, à direita, seguido de "Editar" (14 px, peso 700, cor de ação) | 16 px, peso 400, à direita, sem "Editar" (a linha inteira abre a edição) |
+| Linha | 12 × 16 px de respiro, linha divisória de 1 px | 8 px de respiro, 48 px de altura (065) |
+| Rodapé | "Mostrando 12 de 14 lançamentos do mês." (12 px, cinza) | não existe |
+
+Falta de hierarquia: no artboard só a descrição é negrito e o valor fica junto da ação; no site tudo tem o mesmo peso e o mesmo tamanho.
+
+**Celular (390 px):**
+
+| Parte | Artboard | Site hoje |
+|---|---|---|
+| Forma | um cartão por lançamento, numa lista dentro de um cartão | a tabela do computador, com rolagem lateral |
+| 1ª linha | descrição em negrito (16 px) à esquerda; valor (16 px) e "Editar" (12 px, peso 700, ação) à direita | descrição quebrando em várias linhas; Pagamento e Valor cortados na borda |
+| 2ª linha | "data · item · pagamento", 12 px, cinza | não existe |
+| Respiro | 16 px por cartão, linha divisória de 1 px | 8 px por célula |
+
+Decidir na spec: onde ficam a parcela e a fatura (2ª linha no celular? coluna própria ou texto menor no computador?) e se o "Editar" volta, já que a linha inteira abre a edição. A 065 não mudou esta tela além dos alvos de 48 px.
