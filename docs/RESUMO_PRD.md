@@ -1,6 +1,6 @@
 # Resumo do produto · o que vale hoje
 
-Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 à 060, decisões do PM até 1 dez 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-24) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
+Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 à 060, decisões do PM até 1 dez 2026 (`docs/DECISOES_ASSUMIDAS_v1_0.md`, D-10 a D-25) e auditoria visual (`docs/auditoria-visual-2026-11/RELATORIO.md`). Entre colchetes, onde está o detalhe. Em dúvida, abra só essa seção ou spec.
 **Atualize este arquivo sempre que uma spec virar verified ou o PM tomar uma decisão de produto.**
 
 ## Produto
@@ -37,7 +37,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 - **Tema:** Claro (padrão), Escuro ou Sistema, guardado no navegador. O escuro é proposta, a validar depois do claro. [047, D-13]
 
 ## Alertas
-- Limite global inteiro de 1 a 100, padrão 80%. Preventivo ao chegar no limite; atingido em 100%. [011, 047]
+- Limite global inteiro de 1 a 100, padrão 80%. Compara centavos: atenção ao chegar no limite ("chegou a" ou "passou de 80% do planejado"); igual ao plano, "no limite" em azul, depois dos outros; acima, "estourou em R$ x". O tipo entra na frase só quando duas categorias com o mesmo nome estão juntas nos alertas. [011, 047, 062, D-25]
 - Limite por categoria: fora do produto e do cálculo de alerta. [D-12, spec 050]
 
 ## Dados
@@ -60,7 +60,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 - Regras visuais fixadas pelo PM (campo 48 px, raio de cartão 16, botões à direita no computador e com largura total no celular etc.): ver D-14.
 
 ## Pendências conhecidas
-- Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Lote 1 (051) verified em 30 nov. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
+- Correção visual do web em 8 lotes, na ordem do relatório da auditoria. Lote 1 (051) verified em 30 nov; lote 2 (062) verified em 1 dez. Specs 042–049 ficam `implemented` até cada lote passar pela revisão do PM.
 - Specs 052, 054, 055 e 058 verified com fatura real do Inter (30 nov).
 - Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056 verified (1 dez); a fatura do Inter traz o ano (D-20).
 - Mês e ano atuais no horário de Brasília (GAP-040; D-24): spec 061 verified (1 dez).

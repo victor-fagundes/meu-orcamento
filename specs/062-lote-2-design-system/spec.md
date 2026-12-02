@@ -1,6 +1,6 @@
 # 062 · Causas raiz no design system (lote 2 da correção visual)
 
-Status: implemented (2026-12-01) · Ready: PM, 2026-12-01 · Conferida, com 1 ajuste · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-25) · Depende de: 043, 044, 045, 050, 051 · Origem: auditoria visual (seção 5) e GAP-037
+Status: verified (PM, 2026-12-01, conferida pelo PM a partir das capturas lado a lado e dos quatro estados de alerta) · Ready: PM, 2026-12-01 · Conferida, com 1 ajuste · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-25) · Depende de: 043, 044, 045, 050, 051 · Origem: auditoria visual (seção 5) e GAP-037
 
 ## Objetivo
 Corrigir na origem defeitos que se repetem em várias telas.
@@ -78,5 +78,5 @@ Posição do banner, formato do painel Alertas (T16), "Fixas por grupo", chips d
 Nenhuma.
 
 ## Verificação
-Pendente. Capturas em 1280 e 390 px ao lado dos artboards.
-CA1 a CA16 passam nos testes (01/12/2026), com `e2e/lote-2.spec.ts` no claro e no escuro. Ano, Ajustes e Entrada saíram idênticas. De 720 a 959 px, semana acima de R$ 10.000 quebra em duas linhas, sem cortar. CA10 no app só por leitura.
+CA1 a CA16 passam nos testes (01/12/2026), no claro e escuro. Ano, Ajustes e Entrada idênticas. Quebra de 720 a 959 px no GAP-045. CA10 no app só por leitura.
+Em produção (PR 21).
