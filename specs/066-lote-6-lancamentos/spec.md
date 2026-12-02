@@ -1,6 +1,6 @@
 # 066 · Lote 6, parte 1: Lançamentos no celular e no computador
 
-Status: implemented · Implemented: 2 dez (CA10 aguarda o PM) · Ready: PM, 2 dez · Conferida em 2 dez · Criada: 2026-12-02 · Depende de: 045 (implemented), 053, 063, 064, 065 (verified)
+Status: implemented · Implemented: 2 dez; PR 29 juntado (PM) · Ready: PM, 2 dez · Conferida em 2 dez · Criada: 2026-12-02 · Depende de: 045 (implemented), 053, 063, 064, 065 (verified)
 
 ## Objetivo
 A lista de Lançamentos fica como o artboard: no computador, uma tabela com hierarquia (só a descrição em negrito, valor junto de "Editar"); no celular, um cartão por lançamento em vez da tabela espremida. A pessoa lê o mês de relance e abre a edição com um toque.
@@ -24,7 +24,7 @@ Origem: GAP-054 e a comparação por coluna no backlog ("Lançamentos no lote 6"
 - [x] **CA7.** Filtros como no artboard: busca, "Todos os itens ›" e "Todos os pagamentos ›" em botões com fundo de campo, sem rótulo visível em cima. Em 1280 px o botão abre o menu do DS; em 390 px abre a folha de baixo, com título ("Item" ou "Pagamento"), uma opção por linha de 48 px, a escolhida marcada, e fecha por Fechar, Escape ou toque fora, devolvendo o foco ao botão (R5). Escolhida uma opção, o botão mostra o nome dela ("Mercado ›") e tem nome acessível "Item: Mercado". O endereço (`?item=`, `?pagamento=`, `?q=`) e o resultado dos filtros não mudam. Em 390 px, os filtros ficam abaixo das setas do mês e acima da lista: busca na largura toda; embaixo, os dois botões lado a lado, meia largura cada, com o nome cortado por "…" quando não couber e nome acessível inteiro; nada passa da largura. Um teste do DS abre a folha de opções fora de Lançamentos (peça reutilizável, R5).
 - [x] **CA8.** Estados vazio do mês, busca sem resultado, carregando e erro continuam como hoje, no novo layout das duas larguras.
 - [x] **CA9.** Relatório de tipografia antes da junção: tabela com peso, tamanho e cor de cada coluna (e de cada linha do cartão), artboard × site, medidos no navegador em 1280 e 390 px, claro e escuro. Diferença só se estiver na lista abaixo.
-- [ ] **CA10.** Capturas antes e depois de Lançamentos, lado a lado com o artboard, em 1280 e 390 px, claro e escuro, mostradas ao PM antes da junção. As outras telas não mudam (`comparar.mjs`).
+- [x] **CA10.** Capturas antes e depois de Lançamentos, lado a lado com o artboard, em 1280 e 390 px, claro e escuro, mostradas ao PM antes da junção. As outras telas não mudam (`comparar.mjs`).
 
 ## Telas
 - Artboards: `docs/identidade-visual/telas-web/web-lanc-lista.dc.html` (computador), `telas-app/lancamentos.dc.html` (celular), `web-lanc-busca-vazia`, `web-lanc-vazio`.
