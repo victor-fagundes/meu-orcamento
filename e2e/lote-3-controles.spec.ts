@@ -144,14 +144,18 @@ for (const t of TEMAS) {
         await abrir(page, "/app/lancamentos", largura);
         await page.locator("#registrar").click();
         const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
-        const campos = painel.locator(".mo-formulario__campos > .mo-campo");
-        const caixas = await Promise.all((await campos.all()).map(caixa));
-        expect(caixas.length).toBeGreaterThanOrEqual(3);
-        for (let i = 1; i < caixas.length; i += 1) {
-          const anterior = caixas[i - 1];
-          const atual = caixas[i];
-          if (anterior && atual) expect(Math.round(atual.y - (anterior.y + anterior.height))).toBe(16);
-        }
+        // Valor e Data dividem uma linha (045, GAP-046): a linha conta como um bloco.
+        const campos = painel.locator(".mo-formulario__campos > :is(.mo-campo, .mo-select, .mo-linha-campos)");
+        // Mede de uma vez, no navegador, e repete até a folha parar de subir.
+        await expect(async () => {
+          const caixas = await campos.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((c) => ({ y: c.y, height: c.height })));
+          expect(caixas.length).toBeGreaterThanOrEqual(3);
+          for (let i = 1; i < caixas.length; i += 1) {
+            const anterior = caixas[i - 1];
+            const atual = caixas[i];
+            if (anterior && atual) expect(Math.round(atual.y - (anterior.y + anterior.height))).toBe(16);
+          }
+        }).toPass({ timeout: 10_000 });
         for (const entrada of await painel.locator(".mo-campo__entrada, .mo-select__entrada").all()) {
           expect(Math.round((await caixa(entrada)).height)).toBe(48);
         }

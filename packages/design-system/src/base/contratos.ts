@@ -100,6 +100,11 @@ export interface CartaoProps {
   readonly children: ReactNode;
 }
 
+/** Dois campos na mesma linha, meio a meio (045, web-lanc-registrar). */
+export interface LinhaCamposProps {
+  readonly children: ReactNode;
+}
+
 export interface CheckboxProps {
   readonly id: string;
   readonly rotulo: string;

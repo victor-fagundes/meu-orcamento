@@ -9,6 +9,7 @@ export { ChipFiltro } from './web/chip-filtro.tsx';
 export { SeletorSegmentado } from './web/seletor-segmentado.tsx';
 export { OpcaoUnica } from './web/opcao-unica.tsx';
 export { Cartao } from './web/cartao.tsx';
+export { LinhaCampos } from './web/linha-campos.tsx';
 export { Checkbox } from './web/checkbox.tsx';
 export { Dialogo } from './web/dialogo.tsx';
 export { Fab } from './web/fab.tsx';

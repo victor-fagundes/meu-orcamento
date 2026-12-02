@@ -145,6 +145,13 @@
 .mo-formulario__corpo > * { flex: none; }
 .mo-formulario__campos { display: flex; flex-direction: column; gap: var(--space-4); }
 .mo-formulario__campos > .mo-botao { align-self: flex-start; }
+/* Dois campos meio a meio; cada caixa ocupa a largura toda da sua metade, também no Chrome do Android e no iPhone (045, GAP-046). */
+.mo-linha-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-items: start; }
+.mo-linha-campos > .mo-campo { min-width: 0; }
+.mo-linha-campos .mo-campo__entrada { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 339px) {
+  .mo-linha-campos { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+}
 .mo-formulario__acoes { flex: none; display: flex; justify-content: flex-end; gap: var(--space-2); }
 @keyframes mo-folha-entra { from { transform: translateY(100%); } }
 @media (max-width: 719px) {
