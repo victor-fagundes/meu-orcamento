@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Campo } from '../../src/web/campo.tsx';
 import { CampoMoeda } from '../../src/web/campo-moeda.tsx';
 import { Checkbox } from '../../src/web/checkbox.tsx';
-import { Chips } from '../../src/web/chips.tsx';
+import { ChipFiltro } from '../../src/web/chip-filtro.tsx';
 import { Dialogo } from '../../src/web/dialogo.tsx';
 import { Fab } from '../../src/web/fab.tsx';
 
@@ -54,20 +54,20 @@ describe('Campo (web)', () => {
   });
 });
 
-describe('Chips (web)', () => {
+describe('ChipFiltro (web)', () => {
   const opcoes = [
     { valor: 'F', rotulo: 'Fixas' },
     { valor: 'V', rotulo: 'Variáveis' },
   ] as const;
   it('marca o selecionado com aria-pressed e entrega a escolha', () => {
     const onSelecionar = vi.fn();
-    render(<Chips rotuloGrupo="Tipo" opcoes={opcoes} selecionado="F" onSelecionar={onSelecionar} />);
+    render(<ChipFiltro rotuloGrupo="Tipo" opcoes={opcoes} selecionado="F" onSelecionar={onSelecionar} />);
     expect(screen.getByRole('button', { name: 'Fixas' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Variáveis' }));
     expect(onSelecionar).toHaveBeenCalledWith('V');
   });
   it('é um grupo nomeado', () => {
-    render(<Chips rotuloGrupo="Tipo" opcoes={opcoes} selecionado="F" onSelecionar={() => undefined} />);
+    render(<ChipFiltro rotuloGrupo="Tipo" opcoes={opcoes} selecionado="F" onSelecionar={() => undefined} />);
     expect(screen.getByRole('group', { name: 'Tipo' })).toBeInTheDocument();
   });
 });

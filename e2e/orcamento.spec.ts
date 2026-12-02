@@ -17,9 +17,10 @@ function conteudo(page: Page) {
 test("Fixas marcada, categorias fechadas e setas no cabeçalho", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/orcamento");
-  const grupo = page.getByRole("group", { name: "Tipo" });
-  await expect(grupo.getByRole("button")).toHaveText(["Receitas", "Fixas", "Variáveis", "Anuais"]);
-  await expect(grupo.getByRole("button", { name: "Fixas" })).toHaveAttribute("aria-pressed", "true");
+  const grupo = page.getByRole("radiogroup", { name: "Tipo" });
+  await expect(grupo.getByRole("radio")).toHaveCount(4);
+  await expect(grupo.locator("label")).toHaveText(["Receitas", "Fixas", "Variáveis", "Anuais"]);
+  await expect(grupo.getByRole("radio", { name: "Fixas" })).toBeChecked();
   const cabecalhos = conteudo(page).locator(".mo-grupo__cabecalho");
   await expect(cabecalhos.first()).toBeVisible();
   const quantidade = await cabecalhos.count();
@@ -35,7 +36,7 @@ test("Fixas marcada, categorias fechadas e setas no cabeçalho", async ({ page }
 test("criar categoria e item no tipo, cancelar não grava", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/orcamento");
-  await page.getByRole("group", { name: "Tipo" }).getByRole("button", { name: "Variáveis" }).click();
+  await page.getByRole("radiogroup", { name: "Tipo" }).getByText("Variáveis").click();
   await expect(page).toHaveURL(/tipo=V/);
   const novo = page.locator(".mo-cabecalho__acoes").getByRole("button", { name: /Novo item/ });
   expect(await novo.evaluate((el) => getComputedStyle(el).position)).not.toBe("fixed");
@@ -108,23 +109,21 @@ test("Fixas abre em Categorias e itens", async ({ page }) => {
 test("teclado alcança a tela, sem intervalo e sem flutuante, no escuro", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/orcamento");
-  const grupo = page.getByRole("group", { name: "Tipo" });
-  await grupo.getByRole("button", { name: "Receitas" }).focus();
-  await page.keyboard.press("Tab");
-  await expect(grupo.getByRole("button", { name: "Fixas" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(grupo.getByRole("button", { name: "Variáveis" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(grupo.getByRole("button", { name: "Anuais" })).toBeFocused();
+  const grupo = page.getByRole("radiogroup", { name: "Tipo" });
+  // Grupo de rádio: Tab entra na escolhida, as setas trocam (063, R3).
+  await grupo.getByRole("radio", { name: "Fixas" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/tipo=V/);
+  await expect(grupo.getByRole("radio", { name: "Variáveis" })).toBeChecked();
   await expect(page.locator(".mo-cabecalho__acoes").getByRole("button", { name: /Novo item em / })).toBeVisible();
   await expect(page.locator('input[type="date"]')).toHaveCount(0);
   await expect(page.locator(".mo-fab")).toHaveCount(0);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
-  await expect(grupo.getByRole("button", { name: "Fixas" })).toBeVisible();
-  await grupo.getByRole("button", { name: "Fixas" }).focus();
-  await expect(grupo.getByRole("button", { name: "Fixas" })).toBeFocused();
+  await expect(grupo.getByRole("radio", { name: "Variáveis" })).toBeChecked();
+  await grupo.getByRole("radio", { name: "Variáveis" }).focus();
+  await expect(grupo.getByRole("radio", { name: "Variáveis" })).toBeFocused();
 
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 });

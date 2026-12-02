@@ -1,4 +1,4 @@
-import { brandYellow, camadas, darkColors, elevation, formulario, grafico, grid, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
+import { brandYellow, camadas, controle, darkColors, elevation, formulario, grafico, grid, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
 
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -66,6 +66,7 @@ export function buildCss(): string {
     `  --formulario-puxador-largura: ${formulario.puxadorLargura}px;`,
     `  --formulario-puxador-altura: ${formulario.puxadorAltura}px;`,
   ].join('\n');
+  const controleVars = Object.entries(controle).map(([k, v]) => `  --controle-${kebab(k)}: ${v}px;`).join('\n');
   const graficoVars = [
     `  --grafico-altura: ${grafico.altura}px;`,
     `  --grafico-barra-largura: ${grafico.barraLargura}px;`,
@@ -86,6 +87,7 @@ ${estados}
 ${gradeVars}
 ${camadaVars}
 ${formularioVars}
+${controleVars}
 ${graficoVars}
 }
 

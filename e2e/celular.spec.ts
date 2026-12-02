@@ -380,7 +380,7 @@ for (const width of [390, 719]) {
 
         // Falha forçada: o grupo some do banco com a pergunta aberta. Ela fica, com a escolha.
         await abrir();
-        await corrigir.getByLabel("Esta e as próximas").check();
+        await corrigir.getByText("Esta e as próximas").click();
         await apagarLancamentos(page, MES, descricao);
         await botao(corrigir, "Salvar").click();
         await expect(corrigir.getByRole("alert")).toHaveText("Não foi possível salvar. Os campos continuam preenchidos.");
@@ -394,7 +394,7 @@ for (const width of [390, 719]) {
         await dialogo(page, "Editar lançamento").getByLabel("Valor (R$)").fill("120,00");
         await botao(dialogo(page, "Editar lançamento"), "Salvar").click();
         const corrigir = dialogo(page, "Corrigir parcelamento");
-        await corrigir.getByLabel("Esta e as próximas").check();
+        await corrigir.getByText("Esta e as próximas").click();
         await botao(corrigir, "Salvar").click();
         await expect(page.getByRole("dialog")).toHaveCount(0);
         await expect(page.getByText("Lançamento salvo.")).toBeVisible();

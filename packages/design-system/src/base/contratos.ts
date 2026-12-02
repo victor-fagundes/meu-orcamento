@@ -82,6 +82,17 @@ export interface ChipsProps<T extends string> {
   readonly onSelecionar: (valor: T) => void;
 }
 
+/** Opção única em faixas (063, R1). Sem opção marcada até a pessoa escolher. */
+export interface OpcaoUnicaProps<T extends string> {
+  /** Nome do grupo de rádio (atributo name). */
+  readonly nome: string;
+  /** Nome do grupo, lido por leitores de tela. */
+  readonly rotuloGrupo: string;
+  readonly opcoes: ReadonlyArray<OpcaoChip<T>>;
+  readonly selecionado: T | null;
+  readonly onSelecionar: (valor: T) => void;
+}
+
 export interface CheckboxProps {
   readonly id: string;
   readonly rotulo: string;

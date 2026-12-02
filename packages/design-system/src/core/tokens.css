@@ -89,6 +89,15 @@
   --formulario-folha-altura: 0.9;
   --formulario-puxador-largura: 32px;
   --formulario-puxador-altura: 4px;
+  --controle-altura: 48px;
+  --controle-opcao-altura: 56px;
+  --controle-marcador: 20px;
+  --controle-switch-largura: 52px;
+  --controle-switch-altura: 32px;
+  --controle-switch-bolinha: 20px;
+  --controle-checkbox: 20px;
+  --controle-avatar: 40px;
+  --controle-indicador: 18px;
   --grafico-altura: 130px;
   --grafico-barra-largura: 80px;
 }

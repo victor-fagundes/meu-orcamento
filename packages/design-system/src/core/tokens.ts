@@ -121,6 +121,21 @@ export const formulario = {
   puxadorAltura: 4,
 } as const;
 
+/** Controles: alturas e medidas fixas (063, D-14). */
+export const controle = {
+  /** Campo, botão, chip e seletor: 48 px (D-14). */
+  altura: 48,
+  /** Faixa da opção única (063, R1). */
+  opcaoAltura: 56,
+  marcador: 20,
+  switchLargura: 52,
+  switchAltura: 32,
+  switchBolinha: 20,
+  checkbox: 20,
+  avatar: 40,
+  indicador: 18,
+} as const;
+
 /** Gráfico de semanas do Resumo (062, web-resumo-dados). */
 export const grafico = {
   altura: 130,

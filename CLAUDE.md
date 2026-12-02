@@ -43,6 +43,7 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 
 ## Comandos
 `npm test` · `npx tsc --noEmit` · `npm run lint` · `npm run test:e2e` (rodada completa de navegador, com os testes de data controlada e de sessão; feche o site local antes). Cada rodada guarda o registro completo em `registros-de-testes/` (fora do git): leia lá o nome da falha.
+Capturas de todas as telas (390 e 1280 px, claro e escuro; feche o site local antes): `CAPTURAS=antes npx playwright test -c tests/visual/telas.config.ts`, depois o mesmo com `CAPTURAS=depois`, e `node tests/visual/comparar.mjs antes depois` lista as que mudaram; `node tests/visual/lado-a-lado.mjs <antes.png> <depois.png> <saida.png>` junta duas para olhar. Tire antes e depois no mesmo dia (as telas mostram dias do mês). Imagens em `tests/visual/out/telas/` (fora do git).
 
 ## Economia de contexto
 - Busca ampla: use subagente (Explore) e traga só a conclusão.
