@@ -111,13 +111,13 @@ for (const width of [390, 1280]) {
       await gravarPlano(page, aluguel.id, 2027, so(1, 45000));
       await abrir(page, `/app/orcamento?mes=2026-12&tipo=${aluguel.tipo}&aberta=${encodeURIComponent(aluguel.grupo)}`);
       const doItem = conteudo(page).locator(".mo-linha-item", { hasText: "Aluguel" }).first();
-      await expect(doItem).toContainText("400,00");
+      await expect(doItem).toContainText("R$ 400");
       await seta(page, "Próximo mês").click();
       await expect(titulo(page)).toHaveText("Orçamento · janeiro de 2027");
-      await expect(doItem).toContainText("450,00");
+      await expect(doItem).toContainText("R$ 450");
       await seta(page, "Mês anterior").click();
       await expect(titulo(page)).toHaveText("Orçamento · dezembro de 2026");
-      await expect(doItem).toContainText("400,00");
+      await expect(doItem).toContainText("R$ 400");
       expect(await planoDoAno(page, aluguel.id, 2026)).toEqual(so(12, 40000));
       expect(await planoDoAno(page, aluguel.id, 2027)).toEqual(so(1, 45000));
     });

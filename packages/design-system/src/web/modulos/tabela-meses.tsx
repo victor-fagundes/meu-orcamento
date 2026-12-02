@@ -15,13 +15,19 @@ export function TabelaMeses({ linhas, mesAtivo, legenda, ocultado = false }: Tab
   return (
     <div className="mo-tabela-meses-wrapper">
       <table className="mo-tabela-meses">
-        <caption>{legenda}</caption>
+        <caption className="mo-sr">{legenda}</caption>
         <thead>
           <tr>
             <th scope="col">Categoria · item</th>
             {MESES.map((mes, indice) => (
               <th key={mes} scope="col" className={indice === mesAtivo ? 'mo-tabela-meses__ativo' : undefined}>
-                {indice === mesAtivo ? `${mes} mês atual` : mes}
+                {indice === mesAtivo ? (
+                  <>
+                    {mes}
+                    <span className="mo-tabela-meses__ponto" aria-hidden="true" />
+                    <span className="mo-sr"> mês atual</span>
+                  </>
+                ) : mes}
               </th>
             ))}
             <th scope="col">Total</th>
@@ -33,10 +39,12 @@ export function TabelaMeses({ linhas, mesAtivo, legenda, ocultado = false }: Tab
               <th scope="row">{linha.rotulo}</th>
               {linha.valoresPorMes.map((valor, indice) => (
                 <td key={indice} className={indice === mesAtivo ? 'mo-tabela-meses__ativo' : undefined}>
-                  {textoCelulaAno(valor, ocultado)}
+                  {textoCelulaAno(valor, ocultado, linha.comRegistro?.[indice])}
                 </td>
               ))}
-              <td>{textoCelulaAno(totalDaLinha(linha.valoresPorMes), ocultado)}</td>
+              <td className="mo-tabela-meses__total">
+                {textoCelulaAno(totalDaLinha(linha.valoresPorMes), ocultado, linha.comRegistro ? linha.comRegistro.some(Boolean) : undefined)}
+              </td>
             </tr>
           ))}
         </tbody>

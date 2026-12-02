@@ -25,6 +25,8 @@ export type LinhaGrade = {
   nivel: NivelLinhaAno;
   rotulo: string;
   valores: number[];
+  /** Só no Realizado: mês com algum lançamento, mesmo que a soma dê zero (063, R13). */
+  comLancamento?: boolean[];
 };
 
 export type GradeAno = {
@@ -79,6 +81,28 @@ function indiceMesAtual(ano: string, hoje: string): number | null {
   return mes;
 }
 
+function falsos(): boolean[] {
+  return Array<boolean>(12).fill(false);
+}
+
+function algum(linhas: (boolean[] | undefined)[]): boolean[] {
+  const out = falsos();
+  for (const linha of linhas) {
+    for (let i = 0; i < 12; i++) out[i] = (out[i] ?? false) || (linha?.[i] ?? false);
+  }
+  return out;
+}
+
+function mesesComLancamento(item: ItemGrade, lancamentos: LancGrade[], ano: string): boolean[] {
+  const meses = falsos();
+  for (const lancamento of lancamentos) {
+    if (lancamento.itemId !== item.id) continue;
+    const mes = mesDaCompetencia(lancamento.competencia, ano);
+    if (mes !== null) meses[mes] = true;
+  }
+  return meses;
+}
+
 function realizadoDoItem(item: ItemGrade, lancamentos: LancGrade[], ano: string): number[] {
   const valores = zeros();
   for (const lancamento of lancamentos) {
@@ -113,42 +137,57 @@ function linhasDoModo(
     const doTipo = itens.filter((item) => item.tipo === tipo.tipo && visivel(item, lancamentos, ano, modo));
     const grupos = [...new Set(doTipo.map((item) => item.grupo))].sort(porNome);
     const blocos: LinhaGrade[] = [];
-    const valoresCategorias: number[][] = [];
+    const categorias: LinhaGrade[] = [];
     for (const grupo of grupos) {
       const doGrupo = doTipo
         .filter((item) => item.grupo === grupo)
         .sort((a, b) => porNome(a.nome, b.nome));
       if (doGrupo.length === 0) continue;
-      const itensLinhas: LinhaGrade[] = doGrupo.map((item) => ({
-        id: `item:${item.id}`,
-        nivel: "item",
-        rotulo: item.nome,
-        valores: modo === "realizado" ? realizadoDoItem(item, lancamentos, ano) : plano12(item.plano),
-      }));
-      const valores = somar(itensLinhas.map((linha) => linha.valores));
-      blocos.push({ id: `cat:${tipo.tipo}:${grupo}`, nivel: "categoria", rotulo: grupo, valores });
-      blocos.push(...itensLinhas);
-      valoresCategorias.push(valores);
+      const itensLinhas: LinhaGrade[] = doGrupo.map((item) =>
+        modo === "realizado"
+          ? {
+              id: `item:${item.id}`,
+              nivel: "item",
+              rotulo: item.nome,
+              valores: realizadoDoItem(item, lancamentos, ano),
+              comLancamento: mesesComLancamento(item, lancamentos, ano),
+            }
+          : { id: `item:${item.id}`, nivel: "item", rotulo: item.nome, valores: plano12(item.plano) },
+      );
+      const categoria: LinhaGrade = {
+        id: `cat:${tipo.tipo}:${grupo}`,
+        nivel: "categoria",
+        rotulo: grupo,
+        valores: somar(itensLinhas.map((linha) => linha.valores)),
+      };
+      if (modo === "realizado") categoria.comLancamento = algum(itensLinhas.map((linha) => linha.comLancamento));
+      blocos.push(categoria, ...itensLinhas);
+      categorias.push(categoria);
     }
     if (blocos.length === 0) continue;
-    linhas.push({
+    const linhaTipo: LinhaGrade = {
       id: `tipo:${tipo.tipo}`,
       nivel: "tipo",
       rotulo: tipo.rotulo,
-      valores: somar(valoresCategorias),
-    });
-    linhas.push(...blocos);
+      valores: somar(categorias.map((linha) => linha.valores)),
+    };
+    if (modo === "realizado") linhaTipo.comLancamento = algum(categorias.map((linha) => linha.comLancamento));
+    linhas.push(linhaTipo, ...blocos);
   }
 
   const porTipo = (tipo: TipoAno) => linhas.find((linha) => linha.id === `tipo:${tipo}`)?.valores ?? zeros();
   const despesas = somar([porTipo("F"), porTipo("V"), porTipo("E")]);
   const receitas = porTipo("R");
-  linhas.push({
+  const sobra: LinhaGrade = {
     id: "sobra",
     nivel: "sobra",
     rotulo: ROTULO_SOBRA,
     valores: receitas.map((valor, indice) => valor - (despesas[indice] ?? 0)),
-  });
+  };
+  if (modo === "realizado") {
+    sobra.comLancamento = algum(linhas.filter((linha) => linha.nivel === "tipo").map((linha) => linha.comLancamento));
+  }
+  linhas.push(sobra);
   return linhas;
 }
 

@@ -149,3 +149,38 @@ function meses(indice: number, centavos: number): number[] {
   plano[indice] = centavos;
   return plano;
 }
+
+describe("063 (R13): no Realizado, traço só no mês sem lançamento", () => {
+  const itens = [
+    item({ id: "m", tipo: "V", grupo: "Alimentação", nome: "Mercado", plano: Array<number>(12).fill(0) }),
+    item({ id: "c", tipo: "V", grupo: "Alimentação", nome: "Feira" }),
+    item({ id: "s", tipo: "R", grupo: "Renda", nome: "Salário" }),
+  ];
+  // Compra de 5000 e estorno de 5000 em abril: tem lançamento, soma zero.
+  const lancamentos: LancGrade[] = [
+    { itemId: "m", competencia: "2026-04", valorCentavos: 5000 },
+    { itemId: "m", competencia: "2026-04", valorCentavos: -5000 },
+  ];
+  const resultado = grade(itens, lancamentos);
+  const linha = (id: string) => resultado.realizado.find((l) => l.id === id);
+
+  it("item: abril com lançamento conta como registro, março não", () => {
+    expect(linha("item:m")?.valores[3]).toBe(0);
+    expect(linha("item:m")?.comLancamento?.[3]).toBe(true);
+    expect(linha("item:m")?.comLancamento?.[2]).toBe(false);
+    expect(linha("item:c")?.comLancamento?.every((v) => v === false)).toBe(true);
+  });
+
+  it("somas: categoria, tipo e sobra têm registro se algum item da linha tem", () => {
+    expect(linha("cat:V:Alimentação")?.comLancamento?.[3]).toBe(true);
+    expect(linha("cat:V:Alimentação")?.comLancamento?.[2]).toBe(false);
+    expect(linha("tipo:V")?.comLancamento?.[3]).toBe(true);
+    expect(linha("tipo:R")?.comLancamento?.[3]).toBe(false);
+    expect(linha("sobra")?.comLancamento?.[3]).toBe(true);
+    expect(linha("sobra")?.comLancamento?.[2]).toBe(false);
+  });
+
+  it("o Planejado não marca registro: continua a regra da 046", () => {
+    expect(resultado.planejado.every((l) => l.comLancamento === undefined)).toBe(true);
+  });
+});

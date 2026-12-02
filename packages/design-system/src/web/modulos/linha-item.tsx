@@ -1,6 +1,6 @@
 'use client'
 import type { LinhaItemProps } from '../../base/contratos.ts';
-import { estadoConsumo, formatarBRL } from '../../core/formatters.ts';
+import { estadoConsumo, formatarBRLGrupo } from '../../core/formatters.ts';
 import { fraseDoEstado } from '../../modulos/logica.ts';
 
 const corDoEstado: Record<ReturnType<typeof estadoConsumo>, string> = {
@@ -12,7 +12,7 @@ const corDoEstado: Record<ReturnType<typeof estadoConsumo>, string> = {
 };
 
 function cifra(centavos: number, ocultado: boolean): string {
-  return ocultado ? 'R$ •••••' : formatarBRL(centavos);
+  return ocultado ? 'R$ •••••' : formatarBRLGrupo(centavos);
 }
 
 export function LinhaItem({ nome, realizadoCentavos, planejadoCentavos, onAbrir, limiteAtencao = 80, ocultado = false }: LinhaItemProps) {

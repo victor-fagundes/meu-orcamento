@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Botao, LinhaAjuste } from "@meu-orcamento/design-system";
+import { Botao, Cartao, LinhaAjuste } from "@meu-orcamento/design-system";
 import type { IconName } from "@meu-orcamento/design-system";
 import { DialogoSair } from "@/components/dialogo-sair";
 
@@ -117,7 +117,7 @@ export function AjustesMoldura({ children }: { children: React.ReactNode }) {
             Voltar
           </Botao>
         </div>
-        {children}
+        <Cartao rotulo="Ajustes"><>{children}</></Cartao>
       </div>
       <DialogoSair aberto={sair} onCancelar={() => setSair(false)} />
     </div>

@@ -6,6 +6,7 @@ import {
   Banner,
   Botao,
   CampoMoeda,
+  Cartao,
   CartaoVazio,
   SeletorSegmentado,
   Dialogo,
@@ -316,7 +317,8 @@ export function OrcamentoTela({
               }}
             />
           ) : (
-            categorias.map((categoria) => {
+            <Cartao rotulo={ROTULO_TIPO[tipo]}>
+            {categorias.map((categoria) => {
               const limite = limites.globalPct;
               return (
                 <GrupoComMedidor
@@ -364,7 +366,8 @@ export function OrcamentoTela({
                   })}
                 </GrupoComMedidor>
               );
-            })
+            })}
+            </Cartao>
           )}
         </div>
         <FormularioContainer

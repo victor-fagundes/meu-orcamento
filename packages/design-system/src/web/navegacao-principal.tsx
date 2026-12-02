@@ -2,7 +2,7 @@
 import type { NavegacaoPrincipalProps } from '../base/contratos.ts';
 import { iconPaths } from '../core/icons-paths.ts';
 
-/** Barra lateral de 240 px no desktop. Ajustes continua ativa nas subtelas (MODULOS.md, módulo 15). */
+/** Barra lateral de 240 px no desktop, só com texto (063, R16); a barra inferior do celular mantém o ícone. Ajustes continua ativa nas subtelas (MODULOS.md, módulo 15). */
 export function NavegacaoPrincipal({ abas, ativa, onNavegar }: NavegacaoPrincipalProps) {
   return (
     <nav aria-label="Principal" className="mo-nav">

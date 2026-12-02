@@ -7,7 +7,7 @@ export function Tabela({ caption, colunas, linhas, selecionadaId, onSelecionar }
   return (
     <div className="mo-tabela-rolagem">
       <table className="mo-tabela">
-        <caption>{caption}</caption>
+        <caption className="mo-sr">{caption}</caption>
         <thead>
           <tr>
             {colunas.map((coluna) => (

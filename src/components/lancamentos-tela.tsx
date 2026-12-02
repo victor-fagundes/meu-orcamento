@@ -7,6 +7,7 @@ import {
   CampoBusca,
   CampoData,
   CampoMoeda,
+  Cartao,
   CartaoVazio,
   Dialogo,
   FormularioContainer,
@@ -587,6 +588,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
       )}
 
       <div id="tabela-lancamentos" className="mo-lancamentos__resultado">
+        {vazio === "mes" ? null : (
+        <Cartao rotulo="Lançamentos">
         {visiveis.length > 0 ? (
           <Tabela
             caption={`Lançamentos de ${textoMesAno(competencia)}`}
@@ -619,6 +622,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
           />
         ) : null}
         {vazio === "filtro" ? <p>Nenhum lançamento com esses filtros.</p> : null}
+        </Cartao>
+        )}
       </div>
 
       <FormularioContainer

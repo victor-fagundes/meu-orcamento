@@ -1,6 +1,6 @@
 # 063 · Demais componentes do design system (lote 3 da correção visual)
 
-Status: ready (PM, 2026-12-01) · Conferida, com 4 ajustes · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-26) · Depende de: 051, 053, 062 · Origem: auditoria visual (2.2, G15 a G34), D-14, D-23, GAP-034, GAP-035
+Status: implemented (2026-12-02) · Ready: PM, 2026-12-01 · Conferida, com 4 ajustes · Criada: 2026-12-01 · Perguntas respondidas: PM, 2026-12-01 (D-26) · Depende de: 051, 053, 062 · Origem: auditoria visual (2.2, G15 a G34), D-14, D-23, GAP-034, GAP-035
 
 ## Objetivo
 Corrigir as peças do design system web que destoam da identidade e criar as que faltam (opção única e cartão), para as telas herdarem a correção.
@@ -39,24 +39,24 @@ Corrigir as peças do design system web que destoam da identidade e criar as que
 ## Critérios de aceite
 Claro e escuro, em 390, 720, 960 e 1280 px. Estilo novo só com tokens. Teste de componente antes do código.
 - [x] **CA1.** Corrigir e Excluir parcelamento: nada marcado, confirmar bloqueado, setas escolhem, leitor anuncia "1 de 2". Gravação igual à de hoje (R1).
-- [ ] **CA2.** Subpáginas de Ajustes, lista de Lançamentos (e vazios) e Orçamento dentro de cartões de raio 16 (R2).
+- [x] **CA2.** Subpáginas de Ajustes, lista de Lançamentos (e vazios) e Orçamento dentro de cartões de raio 16 (R2).
 - [x] **CA3.** Os 4 tipos do Orçamento em 4 colunas iguais de 48 px, em 390 e 1280; filtros do Resumo com aparência de chip de filtro e o mesmo resultado de hoje para cada escolha (R3).
 - [x] **CA4.** Novo item, Registrar, Nova categoria e Adicionar cartão: campos de 48 px, 16 px entre eles; rodapé logo abaixo; parcelado em 12, preso à base e visível (R4).
 - [x] **CA5.** Interruptores de Parcelar e "Aplicar também aos próximos meses" se distinguem em escala de cinza (R5).
 - [x] **CA6.** Salvar carregando não parece desativado e o segundo clique não grava em dobro. Texto de 40 caracteres em 390 px não sai do botão (R6).
 - [x] **CA7.** "1800" vira "1.800,00" e grava 180000; "1.800,50" grava 180050. Busca vazia sem ×; o × limpa e devolve o foco (R7).
-- [ ] **CA8.** Saldo de R$ 123.456,78 em 390 e 960 px sem "R$" separado do número (R8).
-- [ ] **CA9.** Plano 210000 mostra "R$ 2.100"; 210050, "R$ 2.100,50"; ocultos continuam "R$ •••••" (R9).
+- [x] **CA8.** Saldo de R$ 123.456,78 em 390 e 960 px sem "R$" separado do número (R8).
+- [x] **CA9.** Plano 210000 mostra "R$ 2.100"; 210050, "R$ 2.100,50"; ocultos continuam "R$ •••••" (R9).
 - [x] **CA10.** O olho do Resumo mede 20 px (R10).
-- [ ] **CA11.** Hover muda o fundo das linhas clicáveis no computador (R11).
-- [ ] **CA12.** Tabela de Lançamentos no cartão, cabeçalho de 14 px, legenda só no leitor (R12).
-- [ ] **CA13.** Ano em novembro: coluna destacada com o ponto, sem o texto visível e anunciada como "mês atual"; Total em negrito. Realizado: item sem lançamento em março mostra "—"; com compra de 5000 e estorno de 5000, "0". Planejado: mês com plano zero mostra "—" (R13).
-- [ ] **CA14.** Frase do saldo em 14 px secundário; em 390, sem cartão (R14).
-- [ ] **CA15.** Em 390, título em uma linha e "‹ dez 2026 ›" centralizado; em 720, na linha do título; setas da 053 funcionando (R15).
-- [ ] **CA16.** Navegação lateral sem ícones; página atual marcada e anunciada (R16).
-- [ ] **CA17.** Menu de Ajustes em 1280×800 sem rolar a página (R17).
-- [ ] **CA18.** Em 1280, Alertas abre em popover de 360 px junto ao sino; com 12 alertas, rola dentro; Esc devolve o foco (R18).
-- [ ] **CA19.** Demais telas mudam só pelos componentes; nada passa da largura em 360 e 390 px.
+- [x] **CA11.** Hover muda o fundo das linhas clicáveis no computador (R11).
+- [x] **CA12.** Tabela de Lançamentos no cartão, cabeçalho de 14 px, legenda só no leitor (R12).
+- [x] **CA13.** Ano em novembro: coluna destacada com o ponto, sem o texto visível e anunciada como "mês atual"; Total em negrito. Realizado: item sem lançamento em março mostra "—"; com compra de 5000 e estorno de 5000, "0". Planejado: mês com plano zero mostra "—" (R13).
+- [x] **CA14.** Frase do saldo em 14 px secundário; em 390, sem cartão (R14).
+- [x] **CA15.** Em 390, título em uma linha e "‹ dez 2026 ›" centralizado; em 720, na linha do título; setas da 053 funcionando (R15).
+- [x] **CA16.** Navegação lateral sem ícones; página atual marcada e anunciada (R16).
+- [x] **CA17.** Menu de Ajustes em 1280×800 sem rolar a página (R17).
+- [x] **CA18.** Em 1280, Alertas abre em popover de 360 px junto ao sino; com 12 alertas, rola dentro; Esc devolve o foco (R18).
+- [x] **CA19.** Demais telas mudam só pelos componentes; nada passa da largura em 360 e 390 px.
 
 ## Telas
 - Artboards em `telas-web/`: `web-lanc-` (`editar-escopo`, `excluir-escopo`, `registrar`, `lista`), `web-orc-` (`dados`, `novo-item`), `web-resumo-` (`dados`, `filtro`), `web-ano-dados`, `web-ajustes-*`, `web-categorias`; canvas do design system.

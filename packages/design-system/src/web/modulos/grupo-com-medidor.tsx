@@ -1,11 +1,11 @@
 'use client'
 import type { GrupoComMedidorProps } from '../../base/contratos.ts';
-import { estadoConsumo, formatarBRL, calcularPercentual } from '../../core/formatters.ts';
+import { estadoConsumo, formatarBRLGrupo, calcularPercentual } from '../../core/formatters.ts';
 import { fraseDoEstado } from '../../modulos/logica.ts';
 import { Medidor } from '../medidor.tsx';
 
 function cifra(centavos: number, ocultado: boolean): string {
-  return ocultado ? 'R$ •••••' : formatarBRL(centavos);
+  return ocultado ? 'R$ •••••' : formatarBRLGrupo(centavos);
 }
 
 export function GrupoComMedidor({ rotulo, realizadoCentavos, planejadoCentavos, aberto, onAlternar, children, limiteAtencao = 80, ocultado = false }: GrupoComMedidorProps) {

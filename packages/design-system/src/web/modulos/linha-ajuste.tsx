@@ -10,7 +10,6 @@ export function LinhaAjuste({ icone, rotulo, apoio, onAbrir, destrutivo = false,
         <span className="mo-linha-ajuste__rotulo">{rotulo}</span>
         {apoio ? <span className="mo-linha-ajuste__apoio">{apoio}</span> : null}
       </span>
-      <span aria-hidden="true" className="mo-linha-ajuste__seta">›</span>
     </button>
   );
 }

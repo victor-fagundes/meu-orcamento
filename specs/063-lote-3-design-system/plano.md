@@ -48,15 +48,15 @@ DS: vitest + Testing Library (`packages/design-system/tests/web/`); domínio: `t
 - [x] T7 Tipos, testes, capturas para o PM.
 
 **PR 2 · Cartão, tabelas e telas**
-- T8 Testes de CA2, CA8, CA9, CA11 a CA19 e o de domínio do Ano (falhando).
-- T9 Cartao e uso em Ajustes, Lançamentos e Orçamento (R2).
-- T10 Valor sem quebra (R8) e centavos nos grupos (R9).
-- T11 Hover e pressionado (R11); Tabela (R12).
-- T12 `ano-grade` com `comLancamento` e TabelaMeses (R13).
-- T13 BlocoSaldo (R14) e CabecalhoTela (R15).
-- T14 Navegação lateral (R16) e LinhaAjuste (R17).
-- T15 Painel como popover (R18).
-- T16 Tipos, testes, rodada e2e, capturas para o PM.
+- [x] T8 Testes de CA2, CA8, CA9, CA11 a CA19 e o de domínio do Ano (falhando).
+- [x] T9 Cartao e uso em Ajustes, Lançamentos e Orçamento (R2).
+- [x] T10 Valor sem quebra (R8) e centavos nos grupos (R9).
+- [x] T11 Hover e pressionado (R11); Tabela (R12).
+- [x] T12 `ano-grade` com `comLancamento` e TabelaMeses (R13).
+- [x] T13 BlocoSaldo (R14) e CabecalhoTela (R15).
+- [x] T14 Navegação lateral (R16) e LinhaAjuste (R17).
+- [x] T15 Painel como popover (R18).
+- [x] T16 Tipos, testes, rodada e2e, capturas para o PM.
 
 ## Riscos
 - e2e antigos que procuram rádios nativos, "mês atual" visível, ícones da lateral ou centavos nos grupos (042, 044, 046) precisam ser atualizados junto.

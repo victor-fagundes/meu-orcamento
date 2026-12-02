@@ -17,6 +17,7 @@ function paraTabela(linhas: LinhaGrade[]) {
     nivel: linha.nivel,
     rotulo: linha.rotulo,
     valoresPorMes: linha.valores,
+    comRegistro: linha.comLancamento,
   }));
 }
 
