@@ -47,6 +47,7 @@ Origem: auditoria visual de nov/2026, seção 5, "Lote 5" (G4, G8, G21, G37, CO1
   - 404: o "404" de 72 px do artboard vai a 56 px (escala, D-14).
   - Erro geral: a frase do `web-resumo-erro` sem "o resumo", em página própria com a marca.
   - Setas, sino e olho ficaram com 48 px também no desenho (não só na área de toque).
+  - Cabeçalho da categoria no Orçamento: altura visual do artboard, com área de toque de 48 px invisível (PM, 2 dez).
 
 ## Fora de escopo
 - Lote 6: foco do botão flutuante (nasce na spec de navegação comum, D-28); "carregando" do seletor de ano (AN5, só o alvo entra aqui); campos feitos à mão do Novo item (Orç N1); troca de tema em Conta (GAP-051); contorno em painéis no escuro (GAP-052).

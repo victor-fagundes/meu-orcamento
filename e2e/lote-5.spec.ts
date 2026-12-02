@@ -35,10 +35,23 @@ const estilo = (alvo: Locator, prop: string) => alvo.evaluate((el, p) => getComp
 
 /** Mede a caixa e confere o anel de foco depois de chegar pelo teclado. */
 async function alvoAcessivel(page: Page, alvo: Locator, nome: string): Promise<void> {
-  const caixa = await alvo.boundingBox();
-  expect(caixa, nome).not.toBeNull();
-  expect(caixa?.width ?? 0, `${nome}: largura`).toBeGreaterThanOrEqual(48);
-  expect(caixa?.height ?? 0, `${nome}: altura`).toBeGreaterThanOrEqual(48);
+  // Área de toque: o que responde a um toque a 24 px do centro, também quando o desenho é menor (065, R2).
+  await alvo.scrollIntoViewIfNeeded();
+  const area = await alvo.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const acerta = (x: number, y: number) => {
+      const achado = document.elementFromPoint(x, y);
+      return achado !== null && (achado === el || el.contains(achado));
+    };
+    return {
+      altura: acerta(cx, cy - 23.5) && acerta(cx, cy + 23.5),
+      largura: acerta(cx - 23.5, cy) && acerta(cx + 23.5, cy),
+    };
+  });
+  expect(area.largura, `${nome}: largura de toque`).toBe(true);
+  expect(area.altura, `${nome}: altura de toque`).toBe(true);
   await page.keyboard.press("Shift");
   await alvo.focus();
   const anel = await alvo.evaluate((el) => {

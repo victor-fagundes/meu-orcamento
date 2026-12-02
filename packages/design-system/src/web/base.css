@@ -220,7 +220,9 @@ button.mo-total:focus-visible { outline: var(--state-focus-width) solid var(--md
 .mo-total__apoio { font-size: var(--type-caption-size); color: var(--md-text-muted); }
 
 .mo-grupo { background: var(--md-card); border-radius: var(--radius-cartao); padding: var(--space-4); box-shadow: var(--elevation-1); display: flex; flex-direction: column; gap: var(--space-2); font-family: var(--font-family); }
-.mo-grupo__cabecalho { min-height: var(--controle-alvo); display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); width: 100%; border: 0; background: transparent; padding: 0; color: var(--md-text); font: inherit; text-align: left; cursor: pointer; }
+.mo-grupo__cabecalho { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); width: 100%; border: 0; background: transparent; padding: 0; color: var(--md-text); font: inherit; text-align: left; cursor: pointer; }
+/* Compacto: altura visual do artboard, área de toque de 48 px invisível (065, PM). */
+.mo-grupo__cabecalho::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--controle-alvo); transform: translateY(-50%); }
 .mo-grupo__cabecalho:focus-visible { outline: var(--state-focus-width) solid var(--md-action); outline-offset: var(--state-focus-offset); }
 .mo-grupo__nome { font-weight: var(--type-weight-bold); }
 .mo-grupo__valores { font-weight: var(--type-weight-bold); font-variant-numeric: tabular-nums; }
