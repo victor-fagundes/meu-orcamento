@@ -24,6 +24,8 @@
   --md-snackbar: #2F3033;
   --md-snackbar-text: #F1F0F4;
   --md-snackbar-action: #ADC6FF;
+  --md-info-bg: #D7E3FF;
+  --md-info-text: #001B3F;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -36,6 +38,7 @@
   --radius-lg: 14px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
+  --radius-cartao: 16px;
   --radius-sheet: 28px;
   --radius-full: 999px;
   --elevation-0: none;
@@ -56,6 +59,13 @@
   --type-label-line: 20px;
   --type-caption-size: 12px;
   --type-caption-line: 16px;
+  --type-weight-regular: 400;
+  --type-weight-medium: 500;
+  --type-weight-bold: 700;
+  --type-weight-extrabold: 800;
+  --type-tracking-titulo: -0.02em;
+  --type-tracking-display: -0.04em;
+  --type-tracking-sobretitulo: 0.04em;
   --motion-fast: 150ms;
   --motion-base: 200ms;
   --motion-slow: 300ms;
@@ -99,8 +109,18 @@
   --controle-checkbox: 20px;
   --controle-avatar: 40px;
   --controle-indicador: 18px;
+  --controle-fab-altura: 56px;
+  --controle-linha-ajuste-altura: 56px;
+  --controle-medidor-altura: 8px;
+  --controle-selo-padding: 2px;
   --grafico-altura: 228px;
   --grafico-barra-largura: 140px;
+  --borda-linha: 1px;
+  --borda-contorno: 1.5px;
+  --contorno-flutuante: none;
+  --dialogo-largura: 440px;
+  --filtro-largura: 240px;
+  --texto-vazio-largura: 420px;
 }
 
 :root[data-theme="dark"] {
@@ -125,6 +145,13 @@
   --md-snackbar: #E2E2E9;
   --md-snackbar-text: #2F3033;
   --md-snackbar-action: #0058BE;
+  --md-info-bg: #00458F;
+  --md-info-text: #D8E2FF;
+  --md-scrim: rgba(0, 0, 0, 0.6);
+  --elevation-1: none;
+  --elevation-2: none;
+  --elevation-fab: none;
+  --contorno-flutuante: var(--borda-linha) solid var(--md-line);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -150,6 +177,13 @@
   --md-snackbar: #E2E2E9;
   --md-snackbar-text: #2F3033;
   --md-snackbar-action: #0058BE;
+  --md-info-bg: #00458F;
+  --md-info-text: #D8E2FF;
+    --md-scrim: rgba(0, 0, 0, 0.6);
+    --elevation-1: none;
+    --elevation-2: none;
+    --elevation-fab: none;
+    --contorno-flutuante: var(--borda-linha) solid var(--md-line);
   }
 }
 

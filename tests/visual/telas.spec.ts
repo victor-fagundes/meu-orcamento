@@ -12,6 +12,7 @@ test.describe.configure({ mode: "default", timeout: 1_200_000 });
 const pasta = path.resolve("tests/visual/out/telas", process.env.CAPTURAS ?? "atual");
 const LARGURAS = [390, 1280] as const;
 const TEMAS = ["light", "dark"] as const;
+const LARGAS = ["resumo", "orcamento", "lancamentos"];
 
 const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 const MES = hoje.slice(0, 7);
@@ -143,5 +144,7 @@ for (const tema of TEMAS) {
     await page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), tema);
     await criarConta(page);
     for (const estado of ESTADOS) for (const largura of LARGURAS) await capturar(page, estado, largura, tema);
+    // Conteúdo limitado a 960 px em telas largas (064, R7).
+    for (const estado of ESTADOS.filter((e) => LARGAS.includes(e.nome))) await capturar(page, estado, 1600, tema);
   });
 }

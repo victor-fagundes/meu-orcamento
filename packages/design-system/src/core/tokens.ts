@@ -22,6 +22,9 @@ export const lightColors = {
   snackbar: '#2F3033',
   snackbarText: '#F1F0F4',
   snackbarAction: '#ADC6FF',
+  /** Banner info: hoje com os valores de seleção (064, R8). */
+  infoBg: '#D7E3FF',
+  infoText: '#001B3F',
 } as const;
 
 export const darkColors = {
@@ -46,6 +49,8 @@ export const darkColors = {
   snackbar: '#E2E2E9',
   snackbarText: '#2F3033',
   snackbarAction: '#0058BE',
+  infoBg: '#00458F',
+  infoText: '#D8E2FF',
 } as const;
 
 /** Cor da marca: não muda entre temas. */
@@ -57,7 +62,8 @@ export type ColorToken = keyof typeof lightColors;
 export const spacing = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32, 12: 48 } as const;
 
 /** Raios, em px. */
-export const radius = { sm: 8, md: 12, lg: 14, xl: 16, '2xl': 20, sheet: 28, full: 999 } as const;
+/** `cartao`: raio de todo cartão do web (D-14, 064 R2). */
+export const radius = { sm: 8, md: 12, lg: 14, xl: 16, '2xl': 20, cartao: 16, sheet: 28, full: 999 } as const;
 
 /** Escala tipográfica: tamanho e linha, em px. */
 export const typography = {
@@ -70,7 +76,15 @@ export const typography = {
   label: { size: 14, line: 20 },
   caption: { size: 12, line: 16 },
   weights: { regular: 400, medium: 500, bold: 700, extrabold: 800 },
+  /** Letter-spacing, em em (064, R9). */
+  tracking: { titulo: -0.02, display: -0.04, sobretitulo: 0.04 },
 } as const;
+
+/** Espessuras de borda, em px (064, R9). */
+export const borda = { linha: 1, contorno: 1.5 } as const;
+
+/** Larguras de componente, em px (064, R9). */
+export const larguras = { dialogo: 440, filtro: 240, textoVazio: 420 } as const;
 
 /**
  * Elevação. `css` vale para web; `native` vale para React Native
@@ -136,6 +150,12 @@ export const controle = {
   checkbox: 20,
   avatar: 40,
   indicador: 18,
+  /** FAB do design system (o web não usa FAB). */
+  fabAltura: 56,
+  /** Linha de ajuste em cartão, abaixo de 720 px. */
+  linhaAjusteAltura: 56,
+  medidorAltura: 8,
+  seloPadding: 2,
 } as const;
 
 /**
@@ -148,8 +168,8 @@ export const grafico = {
   barraLargura: 140,
 } as const;
 
-/** Fundo escurecido atrás de painel, folha e diálogo. Não muda entre temas. */
-export const scrim = 'rgba(25, 28, 32, 0.32)';
+/** Fundo escurecido atrás de painel, folha e diálogo, por tema (064, R3, D-27). */
+export const scrim = { claro: 'rgba(25, 28, 32, 0.32)', escuro: 'rgba(0, 0, 0, 0.6)' } as const;
 
 /** Grid: celular até 719 px, desktop a partir de 720 px. */
 export const grid = {

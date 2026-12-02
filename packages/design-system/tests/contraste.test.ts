@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { darkColors, lightColors, type ColorToken } from '../src/core/tokens.ts';
+import { darkColors, lightColors, scrim, type ColorToken } from '../src/core/tokens.ts';
 
 type ColorSet = Record<ColorToken, string>;
 
@@ -59,4 +59,27 @@ describe('contraste WCAG 2.2 AA · tema escuro', () => {
       expect(razao(cor, fundo)).toBeGreaterThanOrEqual(3);
     });
   }
+});
+
+/** Cor resultante de rgba(r, g, b, a) sobre um fundo #RRGGBB. */
+function compor(rgba: string, fundo: string): string {
+  const [r = 0, g = 0, b = 0, a = 1] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
+  const f = fundo.replace('#', '');
+  const canal = (c: number, i: number) => Math.round(c * a + Number.parseInt(f.slice(i, i + 2), 16) * (1 - a));
+  return `#${[canal(r, 0), canal(g, 2), canal(b, 4)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+describe('064 · fundo escurecido e "Desfazer"', () => {
+  it('CA4: no escuro, o fundo escurecido separa mais o cartão do que o valor antigo', () => {
+    const novo = compor(scrim.escuro, darkColors.surface);
+    const antigo = compor(scrim.claro, darkColors.surface);
+    expect(razao(darkColors.card, novo)).toBeGreaterThan(razao(darkColors.card, antigo));
+    expect(razao(darkColors.card, novo)).toBeGreaterThan(razao(darkColors.card, darkColors.surface));
+  });
+  it.each([
+    ['claro', lightColors],
+    ['escuro', darkColors],
+  ] as const)('CA7: "Desfazer" sobre o snackbar >= 4.5:1 no %s', (_, c) => {
+    expect(razao(c.snackbarAction, c.snackbar)).toBeGreaterThanOrEqual(4.5);
+  });
 });

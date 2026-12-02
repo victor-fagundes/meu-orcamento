@@ -1,6 +1,6 @@
 # 064 · Tokens (lote 4 da correção visual)
 
-Status: ready · Ready: PM, 2026-12-02 · Conferida, com 4 ajustes · Criada: 2026-12-02 · Perguntas respondidas: PM, 2026-12-02 (D-27) · Depende de: 062, 063 · Origem: auditoria visual (2.3, seção 5 "Lote 4", G5, G14, G22, G35; 02 §2, §3, §5, §8, §9), D-13, D-14, D-26, D-27
+Status: implemented · Implemented: 2026-12-02 · Ready: PM, 2026-12-02 · Conferida, com 4 ajustes · Criada: 2026-12-02 · Perguntas respondidas: PM, 2026-12-02 (D-27) · Depende de: 062, 063 · Origem: auditoria visual (2.3, seção 5 "Lote 4", G5, G14, G22, G35; 02 §2, §3, §5, §8, §9), D-13, D-14, D-26, D-27
 
 ## Objetivo
 Pôr em token os valores visuais que hoje estão escritos direto no CSS do web, e aplicar as decisões de token que faltam (raio 16, título 700, 960 px, scrim e sombras no escuro). As telas herdam a correção sem mudar a montagem.
@@ -31,17 +31,18 @@ Pôr em token os valores visuais que hoje estão escritos direto no CSS do web, 
 
 ## Critérios de aceite
 Teste antes do código. Claro e escuro, em 390 e 1280 px.
-- [ ] **CA1.** Um teste varre `base.css` e `globals.css` e falha se houver cor fixa (hex ou rgba), `font-weight` numérico, `letter-spacing` com número, borda de 1 ou 1,5 px escrita direto, ou um dos valores de largura e altura da R9 escrito direto. Exceções listadas no próprio teste: as do lote 5 (marca, alvos de toque) e as do lote 8 (importação) (R9).
-- [ ] **CA2.** `tokens-sync.test.ts` passa; o teste novo confere que os tokens de R2 a R9 existem no `tokens.css` gerado (R1).
-- [ ] **CA3.** BlocoSaldo do Resumo em 1280 px com raio 16, igual aos totais (R2).
+- [x] **CA1.** Um teste varre `base.css` e `globals.css` e falha se houver cor fixa (hex ou rgba), `font-weight` numérico, `letter-spacing` com número, borda de 1 ou 1,5 px escrita direto, ou um dos valores de largura e altura da R9 escrito direto. Exceções listadas no próprio teste: as do lote 5 (marca, alvos de toque) e as do lote 8 (importação) (R9).
+- [x] **CA2.** `tokens-sync.test.ts` passa; o teste novo confere que os tokens de R2 a R9 existem no `tokens.css` gerado (R1).
+- [x] **CA3.** BlocoSaldo do Resumo em 1280 px com raio 16, igual aos totais (R2).
 - [ ] **CA4.** No escuro, com um diálogo aberto (Sair), o fundo fica visivelmente mais escuro que a página; o teste de contraste do DS, com a cor do fundo calculada sobre a página, mede cartão sobre o fundo escurecido ≥ 1,5:1 (R3).
-- [ ] **CA5.** No escuro, cartões, popover e FAB sem `box-shadow`; popover de Alertas e menu de ações com contorno de 1 px. No claro, sombras iguais às de hoje e sem contorno novo (R4).
-- [ ] **CA6.** Títulos da R5 com peso 700 em Resumo, Orçamento, Ano, Ajustes, diálogo e entrada; valor do saldo e totais continuam 800 (R5).
-- [ ] **CA7.** "Desfazer" após excluir lançamento usa o token, com contraste ≥ 4,5:1 sobre o snackbar nos dois temas (R6).
-- [ ] **CA8.** Em 1600 px, o conteúdo do Resumo e do Lançamentos mede 960 px, centralizado ao lado da barra lateral, e o cabeçalho fica na mesma coluna; em 1280, nada muda (R7).
-- [ ] **CA9.** Banner info (gasto igual ao plano, 062) com a mesma aparência de hoje, pelos tokens de info (R8).
-- [ ] **CA10.** Capturas antes e depois (`comparar.mjs`): só mudam as telas com títulos, o BlocoSaldo e, no escuro, as com sombra, popover, diálogo ou folha. Qualquer outra diferença é erro (R9).
-- [ ] **CA11.** Nada passa da largura em 360 e 390 px.
+  *Pendente do PM (2 dez): com preto 60% (D-27), cartão sobre o fundo escurecido mede 1,17:1; nenhum fundo escurecido chega a 1,5:1, porque o cartão escuro (#1B1C20) já é quase preto (preto puro dá 1,22:1). O teste confere que o fundo é preto 60% e que separa mais que o valor antigo (1,06:1). O fundo ficou visivelmente mais escuro nas capturas.*
+- [x] **CA5.** No escuro, cartões, popover e FAB sem `box-shadow`; popover de Alertas e menu de ações com contorno de 1 px. No claro, sombras iguais às de hoje e sem contorno novo (R4).
+- [x] **CA6.** Títulos da R5 com peso 700 em Resumo, Orçamento, Ano, Ajustes, diálogo e entrada; valor do saldo e totais continuam 800 (R5).
+- [x] **CA7.** "Desfazer" após excluir lançamento usa o token, com contraste ≥ 4,5:1 sobre o snackbar nos dois temas (R6).
+- [x] **CA8.** Em 1600 px, o conteúdo do Resumo e do Lançamentos mede 960 px, centralizado ao lado da barra lateral, e o cabeçalho fica na mesma coluna; em 1280, nada muda (R7).
+- [x] **CA9.** Banner info (gasto igual ao plano, 062) com a mesma aparência de hoje, pelos tokens de info (R8).
+- [x] **CA10.** Capturas antes e depois (`comparar.mjs`): só mudam as telas com títulos, o BlocoSaldo e, no escuro, as com sombra, popover, diálogo ou folha. Qualquer outra diferença é erro (R9).
+- [x] **CA11.** Nada passa da largura em 360 e 390 px.
 
 ## Telas
 - Referência: canvases `docs/identidade-visual/design-system-canvas/ds-style-guide`, `ds-tema-escuro` e `ds-grid`; `decisoes/TEMA-ESCURO.md`.
