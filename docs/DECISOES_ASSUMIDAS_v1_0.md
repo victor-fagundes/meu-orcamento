@@ -256,3 +256,11 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Substitui a 042 (sem botão flutuante no site) e os botões flutuantes por tela dos artboards do app.
 
 *02/12/2026*
+
+### D-29 · Parte do Ano do lote 6: filtro de categorias
+- Filtro "Categorias ›" no Ano, pela D-12: menu a partir de 720 px e folha de baixo abaixo disso, com seleção múltipla. Filtra só categorias; itens ficam de fora por enquanto.
+- O filtro só esconde linhas: os totais de tipo e a "Sobra no ano" continuam calculados com tudo. Com filtro, aviso "Mostrando X de Y categorias" (ex.: "Mostrando 4 de 12 categorias").
+- O navegador lembra a escolha.
+- Vale para Realizado e Planejado.
+
+*02/12/2026*
