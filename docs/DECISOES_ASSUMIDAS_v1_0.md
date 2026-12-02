@@ -239,3 +239,12 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Corrigir e Excluir parcelamento continuam sem opção marcada (051).
 
 *01/12/2026*
+
+### D-27 · Lote 4 da correção visual (spec 064)
+- Título com peso 700: todos os títulos de 28 e 20 px (cabeçalho das telas, Ano, diálogo, folha, painel, cartão, entrada). Valor do saldo, totais, botões, marca e destaques da tabela continuam 800.
+- "Desfazer" na cor de ação do tema oposto, como o site já faz (#ADC6FF no claro, #0058BE no escuro). O azul de ação do claro sobre o aviso escuro teria cerca de 2:1; o canvas é que está errado.
+- Fundo escurecido no tema escuro: preto com 60%.
+- Sem sombra no escuro, o popover de Alertas e Semana e o menu de ações ganham contorno de 1 px na cor de linha.
+- Acima de 1280 px, o conteúdo de 960 px fica centralizado ao lado da barra lateral, com o cabeçalho na mesma coluna.
+
+*02/12/2026*

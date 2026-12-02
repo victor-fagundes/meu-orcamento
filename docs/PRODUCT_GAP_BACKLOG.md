@@ -111,6 +111,7 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-048 | Ano com linhas só de "—" | P2 | Lote 6. O Ano lista todos os itens do catálogo, e os sem nenhum valor no ano viram dezenas de linhas só com "—". O artboard `web-ano-dados` mostra só o que tem valor. Decidir se itens sem valor somem ou ficam recolhidos. Visto pelo PM nas capturas do lote 3 (2 dez). |
 | GAP-049 | Ano: itens em negrito, hierarquia invertida | P2 | Lote 6. No artboard `web-ano-dados`, tipo e categoria em negrito e itens em texto normal, mais recuados. No site, todo nome de linha sai em negrito (regra da 046, de 22 nov). Não veio dos lotes 2 e 3. Visto pelo PM nas capturas do lote 3 (2 dez). |
 | GAP-050 | Resumo: barra do saldo antes da frase | P3 | Lote 6. No artboard `web-resumo-dados`, a frase "Usou 87% do planejado · Faltam 13 dias" vem antes da barra; no site, a barra vem antes. Ordem do Medidor desde 22 nov; não veio dos lotes 2 e 3. Mudar só no saldo ou no Medidor inteiro (Orçamento também usa) é decisão do lote 6. Visto pelo PM nas capturas do lote 3 (2 dez). |
+| GAP-051 | Ajustes › Conta sem troca de tema | P2 | Lote 6. O resumo (047, D-13) prevê Claro, Escuro ou Sistema guardado no navegador, mas a tela não tem o controle: o site só lê `mo-tema` do navegador na abertura. Achado AJ10 da auditoria (28 nov), conferido no site local pelo Claude Code em 2 dez. |
 
 ### GAP-015 corrigido em 30 nov 2026
 
