@@ -226,3 +226,16 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - O nome repetido é corrigido também no componente do app; o MenuAcoes é corrigido, não removido.
 
 *01/12/2026*
+
+### D-26 · Lote 3 da correção visual (spec 063)
+- Alertas e Semana no computador: popover de 360 px junto ao botão (decisão 12 da auditoria).
+- Lista do Orçamento em cartões, um por tipo.
+- Ano, Realizado: "—" só na célula sem lançamento; com lançamento, o zero mostra "0". O Planejado mantém "zero = —" da 046, porque o plano do ano não distingue zero de "sem plano".
+- Ano: mês atual com ponto abaixo do nome e "mês atual" para leitor de tela (cor não é o único sinal).
+- Filtros do Resumo: só a aparência de chip de filtro muda; o funcionamento fica para o lote 6.
+- Navegação lateral do computador só com texto, sem ícones.
+- Borda do campo com 3:1 (D-14) fica para o lote 5.
+- A 063 sai em dois PRs: controles; depois cartão, tabelas e telas.
+- Corrigir e Excluir parcelamento continuam sem opção marcada (051).
+
+*01/12/2026*
