@@ -37,6 +37,7 @@ Corrigir na origem defeitos que se repetem em várias telas.
 - **R9. Coluna de valor.** Título e valores à direita, com dígitos de mesma largura, em Lançamentos e nas duas prévias. Na fatura, o campo editável também.
 - **R10. Gráfico de semanas.** Cartão com o título "Gasto por semana" e "Média diária: R$ 283,05 em 17 dias".
   - A partir de 720 px, barras verticais proporcionais à maior semana, com "Sem 1 · R$ 3.652,90". Semana sem gasto: sem barra e "—". Com gasto, a barra sempre aparece.
+  - *Correção de 2026-12-02 (PM, comparação com `web-resumo-dados`): o artboard desenha o gráfico como imagem que cresce com a página (×1,75 em 1280 px). Medidas na tela: área das barras 228 px, barra até 140 px, raio 14; rótulo 12 px de 720 a 959 px, 14 px de 960 a 1279 px e 20 px a partir de 1280 px (menor que isso não cabe com cinco semanas de R$ 12.345,67). A "Sem 5" segue a 043 (FR-014): mês com dia 29 ou seguinte tem cinco semanas.*
   - Abaixo de 720 px, barras horizontais no mesmo cartão.
   - O link sai: a semana inteira é um botão, "Ver detalhes da semana 1, R$ 3.652,90", que abre o painel da 043.
   - Os dias são o divisor da média na 043; "em 1 dia" no singular. Ex.: 481180 ÷ 17 = 28305.

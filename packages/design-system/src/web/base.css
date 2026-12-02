@@ -410,13 +410,17 @@ div.mo-linha { cursor: default; }
   .mo-semana__item { flex: 1 1 0; }
   .mo-semana__botao { flex-direction: column; align-items: stretch; padding: 0; }
   .mo-semana__trilho { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: var(--grafico-altura); background: transparent; border-bottom: 1px solid var(--md-line); border-radius: 0; }
-  .mo-semana__barra { width: min(100% - var(--space-2), var(--grafico-barra-largura)); height: max(var(--mo-parte), var(--space-1)); border-radius: var(--radius-sm); }
-  .mo-semana__legenda { flex-direction: column; align-items: center; gap: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--md-text-muted); text-align: center; }
+  .mo-semana__barra { width: min(100% - var(--space-2), var(--grafico-barra-largura)); height: max(var(--mo-parte), var(--space-1)); border-radius: var(--radius-lg); }
+  .mo-semana__legenda { flex-direction: column; align-items: center; gap: 0; padding-top: var(--space-3); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--md-text-muted); text-align: center; }
 }
 @media (min-width: 960px) {
   .mo-semana { padding: var(--space-6); }
-  .mo-semana__legenda { display: block; }
+  .mo-semana__legenda { display: block; font-size: var(--type-label-size); line-height: var(--type-label-line); }
   .mo-semana__separador { display: inline; }
+}
+/* Rótulo do artboard em 1280 px: 12 na imagem × 1,75 = 21 px; o mais próximo da escala é o título médio (20). */
+@media (min-width: 1280px) {
+  .mo-semana__legenda { font-size: var(--type-title-md-size); line-height: var(--type-title-md-line); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mo-semana__barra, .mo-painel, .mo-formulario, .mo-dialogo { transition: none; animation: none; }
@@ -659,6 +663,28 @@ div.mo-linha { cursor: default; }
 .mo-linha-ajuste { min-height: var(--controle-altura); padding: var(--space-2) var(--space-4); background: transparent; }
 .mo-ajustes__grupo > .mo-linha-ajuste:first-of-type { border-top: 0; }
 .mo-ajustes__menu > .mo-linha-ajuste { background: var(--md-card); }
+/*
+ * No computador, lista sem cartões, como web-ajustes-conta: rótulo 14 px negrito, sem divisória; Sair em vermelho.
+ * As linhas mantêm 48 px de altura (R17 e alvo de toque), mais altas que as do artboard.
+ */
+@media (min-width: 720px) {
+  .mo-ajustes__menu { gap: 0; }
+  .mo-ajustes__grupo { background: transparent; border-radius: 0; box-shadow: none; overflow: visible; }
+  .mo-ajustes__grupo > .mo-ajustes__titulo { padding: var(--space-3) var(--space-3) var(--space-1); }
+  .mo-ajustes__menu .mo-linha-ajuste {
+    padding: var(--space-2) var(--space-3); gap: var(--space-2); border: 0; border-radius: var(--radius-md);
+    background-color: transparent; box-shadow: none; color: var(--md-text-muted);
+  }
+  .mo-ajustes__menu .mo-linha-ajuste:active { background-color: var(--md-line); }
+  .mo-ajustes__menu .mo-linha-ajuste .mo-linha-ajuste__rotulo { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 700; }
+  .mo-ajustes__menu .mo-linha-ajuste[aria-current="page"] { color: var(--md-text); }
+  .mo-ajustes__menu > .mo-linha-ajuste { color: var(--md-error); }
+  .mo-ajustes__menu > .mo-linha-ajuste:last-child { margin-top: var(--space-6); }
+  .mo-ajustes__menu > .mo-linha-ajuste .mo-linha-ajuste__rotulo { color: var(--md-error); }
+}
+@media (min-width: 720px) and (hover: hover) {
+  .mo-ajustes__menu .mo-linha-ajuste:hover { background-color: var(--md-field); }
+}
 
 /* R18. Alertas e Semana: popover de 360 px no computador */
 @media (min-width: 720px) {

@@ -19,13 +19,22 @@ const ALTURA_MAXIMA = 0.7;
 
 type Posicao = { topo: number; esquerda: number; altura: number };
 
-/** Coloca o popover abaixo do controle, alinhado à direita dele, sem sair da janela. */
-function posicionar(controle: HTMLElement, largura: number): Posicao {
+/**
+ * Coloca o popover abaixo do controle, alinhado à direita dele, sem sair da janela.
+ * Sem espaço abaixo para o conteúdo, e com mais espaço acima, abre acima do controle.
+ */
+function posicionar(controle: HTMLElement, largura: number, conteudo: number): Posicao {
   const caixa = controle.getBoundingClientRect();
   const esquerda = Math.min(Math.max(caixa.right - largura, FOLGA_JANELA), window.innerWidth - largura - FOLGA_JANELA);
-  const topo = caixa.bottom + FOLGA_CONTROLE;
-  const altura = Math.min(window.innerHeight * ALTURA_MAXIMA, window.innerHeight - topo - FOLGA_JANELA);
-  return { topo, esquerda, altura };
+  const maxima = window.innerHeight * ALTURA_MAXIMA;
+  const desejada = Math.min(maxima, conteudo);
+  const abaixo = window.innerHeight - caixa.bottom - FOLGA_CONTROLE - FOLGA_JANELA;
+  const acima = caixa.top - FOLGA_CONTROLE - FOLGA_JANELA;
+  if (abaixo >= desejada || abaixo >= acima) {
+    return { topo: caixa.bottom + FOLGA_CONTROLE, esquerda, altura: Math.min(maxima, abaixo) };
+  }
+  const altura = Math.min(desejada, acima);
+  return { topo: caixa.top - FOLGA_CONTROLE - altura, esquerda, altura };
 }
 
 /** Painel lateral, ou popover no computador. Fechado não desenha. Escape, fora e Fechar devolvem o foco a quem abriu. */
@@ -41,7 +50,9 @@ export function Painel({ aberto, titulo, onFechar, children, popover = false }: 
     }
     const controle = document.activeElement;
     const largura = ref.current?.offsetWidth ?? 0;
-    setPosicao(controle instanceof HTMLElement && controle !== document.body ? posicionar(controle, largura) : null);
+    // Altura do conteúdo, já limitada a 70% da janela pelo CSS do popover.
+    const conteudo = ref.current?.offsetHeight ?? 0;
+    setPosicao(controle instanceof HTMLElement && controle !== document.body ? posicionar(controle, largura, conteudo) : null);
   }, [aberto, popover]);
 
   useSobreposto(ref, aberto, onFechar);

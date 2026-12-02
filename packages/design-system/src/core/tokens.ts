@@ -138,10 +138,14 @@ export const controle = {
   indicador: 18,
 } as const;
 
-/** Gráfico de semanas do Resumo (062, web-resumo-dados). */
+/**
+ * Gráfico de semanas do Resumo (062, web-resumo-dados). O artboard desenha o gráfico como imagem
+ * de 520 de largura que cresce com a página: em 1280 px ela sai com 912 px (×1,75).
+ * Barra de 80 × 130 na imagem = 140 × 228 na tela.
+ */
 export const grafico = {
-  altura: 130,
-  barraLargura: 80,
+  altura: 228,
+  barraLargura: 140,
 } as const;
 
 /** Fundo escurecido atrás de painel, folha e diálogo. Não muda entre temas. */

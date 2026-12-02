@@ -99,8 +99,8 @@
   --controle-checkbox: 20px;
   --controle-avatar: 40px;
   --controle-indicador: 18px;
-  --grafico-altura: 130px;
-  --grafico-barra-largura: 80px;
+  --grafico-altura: 228px;
+  --grafico-barra-largura: 140px;
 }
 
 :root[data-theme="dark"] {
