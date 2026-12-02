@@ -157,8 +157,8 @@ export const controle = {
   checkbox: 20,
   avatar: 40,
   indicador: 18,
-  /** FAB do design system (o web não usa FAB). */
-  fabAltura: 56,
+  /** Botão flutuante: 48 px, como no artboard do app (067, R2). */
+  fabAltura: 48,
   /** Linha de ajuste em cartão, abaixo de 720 px. */
   linhaAjusteAltura: 56,
   medidorAltura: 8,

@@ -14,6 +14,7 @@ import { requireSessionOrcamento } from "@/lib/session";
 import { track } from "@/lib/telemetry";
 
 function revalidateLanc() {
+  revalidatePath("/app/ano");
   revalidatePath("/app/lancamentos");
   revalidatePath("/app/orcamento");
   revalidatePath("/app/resumo");
@@ -141,3 +142,4 @@ export async function desfazerExclusaoAction(
     return { ok: false, error: e instanceof Error ? e.message : "Falha ao desfazer" };
   }
 }
+

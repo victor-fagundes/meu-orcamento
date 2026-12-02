@@ -11,12 +11,12 @@ const seta = (page: Page, nome: "Mês anterior" | "Próximo mês") => page.getBy
 /** O botão do topo só aparece quando a página já responde ao toque. */
 async function abrir(page: Page, endereco: string) {
   await page.goto(endereco);
-  await expect(page.locator(".mo-cabecalho__acoes button")).toBeVisible();
+  await expect(page.locator('body[data-registrar="pronto"]')).toBeVisible();
 }
 
 async function recarregar(page: Page) {
   await page.reload();
-  await expect(page.locator(".mo-cabecalho__acoes button")).toBeVisible();
+  await expect(page.locator('body[data-registrar="pronto"]')).toBeVisible();
 }
 
 const conteudo = (page: Page) => page.locator("main#conteudo");
@@ -321,11 +321,12 @@ for (const width of [360, 390, 719, 720, 959, 960, 1280]) {
     const telas = ["orcamento?tipo=R&", "orcamento?tipo=F&", "orcamento?tipo=V&", "orcamento?tipo=E&", "lancamentos?"];
     for (const tela of telas) for (const mes of ["2026-09", "2026-11"]) {
       await abrir(page, `/app/${tela}mes=${mes}`);
-      await expect(page.locator(".mo-cabecalho__acoes button")).toBeVisible();
       const medida = await page.evaluate(() => {
         const caixas = [".mo-cabecalho__titulo", "[aria-label='Mês anterior']", "[aria-label='Próximo mês']", ".mo-cabecalho__acoes button"]
           .map((seletor) => document.querySelector<HTMLElement>(seletor))
-          .map((el) => ({ el, r: el?.getBoundingClientRect() }));
+          .map((el) => ({ el, r: el?.getBoundingClientRect() }))
+          // Lançamentos não tem mais botão no cabeçalho (067, R1): só entra o que existe depois das setas.
+          .filter((caixa, i) => i < 3 || caixa.el);
         const sobrepostos: string[] = [];
         const cobertos: string[] = [];
         caixas.forEach((a, i) => {

@@ -4,13 +4,13 @@ import { elevation, spacing, typography } from '../core/tokens.ts';
 import { useCores } from './tema.tsx';
 
 /** Acima da barra inferior (92 px da base), canto inferior direito, 16 px da borda. */
-export function Fab({ rotulo, onPress }: FabProps) {
+export function Fab({ rotulo, onPress, nomeAcessivel }: FabProps) {
   const cores = useCores();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={rotulo}
+      accessibilityLabel={nomeAcessivel ?? rotulo}
       style={[styles.fab, { backgroundColor: cores.action, shadowColor: cores.action }]}
     >
       <Text style={[styles.texto, { color: cores.onAction }]}>{rotulo}</Text>

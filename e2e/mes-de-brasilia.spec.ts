@@ -111,7 +111,7 @@ async function contaA(page: Page): Promise<string> {
 /** O botão do topo só existe quando a página já responde ao toque. */
 async function abrir(page: Page, endereco: string) {
   await page.goto(endereco);
-  await expect(page.locator(".mo-cabecalho__acoes button").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('body[data-registrar="pronto"]')).toBeVisible({ timeout: 20_000 });
 }
 
 async function tocarSeta(page: Page, nome: "Mês anterior" | "Próximo mês", mes: string) {
@@ -316,7 +316,7 @@ for (const width of [390, 1280]) {
 
       await passarDaMeiaNoite();
       await page.reload();
-      await expect(page.locator(".mo-cabecalho__acoes button").first()).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator('body[data-registrar="pronto"]')).toBeVisible({ timeout: 20_000 });
       await expect(titulo(page)).toHaveText(`${nome} · dezembro de 2030`);
       if (area === "lancamentos") await soAparece(page, "Gasto de dezembro");
       await tocarSeta(page, "Próximo mês", "2031-01");
@@ -332,9 +332,10 @@ for (const width of [390, 1280]) {
     await contaA(page);
     await abrir(page, "/app/lancamentos");
     await relogio(page, VIRADA);
-    await page.locator("#registrar").click();
+    await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
     const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
-    await expect(painel.locator("#data")).toHaveValue("2030-12-01");
+    // A tela ficou em novembro e o relógio já está em dezembro: outro mês abre no dia 1 dele (067, R4).
+    await expect(painel.locator("#data")).toHaveValue("2030-11-01");
     await painel.locator("#data").fill("2030-11-20");
     await painel.locator("#item").selectOption(await mercado(page));
     await painel.locator("#valor").fill("12,34");
@@ -441,7 +442,7 @@ for (const [fuso, width] of [
       await relogio(page, v.quando);
       await contaA(page);
       await abrir(page, "/app/lancamentos");
-      await page.locator("#registrar").click();
+      await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
       const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
       await expect(painel.locator("#data")).toHaveValue(data);
       await painel.locator("#item").selectOption(await mercado(page));
@@ -478,7 +479,7 @@ for (const chave of CHAVES) {
     await criarConta(b.page);
     for (const area of ["resumo", "orcamento", "lancamentos", "ano"]) {
       await b.page.goto(`/app/${area}`);
-      await expect(area === "ano" ? b.page.locator(".mo-ano__ano") : b.page.locator(".mo-cabecalho__acoes button").first()).toBeVisible({ timeout: 20_000 });
+      await expect(area === "ano" ? b.page.locator(".mo-ano__ano") : b.page.locator('body[data-registrar="pronto"]')).toBeVisible({ timeout: 20_000 });
       await expect(b.page.getByText(/Gasto de|R\$\s(300|310|600|620)\b/)).toHaveCount(0);
     }
     for (const rota of ["resumo", "lancamentos"]) {

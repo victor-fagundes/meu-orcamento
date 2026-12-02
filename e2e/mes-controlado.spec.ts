@@ -14,7 +14,8 @@ function escrever(variavel: "RELOGIO_DE_TESTE" | "FALHA_DE_TESTE", texto: string
 }
 
 const titulo = (page: Page) => page.locator(".mo-cabecalho__titulo");
-const acao = (page: Page) => page.locator(".mo-cabecalho__acoes button");
+/** A casca marca a página quando o botão de registrar já responde (067). */
+const acao = (page: Page) => page.locator('body[data-registrar="pronto"]');
 
 async function criarConta(page: Page) {
   const resposta = await page.request.post("/api/auth/sign-up/email", {
@@ -102,9 +103,10 @@ for (const [dia, dezembro] of [
     await dez.scrollIntoViewIfNeeded();
     await expect(dez).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Total", exact: true })).toBeVisible();
-    await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
+    // 067: no Ano há o flutuante abaixo de 720 px; a partir daí, o botão fica na lateral.
+    await expect(page.locator(".mo-fab")).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
+    await expect(page.locator(".mo-fab")).toBeHidden();
     await expect(page.getByRole("table").getByRole("button")).toHaveCount(0);
   });
 }

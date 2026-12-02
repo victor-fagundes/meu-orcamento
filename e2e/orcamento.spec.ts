@@ -117,7 +117,7 @@ test("teclado alcança a tela, sem intervalo e sem flutuante, no escuro", async 
   await expect(grupo.getByRole("radio", { name: "Variáveis" })).toBeChecked();
   await expect(page.locator(".mo-cabecalho__acoes").getByRole("button", { name: /Novo item em / })).toBeVisible();
   await expect(page.locator('input[type="date"]')).toHaveCount(0);
-  await expect(page.locator(".mo-fab")).toHaveCount(0);
+  await expect(page.locator(".mo-fab", { hasText: "Novo item" })).toHaveCount(0);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
@@ -128,7 +128,7 @@ test("teclado alcança a tela, sem intervalo e sem flutuante, no escuro", async 
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.locator('input[type="date"]')).toHaveCount(0);
-    await expect(page.locator(".mo-fab")).toHaveCount(0);
+    await expect(page.locator(".mo-fab", { hasText: "Novo item" })).toHaveCount(0);
     await page.screenshot({ path: `tests/visual/out/orcamento-${width}.png`, fullPage: true });
   }
 });

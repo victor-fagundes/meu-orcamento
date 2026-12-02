@@ -96,7 +96,7 @@ test("CA22: mudar o valor mantém a parcela em junho; mudar a data leva a maio",
   await edicao(page).getByLabel("Valor (R$)").fill("40,00");
   await edicao(page).getByRole("button", { name: "Salvar" }).click();
   await expect(edicao(page)).toHaveCount(0);
-  await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
+  await expect(page.getByText("Lançamento salvo.")).toBeVisible();
   await expect(linha(page, descricao)).toContainText("R$ 40,00");
   await expect(linha(page, descricao)).toContainText("2/3");
   await expect(conteudo(page).getByRole("button", { name: `Editar ${descricao}` })).toBeFocused();
@@ -109,7 +109,7 @@ test("CA22: mudar o valor mantém a parcela em junho; mudar a data leva a maio",
   await edicao(page).getByRole("button", { name: "Salvar" }).click();
   await expect(edicao(page)).toHaveCount(0);
   await expect(linha(page, descricao)).toHaveCount(0);
-  await expect(page.locator("#registrar")).toBeFocused();
+  await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeFocused();
   await page.goto("/app/lancamentos?mes=2026-05");
   await expect(linha(page, descricao)).toContainText("R$ 40,00");
 });

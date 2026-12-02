@@ -16,7 +16,7 @@ function conteudo(page: Page) {
 }
 
 async function registrarVista(page: Page, descricao: string) {
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
   await painel.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await painel.getByLabel("Valor (R$)").fill("186,40");
@@ -47,7 +47,7 @@ test("tabela do mês com linha Editar", async ({ page }) => {
   }
   await expect(tabela.getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${descricao}` }) })).toBeVisible();
   await expect(tabela.getByRole("button", { name: /Excluir/ })).toHaveCount(0);
-  await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
+  await expect(page.locator(".fab")).toHaveCount(0);
 });
 
 test("busca vazia não muda o mês e o valor vazio não grava", async ({ page }) => {
@@ -62,7 +62,7 @@ test("busca vazia não muda o mês e o valor vazio não grava", async ({ page })
   await expect(page).toHaveURL(/mes=2026-11/);
   await expect(page).not.toHaveURL(/q=/);
 
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
   await painel.getByLabel("Pagamento").selectOption({ label: "Pix" });
   await expect(painel.getByRole("switch", { name: "Parcelar" })).toHaveCount(0);
@@ -72,7 +72,7 @@ test("busca vazia não muda o mês e o valor vazio não grava", async ({ page })
   await expect(painel.getByText("Informe um valor maior que zero.")).toBeVisible();
   await expect(conteudo(page).getByRole("row")).toHaveCount(antes);
   await painel.getByRole("button", { name: "Cancelar" }).click();
-  await expect(page.locator("#registrar")).toBeFocused();
+  await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeFocused();
 });
 
 test("descrição vazia grava o nome do item e o aviso não desfaz", async ({ page }) => {
@@ -80,7 +80,7 @@ test("descrição vazia grava o nome do item e o aviso não desfaz", async ({ pa
   await page.goto("/app/lancamentos?mes=2026-11");
   const nome = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Supermercado" }) });
   const antes = await nome.count();
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
   await painel.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await painel.getByLabel("Valor (R$)").fill("186,40");
@@ -88,8 +88,8 @@ test("descrição vazia grava o nome do item e o aviso não desfaz", async ({ pa
   await painel.getByLabel("Pagamento").selectOption({ label: "Débito" });
   await painel.getByRole("button", { name: "Salvar" }).click();
   await expect(painel).toHaveCount(0);
-  await expect(page.locator("#registrar")).toBeFocused();
-  await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
+  await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeFocused();
+  await expect(page.getByText("Lançamento salvo.")).toBeVisible();
   await expect(conteudo(page).getByRole("button", { name: "Desfazer" })).toHaveCount(0);
   await expect(nome).toHaveCount(antes + 1);
 });
@@ -104,7 +104,7 @@ test("parcela no cartão pede alcance e cancelar não grava", async ({ page }) =
   expect(criado.ok()).toBeTruthy();
 
   await page.goto("/app/lancamentos?mes=2026-11");
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
   await painel.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await painel.getByLabel("Valor (R$)").fill("100,00");
@@ -161,7 +161,7 @@ test("editar à vista fecha o painel e excluir desfaz sem reabrir", async ({ pag
   await edicao.getByLabel("Descrição").fill(nova);
   await edicao.getByRole("button", { name: "Salvar" }).click();
   await expect(edicao).toHaveCount(0);
-  await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
+  await expect(page.getByText("Lançamento salvo.")).toBeVisible();
   await expect(conteudo(page).getByRole("button", { name: "Desfazer" })).toHaveCount(0);
   const linhaNova = conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${nova}` }) });
   await expect(linhaNova).toBeVisible();
@@ -174,7 +174,7 @@ test("editar à vista fecha o painel e excluir desfaz sem reabrir", async ({ pag
   await expect(exclusao.getByText("Você pode desfazer por 10 segundos.")).toBeVisible();
   await exclusao.getByRole("button", { name: "Excluir lançamento" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.locator("#registrar")).toBeFocused();
+  await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeFocused();
   await expect(conteudo(page).getByRole("button", { name: "Desfazer" })).toBeVisible();
   await conteudo(page).getByRole("button", { name: "Desfazer" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -197,7 +197,7 @@ test("050 CA5: registrar e editar R$ 1.234,56", async ({ page }) => {
   await expect(linha).toContainText("R$ 1.234,56");
 
   const outra = `${descricao} novo`;
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
   await painel.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await painel.getByLabel("Valor (R$)").fill("1.234,56");
@@ -209,7 +209,7 @@ test("050 CA5: registrar e editar R$ 1.234,56", async ({ page }) => {
   await expect(conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: `Editar ${outra}` }) })).toContainText("R$ 1.234,56");
 });
 
-test("mês vazio, claro e escuro, sem botão flutuante", async ({ page }) => {
+test("mês vazio, claro e escuro", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/lancamentos?mes=2010-01");
   await expect(conteudo(page).getByText("Nenhum lançamento em janeiro")).toBeVisible();
@@ -217,7 +217,7 @@ test("mês vazio, claro e escuro, sem botão flutuante", async ({ page }) => {
   await expect(conteudo(page).getByLabel("Buscar por descrição")).toHaveCount(0);
   await conteudo(page).getByRole("button", { name: "Registrar lançamento" }).click();
   await expect(page.getByRole("dialog", { name: "Registrar lançamento" })).toBeVisible();
-  await expect(page.locator(".mo-fab, .fab")).toHaveCount(0);
+  await expect(page.locator(".fab")).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 800 });
   const caixa = await page.locator(".mo-formulario").boundingBox();
   expect(caixa?.width).toBe(460);
@@ -230,6 +230,6 @@ test("mês vazio, claro e escuro, sem botão flutuante", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.evaluate(() => window.localStorage.setItem("mo-tema", "dark"));
   await page.reload();
-  await expect(page.locator("#registrar")).toBeVisible();
+  await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeVisible();
   await page.screenshot({ path: "tests/visual/out/lancamentos-escuro.png", fullPage: true });
 });

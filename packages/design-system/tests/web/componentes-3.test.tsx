@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FormularioContainer } from '../../src/web/formulario-container.tsx';
 import { NavegacaoPrincipal } from '../../src/web/navegacao-principal.tsx';
+import { ShellApp } from '../../src/web/shell-app.tsx';
 import { Select } from '../../src/web/select.tsx';
 import { ThemeProvider, useTema } from '../../src/web/tema.tsx';
 
@@ -120,6 +121,56 @@ describe('NavegacaoPrincipal (web)', () => {
     expect(screen.getByRole('button', { name: 'Ajustes' })).toHaveAttribute('aria-current', 'page');
     fireEvent.click(screen.getByRole('button', { name: 'Resumo' }));
     expect(onNavegar).toHaveBeenCalledWith('resumo');
+  });
+
+  it('põe a ação principal entre a marca e as abas (067, R1)', () => {
+    const onPress = vi.fn();
+    render(
+      <NavegacaoPrincipal
+        abas={abas}
+        ativa="resumo"
+        onNavegar={() => undefined}
+        acao={{ id: 'registrar-lateral', rotulo: '+ Registrar', nomeAcessivel: 'Registrar lançamento', onPress }}
+      />,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    const botao = screen.getByRole('button', { name: 'Registrar lançamento' });
+    expect(botao).toHaveTextContent('+ Registrar');
+    expect(botao).toHaveClass('mo-nav__acao');
+    const filhos = Array.from(nav.children);
+    expect(filhos.indexOf(botao)).toBe(1);
+    expect(filhos[0]).toHaveClass('mo-nav__marca');
+    fireEvent.click(botao);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ShellApp (web, 067)', () => {
+  const abas = [{ id: 'resumo', rotulo: 'Resumo', icone: 'dashboard' }] as const;
+  it('desenha o flutuante e marca a casca quando ele existe', () => {
+    const { container } = render(
+      <ShellApp
+        abas={abas}
+        ativa="resumo"
+        onNavegar={() => undefined}
+        cabecalho={null}
+        flutuante={{ id: 'registrar-flutuante', rotulo: '+ Registrar', nomeAcessivel: 'Registrar lançamento', onPress: () => undefined }}
+      >
+        <p>conteúdo</p>
+      </ShellApp>,
+    );
+    expect(container.querySelector('.mo-shell')).toHaveClass('mo-shell--com-flutuante');
+    expect(screen.getByRole('button', { name: 'Registrar lançamento' })).toHaveClass('mo-fab');
+  });
+
+  it('sem flutuante, a casca não reserva espaço', () => {
+    const { container } = render(
+      <ShellApp abas={abas} ativa="resumo" onNavegar={() => undefined} cabecalho={null}>
+        <p>conteúdo</p>
+      </ShellApp>,
+    );
+    expect(container.querySelector('.mo-shell')).not.toHaveClass('mo-shell--com-flutuante');
+    expect(container.querySelector('.mo-fab')).toBeNull();
   });
 });
 

@@ -29,8 +29,8 @@ async function abrir(page: Page, endereco: string) {
 test("cinco áreas e sessão anônima", async ({ page, browser }) => {
   await entrar(page);
   const barra = nav(page);
-  await expect(barra.getByRole("button")).toHaveCount(5);
-  await expect(barra.getByRole("button")).toHaveText(AREAS.map(([nome]) => nome));
+  await expect(barra.locator(".mo-nav__item")).toHaveCount(5);
+  await expect(barra.locator(".mo-nav__item")).toHaveText(AREAS.map(([nome]) => nome));
   for (const [nome, endereco] of AREAS) {
     await barra.getByRole("button", { name: nome }).click();
     const destino = new RegExp(`${endereco}(\\?mes=\\d{4}-\\d{2})?$`);
@@ -80,7 +80,7 @@ test("Ajustes continua a única aba marcada", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await abrir(page, "/app/ajustes");
     const barra = nav(page);
-    await expect(barra.getByRole("button")).toHaveCount(5);
+    await expect(barra.locator(".mo-nav__item")).toHaveCount(5);
     await expect(barra.locator('[aria-current="page"]')).toHaveCount(1);
     await expect(barra.getByRole("button", { name: "Ajustes" })).toHaveAttribute("aria-current", "page");
   }

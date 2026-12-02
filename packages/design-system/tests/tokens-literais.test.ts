@@ -56,7 +56,7 @@ describe('064 · CA2: tokens novos no tokens.css gerado', () => {
     '--dialogo-largura: 440px',
     '--filtro-largura: 240px',
     '--texto-vazio-largura: 420px',
-    '--controle-fab-altura: 56px',
+    '--controle-fab-altura: 48px',
     '--controle-linha-ajuste-altura: 56px',
     '--controle-medidor-altura: 8px',
     '--controle-selo-padding: 2px',
