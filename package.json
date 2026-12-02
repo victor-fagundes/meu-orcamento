@@ -11,6 +11,7 @@
     "test:pg": "node scripts/testes.mjs pg",
     "test:watch": "vitest",
     "test:e2e": "node scripts/testes.mjs navegador",
+    "test:e2e:partes": "node scripts/testes.mjs partes",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
