@@ -1,6 +1,6 @@
 # 067 · Lote 6, parte 2: navegação comum e Registrar de qualquer tela
 
-Status: implemented · Implementada: 2 dez (CA11 aguarda o PM ver as capturas) · Ready: PM, 2 dez · Conferida em 2 dez, 6 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-02 · Depende de: 042 (implemented), 051, 053, 061, 065, 066 (verified)
+Status: implemented · Implementada: 2 dez; PR 30 juntado em 2 dez · Ready: PM, 2 dez · Conferida em 2 dez, 6 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-02 · Depende de: 042 (implemented), 051, 053, 061, 065, 066 (verified)
 
 ## Objetivo
 A pessoa registra um gasto de onde estiver, sem ir antes a Lançamentos: no computador, pelo botão no topo da barra lateral; no celular, pelo botão flutuante. A barra lateral e a de baixo ficam iguais em todas as telas da área logada.
@@ -28,7 +28,7 @@ Origem: D-28 e GAP-053 (PM, 2 dez); foco do botão flutuante, que a 065 deixou p
 - [x] **CA8.** Em 390 px, depois de excluir um lançamento, o aviso com Desfazer fica inteiro visível, sem sobrepor o botão flutuante (caixas sem interseção). Rolando Lançamentos até o fim com 20 lançamentos, o rodapé "Mostrando…" fica acima do botão (R7).
 - [x] **CA9.** Em 360 px e 390 px, a barra de baixo não passa da largura da tela, mostra as cinco abas inteiras e a pílula fica só em volta do ícone da aba ativa. Com o formulário aberto, o botão flutuante e as barras ficam atrás do fundo escurecido (R8).
 - [x] **CA10.** Sem sessão, `/app/resumo` leva a Entrar, sem botão flutuante e sem o da lateral. O formulário só oferece itens e cartões da própria conta; item ou cartão de outra conta no envio responde 404, como hoje (R3).
-- [ ] **CA11.** Capturas antes e depois em 1280 e 390 px, claro e escuro, de Resumo, Orçamento, Lançamentos e Ano, mostradas ao PM antes da junção; `comparar.mjs` lista só as telas da área logada como mudadas.
+- [x] **CA11.** Capturas antes e depois em 1280 e 390 px, claro e escuro, de Resumo, Orçamento, Lançamentos e Ano, mostradas ao PM antes da junção; `comparar.mjs` lista só as telas da área logada como mudadas.
 
 ## Telas
 - Artboards: barra lateral e de baixo nos `web-*` e `telas-app/` de cada área; botão flutuante em `telas-app/lancamentos.dc.html` e `lancamentos-vazio.dc.html`. O formulário segue `web-lanc-registrar` como hoje.
