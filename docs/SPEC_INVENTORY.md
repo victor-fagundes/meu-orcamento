@@ -202,4 +202,10 @@ Números reservados (PM, 30 nov): **053** setas de mês em Orçamento e Lançame
 
 Lote 6 (PM, 2 dez): a primeira spec é Lançamentos no celular e no computador (GAP-054, comparação por coluna no backlog); depois navegação comum (GAP-053, D-28), Resumo, Orçamento, Ano, Ajustes e Entrada.
 
-Ordem de implementação (PM, 1 dez): **056, lotes 2 a 8, auditoria visual final, 026, Vai sobrar/Vai faltar, app, demais melhorias do appim** (051, 052, 053, 054, 055, 057, 058, 059, 060, a parcela N, 061, o mês atual no horário de Brasília, e 056, o ano da compra, verified). A parcela N é o GAP-023; Copiar ano anterior, o GAP-013; Vai sobrar/Vai faltar, o GAP-024. Os lotes são os da correção visual.
+Ordem de implementação (PM, 1 dez; 068 por último, PM, 3 dez): **056, lotes 2 a 8, auditoria visual final, 026, Vai sobrar/Vai faltar, app, demais melhorias do appim, 068 (Open Finance)** (051, 052, 053, 054, 055, 057, 058, 059, 060, a parcela N, 061, o mês atual no horário de Brasília, e 056, o ano da compra, verified). A parcela N é o GAP-023; Copiar ano anterior, o GAP-013; Vai sobrar/Vai faltar, o GAP-024. Os lotes são os da correção visual.
+
+## Atualização 2026-12-03
+
+| id | slug | status | nota |
+|----|------|--------|------|
+| 068 | 068-open-finance-pluggy | draft | Criada em 3 dez a pedido do PM, por último na fila. Transações da conta e dos cartões pela Pluggy (conector MeuPluggy, uso pessoal, gratuito) para a prévia da importação. Sai do "fora do MVP" do PRD (decisão do PM). Falta artboard; perguntas P1 a P6 abertas |
