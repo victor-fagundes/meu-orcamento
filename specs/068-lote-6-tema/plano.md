@@ -11,8 +11,9 @@
 - `src/lib/auth.ts`: `user.additionalFields.tema` (somente leitura pelo cadastro), para vir na sessão.
 - `src/domain/tema.ts` (novo): valores aceitos e conversão Claro/Escuro/Automático ↔ `light`/`dark`/`system`.
 - `src/app/api/v1/conta/tema/route.ts` (novo): `PUT` grava o tema da própria sessão; 401 sem sessão (`requireApiSession`), 400 em valor inválido.
-- `src/app/layout.tsx`: lê a sessão e põe o tema da conta no `<html>` (`data-theme` em Claro/Escuro; em Automático, sem `data-theme`, e o CSS segue o aparelho, como já faz `tokens.css`). Marca `data-tema-conta` para o script não sobrescrever.
-- `src/app/script-tema.ts`: com `data-tema-conta`, só copia a escolha para `mo-tema`; sem ele (antes de entrar), lê `mo-tema` como hoje.
+- `src/middleware.ts`: nas rotas `/app`, marca o pedido como área logada (cabeçalho interno). Entrar, Criar conta e Esqueci a senha não consultam a sessão (PM, 3 dez).
+- `src/app/layout.tsx`: só na área logada lê a sessão e põe o tema da conta no `<html>` (`data-theme` em Claro/Escuro; em Automático, sem `data-theme`, e o CSS segue o aparelho, como já faz `tokens.css`). Marca `data-tema-conta` para o script não sobrescrever.
+- `src/app/script-tema.ts`: com `data-tema-conta`, só copia a escolha para `mo-tema` (a cópia no navegador); sem ele (antes de entrar), usa a cópia, ou Claro se não houver.
 - `packages/design-system/src/web/tema.tsx`: `ThemeProvider` respeita o modo vindo do servidor quando houver conta (hoje o `localStorage` ganha).
 - `packages/design-system/src/base/contratos.ts` e `web/seletor-segmentado.tsx`: `rotuloAcessivel` opcional por opção (para "Automático, igual ao aparelho").
 - `src/components/conta-tela.tsx` e `src/app/app/ajustes/conta/page.tsx`: linha "Tema" no fim; troca otimista, volta e `Snackbar` de erro na falha.
@@ -48,11 +49,11 @@ Desfazer: voltar o código basta (a coluna sobra sem uso); se quiser apagar, `AL
 - T9. Ponto de restauração no Neon, `db:migrate` em produção, junção.
 
 ## Riscos
-- Ler a sessão no layout raiz deixa toda página dinâmica (a área logada já é); Entrar fica um pouco mais lenta.
+- O layout raiz passa a ler um cabeçalho do pedido; as páginas de entrada já são dinâmicas, então não ficam mais lentas e não consultam a sessão.
 - Sessão em cache do Better Auth pode trazer o tema antigo por instantes em outro aparelho; conferir no CA2.
 - Os testes antigos que forçam o escuro quebram até a T6; capturas "antes" precisam ser tiradas antes da T4.
 - `global-error.test.ts` espera `mo-tema` no HTML: continua valendo.
 
 ## O que depende do PM
-- Acesso ao painel do Neon para o ponto de restauração (ou o PM cria e me avisa) antes da T9.
-- Aprovação deste plano e, na T8, das capturas.
+- O PM cria a branch `antes-068` no Neon e avisa; a T9 só começa depois disso.
+- Plano aprovado pelo PM em 3 dez, com o ajuste no Seletor segmentado; falta, na T8, aprovar as capturas.
