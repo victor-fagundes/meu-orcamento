@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { CABECALHO_AREA_LOGADA } from "@/lib/area-logada";
 import { MARCA_SESSAO } from "@/lib/marca-sessao";
 
 function gravarMarca(response: NextResponse) {
@@ -31,8 +32,14 @@ export function middleware(request: NextRequest) {
     return marca ? apagarMarca(response) : response;
   }
 
-  if (pathname.startsWith("/app") && session && !marca) return gravarMarca(NextResponse.next());
-  return NextResponse.next();
+  // 068: só a área logada lê o tema da conta no layout raiz; a entrada não consulta a sessão.
+  const cabecalhos = new Headers(request.headers);
+  cabecalhos.delete(CABECALHO_AREA_LOGADA);
+  if (pathname.startsWith("/app")) cabecalhos.set(CABECALHO_AREA_LOGADA, "1");
+  const seguir = NextResponse.next({ request: { headers: cabecalhos } });
+
+  if (pathname.startsWith("/app") && session && !marca) return gravarMarca(seguir);
+  return seguir;
 }
 
 export const config = {

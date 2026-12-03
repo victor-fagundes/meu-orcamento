@@ -39,6 +39,10 @@ export function criarAuth(db: Awaited<ReturnType<typeof getDb>>) {
       updateAge: DIA_EM_SEGUNDOS,
     },
     user: {
+      // Tema da conta (068): vem na sessão; só muda pela rota /api/v1/conta/tema.
+      additionalFields: {
+        tema: { type: "string", required: false, defaultValue: "light", input: false },
+      },
       deleteUser: {
         enabled: true,
         // MVP local: exclusão imediata (PGlite). Soft-delete 30 dias entra com Neon.

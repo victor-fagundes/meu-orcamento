@@ -212,6 +212,23 @@ describe('ThemeProvider (web)', () => {
     });
     vi.unstubAllGlobals();
   });
+  it('com tema da conta, a conta vence a cópia do navegador e a cópia é atualizada (068, R5)', async () => {
+    const guardado = new Map<string, string>([['mo-tema', 'dark']]);
+    vi.stubGlobal('localStorage', {
+      getItem: (chave: string) => guardado.get(chave) ?? null,
+      setItem: (chave: string, valor: string) => { guardado.set(chave, valor); },
+      removeItem: (chave: string) => { guardado.delete(chave); },
+    });
+    render(<ThemeProvider modoConta="light"><Mostra /></ThemeProvider>);
+    await waitFor(() => {
+      expect(screen.getByTestId('modo')).toHaveTextContent('light');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    });
+    expect(guardado.get('mo-tema')).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: 'escuro' }));
+    expect(guardado.get('mo-tema')).toBe('dark');
+    vi.unstubAllGlobals();
+  });
   it('useTema fora do provider lança erro', () => {
     const erro = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(<Mostra />)).toThrow('useTema precisa estar dentro de ThemeProvider');
