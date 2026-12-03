@@ -264,3 +264,11 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Vale para Realizado e Planejado.
 
 *02/12/2026*
+
+### D-30 · Troca de tema guardada na conta (lote 6, parte 3)
+- Ajustes › Conta ganha "Tema": Claro, Escuro e Igual ao aparelho (spec 068, GAP-051).
+- Padrão Claro até o fim do lote 6, porque o escuro ainda tem contraste pendente (GAP-052).
+- A escolha fica guardada na conta e vale em qualquer aparelho; a tela abre já no tema escolhido, sem piscar o claro. Substitui "guardado no navegador" do resumo (047, D-13).
+- A troca de tema é a parte 3 do lote 6; o Resumo passa a ser a parte 4.
+
+*03/12/2026*
