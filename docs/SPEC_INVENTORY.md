@@ -208,4 +208,4 @@ Ordem de implementação (PM, 1 dez; 068 por último, PM, 3 dez): **056, lotes 2
 
 | id | slug | status | nota |
 |----|------|--------|------|
-| 068 | 068-open-finance-pluggy | draft | Criada em 3 dez a pedido do PM, por último na fila. Transações da conta e dos cartões pela Pluggy (conector MeuPluggy, uso pessoal, gratuito) para a prévia da importação. Sai do "fora do MVP" do PRD (decisão do PM). Falta artboard; perguntas P1 a P6 abertas |
+| 068 | 068-open-finance-pluggy | draft | Criada em 3 dez a pedido do PM, por último na fila. Transações da conta e dos cartões pela Pluggy (conector MeuPluggy, uso pessoal, gratuito) para a prévia da importação. Sai do "fora do MVP" do PRD (decisão do PM). Transação do banco substitui o lançamento manual correspondente, mantendo o item (PM, 3 dez; R13). Falta artboard; perguntas P1 a P8 abertas |
