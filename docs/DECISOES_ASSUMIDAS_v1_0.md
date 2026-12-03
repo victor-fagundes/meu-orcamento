@@ -266,7 +266,8 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 *02/12/2026*
 
 ### D-30 · Troca de tema guardada na conta (lote 6, parte 3)
-- Ajustes › Conta ganha "Tema": Claro, Escuro e Igual ao aparelho (spec 068, GAP-051).
+- Ajustes › Conta ganha "Tema": Claro, Escuro e Automático (igual ao aparelho; o leitor de tela lê "Automático, igual ao aparelho"), abaixo dos dados da conta e acima de Sair (spec 068, GAP-051).
+- Coluna nova do tema no banco de produção aprovada, com ponto de restauração no Neon antes de aplicar.
 - Padrão Claro até o fim do lote 6, porque o escuro ainda tem contraste pendente (GAP-052).
 - A escolha fica guardada na conta e vale em qualquer aparelho; a tela abre já no tema escolhido, sem piscar o claro. Substitui "guardado no navegador" do resumo (047, D-13).
 - A troca de tema é a parte 3 do lote 6; o Resumo passa a ser a parte 4.
