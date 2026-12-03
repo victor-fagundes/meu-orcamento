@@ -24,7 +24,8 @@ async function banco(): Promise<Db> {
       email_verified boolean NOT NULL DEFAULT false,
       image text,
       created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now()
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      tema text NOT NULL DEFAULT 'light'
     );
     CREATE TABLE orcamentos (
       id text PRIMARY KEY,
