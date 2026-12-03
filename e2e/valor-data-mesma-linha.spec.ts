@@ -40,7 +40,7 @@ async function caixa(alvo: Locator) {
 
 async function abrirFormulario(page: Page, modo: "Registrar" | "Editar") {
   if (modo === "Registrar") {
-    await page.getByRole("button", { name: "Registrar", exact: true }).first().click();
+    await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   } else {
     await conteudo(page).getByRole("row").filter({ has: page.getByRole("button", { name: "Editar Compra de teste" }) }).click();
   }

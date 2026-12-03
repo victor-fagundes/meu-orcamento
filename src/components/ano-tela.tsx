@@ -36,6 +36,11 @@ export function AnoTela({ grade }: { grade: GradeAno }) {
     setOcultado(window.localStorage.getItem(CHAVE_OCULTAR) === "1");
   }, []);
 
+  // Lançamento registrado de qualquer tela atualiza a página (067, R5): a grade nova do mesmo ano entra no lugar.
+  useEffect(() => {
+    setConfirmado((atual) => (atual.ano === grade.ano ? grade : atual));
+  }, [grade]);
+
   const linhas = modo === "realizado" ? confirmado.realizado : confirmado.planejado;
   const titulo = confirmado.vazio
     ? `Ano · ${confirmado.ano}`

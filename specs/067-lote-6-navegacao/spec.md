@@ -1,6 +1,6 @@
 # 067 · Lote 6, parte 2: navegação comum e Registrar de qualquer tela
 
-Status: ready · Ready: PM, 2 dez · Conferida em 2 dez, 6 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-02 · Depende de: 042 (implemented), 051, 053, 061, 065, 066 (verified)
+Status: implemented · Implementada: 2 dez (CA11 aguarda o PM ver as capturas) · Ready: PM, 2 dez · Conferida em 2 dez, 6 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-02 · Depende de: 042 (implemented), 051, 053, 061, 065, 066 (verified)
 
 ## Objetivo
 A pessoa registra um gasto de onde estiver, sem ir antes a Lançamentos: no computador, pelo botão no topo da barra lateral; no celular, pelo botão flutuante. A barra lateral e a de baixo ficam iguais em todas as telas da área logada.
@@ -18,16 +18,16 @@ Origem: D-28 e GAP-053 (PM, 2 dez); foco do botão flutuante, que a 065 deixou p
 - R8. **Barra de baixo:** as cinco abas cabem em 360 px e 390 px sem corte, e a aba ativa leva a pílula só em volta do ícone (G6). Painéis, folhas e diálogos ficam acima das barras e do botão flutuante.
 
 ## Critérios de aceite
-- [ ] **CA1.** Em 1280 px, em Resumo, Orçamento, Lançamentos, Ano, Ajustes e uma subtela de Ajustes (Cartões), o botão "+ Registrar", com nome acessível "Registrar lançamento", aparece no topo da barra lateral, com a largura dela, e abre o formulário. O cabeçalho de Lançamentos não tem mais "Registrar" (R1, R3).
-- [ ] **CA2.** Em 390 px, o botão flutuante aparece em Resumo, Orçamento, Lançamentos e Ano, mostra "+ Registrar", tem nome acessível "Registrar lançamento" e 48 px de altura, e não aparece em Ajustes, em Cartões nem em Entrar. O cabeçalho de Lançamentos não tem "Registrar" (R1, R2).
-- [ ] **CA3.** Em Orçamento de outubro de 2026, com hoje em 2 dez 2026, o formulário abre com data 01/10/2026. Em Resumo de dezembro de 2026, abre com 02/12/2026. Em Ano, abre com 02/12/2026 (R4).
-- [ ] **CA4.** A partir do Resumo, registrar R$ 12,34 (1234 centavos) em um item de despesa: o formulário fecha, aparece "Lançamento salvo." e o gasto do mês sobe 1234 centavos sem recarregar. O mesmo em Lançamentos mostra a linha nova (R3, R5).
-- [ ] **CA5.** A partir do Orçamento, um parcelado em 3 no cartão grava as três parcelas como pela tela de Lançamentos (mesma competência e centavos: R$ 100,00 = 3334 + 3333 + 3333) (R3).
-- [ ] **CA6.** Com falha simulada ao salvar, o formulário continua aberto com o erro e nada é gravado (R5).
-- [ ] **CA7.** Pelo teclado, Tab chega ao botão da lateral (1280 px) e ao flutuante (390 px) com o anel de foco visível; Enter abre o formulário; Esc fecha e o foco volta ao botão. Salvar também devolve o foco ao botão. Os dois medem pelo menos 48 × 48 px (R6).
-- [ ] **CA8.** Em 390 px, depois de excluir um lançamento, o aviso com Desfazer fica inteiro visível, sem sobrepor o botão flutuante (caixas sem interseção). Rolando Lançamentos até o fim com 20 lançamentos, o rodapé "Mostrando…" fica acima do botão (R7).
-- [ ] **CA9.** Em 360 px e 390 px, a barra de baixo não passa da largura da tela, mostra as cinco abas inteiras e a pílula fica só em volta do ícone da aba ativa. Com o formulário aberto, o botão flutuante e as barras ficam atrás do fundo escurecido (R8).
-- [ ] **CA10.** Sem sessão, `/app/resumo` leva a Entrar, sem botão flutuante e sem o da lateral. O formulário só oferece itens e cartões da própria conta; item ou cartão de outra conta no envio responde 404, como hoje (R3).
+- [x] **CA1.** Em 1280 px, em Resumo, Orçamento, Lançamentos, Ano, Ajustes e uma subtela de Ajustes (Cartões), o botão "+ Registrar", com nome acessível "Registrar lançamento", aparece no topo da barra lateral, com a largura dela, e abre o formulário. O cabeçalho de Lançamentos não tem mais "Registrar" (R1, R3).
+- [x] **CA2.** Em 390 px, o botão flutuante aparece em Resumo, Orçamento, Lançamentos e Ano, mostra "+ Registrar", tem nome acessível "Registrar lançamento" e 48 px de altura, e não aparece em Ajustes, em Cartões nem em Entrar. O cabeçalho de Lançamentos não tem "Registrar" (R1, R2).
+- [x] **CA3.** Em Orçamento de outubro de 2026, com hoje em 2 dez 2026, o formulário abre com data 01/10/2026. Em Resumo de dezembro de 2026, abre com 02/12/2026. Em Ano, abre com 02/12/2026 (R4).
+- [x] **CA4.** A partir do Resumo, registrar R$ 12,34 (1234 centavos) em um item de despesa: o formulário fecha, aparece "Lançamento salvo." e o gasto do mês sobe 1234 centavos sem recarregar. O mesmo em Lançamentos mostra a linha nova (R3, R5).
+- [x] **CA5.** A partir do Orçamento, um parcelado em 3 no cartão grava as três parcelas como pela tela de Lançamentos (mesma competência e centavos: R$ 100,00 = 3334 + 3333 + 3333) (R3).
+- [x] **CA6.** Com falha simulada ao salvar, o formulário continua aberto com o erro e nada é gravado (R5).
+- [x] **CA7.** Pelo teclado, Tab chega ao botão da lateral (1280 px) e ao flutuante (390 px) com o anel de foco visível; Enter abre o formulário; Esc fecha e o foco volta ao botão. Salvar também devolve o foco ao botão. Os dois medem pelo menos 48 × 48 px (R6).
+- [x] **CA8.** Em 390 px, depois de excluir um lançamento, o aviso com Desfazer fica inteiro visível, sem sobrepor o botão flutuante (caixas sem interseção). Rolando Lançamentos até o fim com 20 lançamentos, o rodapé "Mostrando…" fica acima do botão (R7).
+- [x] **CA9.** Em 360 px e 390 px, a barra de baixo não passa da largura da tela, mostra as cinco abas inteiras e a pílula fica só em volta do ícone da aba ativa. Com o formulário aberto, o botão flutuante e as barras ficam atrás do fundo escurecido (R8).
+- [x] **CA10.** Sem sessão, `/app/resumo` leva a Entrar, sem botão flutuante e sem o da lateral. O formulário só oferece itens e cartões da própria conta; item ou cartão de outra conta no envio responde 404, como hoje (R3).
 - [ ] **CA11.** Capturas antes e depois em 1280 e 390 px, claro e escuro, de Resumo, Orçamento, Lançamentos e Ano, mostradas ao PM antes da junção; `comparar.mjs` lista só as telas da área logada como mudadas.
 
 ## Telas
@@ -36,7 +36,9 @@ Origem: D-28 e GAP-053 (PM, 2 dez); foco do botão flutuante, que a 065 deixou p
 - Diferenças intencionais:
   - Nenhum artboard web tem o botão no topo da lateral (D-28 é nova). O desenho segue a R1 (PM, 2 dez); a aparência o PM aprova nas capturas.
   - O botão flutuante aparece também em Resumo, Orçamento e Ano, e o "+ Novo item" flutuante do artboard do Orçamento fica no cabeçalho (D-28).
-  - O aviso com Desfazer fica mais alto no celular do que no artboard (R7).
+  - O aviso com Desfazer fica mais alto no celular do que no artboard (R7), e Resumo, Orçamento, Lançamentos e Ano ganham 80 px de espaço no fim, a 390 px.
+  - No escuro, o botão flutuante não tem sombra (o token de sombra do escuro é vazio); no claro, mede igual ao artboard (118 × 48, 16 px, peso 800).
+  - A página marca `body[data-registrar="pronto"]` quando o botão já responde; os testes de navegador esperam por isso.
 
 ## Substituições
 - 042: "sem botão flutuante em nenhuma largura" e "o criar fica no topo do conteúdo" passam a seguir R1 e R2.

@@ -3,34 +3,32 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  Campo,
   CampoBusca,
-  CampoData,
-  CampoMoeda,
-  LinhaCampos,
   Cartao,
   CartaoVazio,
   Dialogo,
   FiltroLista,
   FormularioContainer,
   OpcaoUnica,
-  Select,
   Snackbar,
-  Switch,
   Tabela,
 } from "@meu-orcamento/design-system";
-import { AcoesNoCabecalho } from "@/components/slot-cabecalho";
 import {
-  criarLancamentoAction,
   desfazerExclusaoAction,
   editarLancamentoAction,
   excluirLancamentoAction,
   type RemovedLancamentoDTO,
 } from "@/app/actions/lancamentos";
+import {
+  CamposLancamento,
+  pagamentoDaLinha,
+  useCamposLancamento,
+  type CartaoTela,
+  type ItemTela,
+} from "@/components/formulario-lancamento";
+import { focarBotaoRegistrar, useAvisoRegistrar, useRegistrar } from "@/components/registrar-lancamento";
 import { planDeleteLancamento, type DeleteScope } from "@/domain/delete-lancamento";
 import type { LancamentoRow } from "@/domain/edit-lancamento";
-import { hojeDeBrasilia } from "@/domain/hoje";
-import { buildLancamentoDraft, ERRO_PARCELA_ZERADA, ERRO_PARCELAS, erroParcelaInicial } from "@/domain/lancamentos";
 import {
   filtrarLancamentos,
   itemDoFiltro,
@@ -42,7 +40,6 @@ import {
   textoMes,
   textoMesAno,
   textoParcela,
-  textoPrevia,
   textoValor,
   vazioDaLista,
   type ItemFiltro,
@@ -74,34 +71,7 @@ const OPCOES_PAGAMENTO = [
   { valor: "cartao", rotulo: "Crédito" },
 ];
 
-const ORDEM_ITENS = [
-  { tipo: "R", rotulo: "Receitas" },
-  { tipo: "F", rotulo: "Fixas" },
-  { tipo: "V", rotulo: "Variáveis" },
-  { tipo: "E", rotulo: "Anuais" },
-] as const;
-
-const PAGAMENTOS = [
-  { valor: "deb", rotulo: "Débito" },
-  { valor: "pix", rotulo: "Pix" },
-  { valor: "din", rotulo: "Dinheiro" },
-  { valor: "credito", rotulo: "Crédito" },
-] as const;
-
-type PagamentoForm = (typeof PAGAMENTOS)[number]["valor"];
-
-export type ItemTela = {
-  id: string;
-  tipo: string;
-  grupo: string;
-  nome: string;
-};
-
-export type CartaoTela = {
-  id: string;
-  apelido: string;
-  diaFechamento: number | null;
-};
+export type { CartaoTela, ItemTela };
 
 export type LinhaTela = {
   id: string;
@@ -123,17 +93,8 @@ export type LinhaTela = {
   cartaoFechamento: number | null;
 };
 
-type Erros = {
-  item?: string;
-  valor?: string;
-  data?: string;
-  cartao?: string;
-  parcelas?: string;
-  parcelaInicial?: string;
-  acao?: string;
-};
-
-type Painel = { modo: "novo" } | { modo: "editar"; id: string };
+/** Registrar abre pela casca (067, R3); aqui o painel é só o de edição. */
+type Painel = { modo: "editar"; id: string };
 
 type Aviso =
   | { tipo: "salvo"; ate: number }
@@ -147,22 +108,6 @@ export type LancamentosTelaProps = {
   itens: ItemTela[];
   cartoes: CartaoTela[];
 };
-
-function dataValida(iso: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
-  const [ano, mes, dia] = iso.split("-").map(Number);
-  if (ano === undefined || mes === undefined || dia === undefined) return false;
-  const data = new Date(ano, mes - 1, dia);
-  return data.getFullYear() === ano && data.getMonth() === mes - 1 && data.getDate() === dia;
-}
-
-function centavosParaEntrada(centavos: number): string {
-  const inteiro = Math.trunc(centavos);
-  const absoluto = Math.abs(inteiro);
-  const reais = Math.trunc(absoluto / 100);
-  const cent = absoluto % 100;
-  return `${inteiro < 0 ? "-" : ""}${reais},${String(cent).padStart(2, "0")}`;
-}
 
 function paraRow(linha: LinhaTela): LancamentoRow {
   return {
@@ -205,16 +150,6 @@ function textoApoio(linha: LinhaTela): string | undefined {
   return partes.length > 0 ? partes.join(" · ") : undefined;
 }
 
-function gruposDeItens(itens: readonly ItemTela[]) {
-  return ORDEM_ITENS.map((grupo) => ({
-    rotulo: grupo.rotulo,
-    opcoes: itens
-      .filter((item) => item.tipo === grupo.tipo)
-      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
-      .map((item) => ({ valor: item.id, rotulo: `${item.nome} · ${item.grupo}` })),
-  })).filter((grupo) => grupo.opcoes.length > 0);
-}
-
 function itensComALinha(ativos: readonly ItemTela[], linha: LinhaTela | null): ItemTela[] {
   if (!linha || ativos.some((item) => item.id === linha.itemId)) return [...ativos];
   return [
@@ -235,11 +170,6 @@ function cartoesComALinha(ativos: readonly CartaoTela[], linha: LinhaTela | null
   ];
 }
 
-/** Só dígitos. Vazio, sinal, vírgula ou letra: NaN. */
-function lerInteiro(texto: string): number {
-  return /^\d+$/.test(texto.trim()) ? Number(texto) : Number.NaN;
-}
-
 function fraseSaem(quantidade: number): string {
   return quantidade === 1 ? "1 lançamento sai da lista." : `${quantidade} lançamentos saem da lista.`;
 }
@@ -248,12 +178,6 @@ function mensagemDoAviso(aviso: Aviso): string {
   if (aviso.tipo === "salvo") return "Lançamento salvo.";
   if (aviso.falha) return "Não foi possível desfazer. A exclusão continua.";
   return aviso.count === 1 ? "Lançamento excluído." : `${aviso.count} lançamentos excluídos.`;
-}
-
-function pagamentoDaLinha(meio: string): PagamentoForm {
-  if (meio === "pix" || meio === "din") return meio;
-  if (meio === "cartao") return "credito";
-  return "deb";
 }
 
 export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, itens, cartoes }: LancamentosTelaProps) {
@@ -269,22 +193,17 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
   const [ocultar, setOcultar] = useState(false);
   const [painel, setPainel] = useState<Painel | null>(null);
   const [dialogo, setDialogo] = useState<null | "corrigir" | "excluir">(null);
-  const [itemId, setItemId] = useState<string | null>(null);
-  const [valor, setValor] = useState<number | null>(null);
-  const [data, setData] = useState("");
-  const [descricao, setDescricao] = useState("");
-  const [pagamento, setPagamento] = useState<PagamentoForm>("deb");
-  const [cartaoId, setCartaoId] = useState<string | null>(null);
-  const [parcelar, setParcelar] = useState(false);
-  const [parcelasTexto, setParcelasTexto] = useState("2");
-  const [inicialTexto, setInicialTexto] = useState("1");
-  const [erros, setErros] = useState<Erros>({});
   const [gravando, setGravando] = useState(false);
   const [escopoEditar, setEscopoEditar] = useState<"one" | "future" | null>(null);
   const [escopoExcluir, setEscopoExcluir] = useState<DeleteScope | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
-  const origem = useRef("registrar");
   const focoPendente = useRef<string | null>(null);
+  const registrar = useRegistrar();
+  const { limparSalvo, marcarDesfazer } = useAvisoRegistrar();
+
+  const linhaEdit = painel ? linhas.find((linha) => linha.id === painel.id) ?? null : null;
+  const campos = useCamposLancamento(itensComALinha(itens, linhaEdit), cartoesComALinha(cartoes, linhaEdit), false);
+  const { erros, setErros } = campos;
 
   useEffect(() => {
     setOcultar(window.localStorage.getItem(CHAVE_OCULTAR) === "1");
@@ -293,6 +212,14 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
   useEffect(() => {
     setTextoBusca(q);
   }, [q]);
+
+  // Um aviso por vez: o desta tela tira o "salvo" da casca, e o Desfazer impede que ele volte (067, R7).
+  useEffect(() => {
+    marcarDesfazer(aviso?.tipo === "desfazer");
+    if (aviso) limparSalvo();
+  }, [aviso, limparSalvo, marcarDesfazer]);
+
+  useEffect(() => () => marcarDesfazer(false), [marcarDesfazer]);
 
   useEffect(() => {
     if (!aviso) return undefined;
@@ -305,19 +232,13 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
     if (painel) return;
     const id = focoPendente.current;
     if (!id) return;
-    const elemento = id === "vazio"
-      ? document.querySelector<HTMLElement>(".mo-cartao-vazio button")
-      : document.getElementById(id);
-    const destino = elemento ?? (id.startsWith("lancamento-") ? document.getElementById("registrar") : null);
-    if (!destino) return;
+    // A linha saiu do mês (ou foi excluída): o foco vai ao botão de registrar da casca (067, R6).
+    const elemento = id === "registrar" ? null : document.getElementById(id);
+    if (elemento) elemento.focus();
+    else if (!focarBotaoRegistrar()) return;
     focoPendente.current = null;
-    destino.focus();
   }, [painel, linhas]);
 
-  const linhaEdit = painel?.modo === "editar" ? linhas.find((linha) => linha.id === painel.id) ?? null : null;
-  const novo = painel?.modo === "novo";
-  const itensForm = itensComALinha(itens, novo ? null : linhaEdit);
-  const cartoesForm = cartoesComALinha(cartoes, novo ? null : linhaEdit);
   const grupo = linhaEdit ? grupoDa(linhaEdit, irmas) : [];
 
   function escreverQuery(parcial: Partial<Record<"q" | "item" | "pagamento", string>>) {
@@ -341,106 +262,37 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
     setAviso((atual) => (atual?.tipo === "desfazer" ? atual : { tipo: "salvo", ate: Date.now() + 5000 }));
   }
 
-  function abrirNovo(de: "registrar" | "vazio") {
-    origem.current = de;
-    setPainel({ modo: "novo" });
-    setDialogo(null);
-    setItemId(null);
-    setValor(null);
-    setData(hojeDeBrasilia());
-    setDescricao("");
-    setPagamento("deb");
-    setCartaoId(null);
-    setParcelar(false);
-    setParcelasTexto("2");
-    setInicialTexto("1");
-    setErros({});
-  }
-
   function abrirEdicao(id: string) {
     const linha = linhas.find((atual) => atual.id === id);
     if (!linha) return;
-    origem.current = `lancamento-${id}`;
     setPainel({ modo: "editar", id });
     setDialogo(null);
-    setItemId(linha.itemId);
-    setValor(linha.valorCentavos);
-    setData(linha.dataTransacao.slice(0, 10));
-    setDescricao(linha.descricao);
-    setPagamento(pagamentoDaLinha(linha.meio));
-    setCartaoId(linha.cartaoId);
-    setParcelar(false);
-    setParcelasTexto("2");
-    setInicialTexto("1");
-    setErros({});
+    campos.preencher({
+      itemId: linha.itemId,
+      valor: linha.valorCentavos,
+      data: linha.dataTransacao.slice(0, 10),
+      descricao: linha.descricao,
+      pagamento: pagamentoDaLinha(linha.meio),
+      cartaoId: linha.cartaoId,
+    });
   }
 
   function fecharPainel() {
-    focoPendente.current = painel?.modo === "editar" ? `lancamento-${painel.id}` : origem.current;
+    focoPendente.current = painel ? `lancamento-${painel.id}` : null;
     setDialogo(null);
     setPainel(null);
   }
 
-  function validar(): Erros | null {
-    const achados: Erros = {};
-    if (!itemId) achados.item = "Selecione o item.";
-    if (valor == null || valor <= 0) achados.valor = "Informe um valor maior que zero.";
-    if (!dataValida(data)) achados.data = "Data inválida.";
-    if (pagamento === "credito" && !cartaoId) achados.cartao = "Selecione o cartão.";
-    if (novo && pagamento === "credito" && parcelar) {
-      if (!parcelasValidas) achados.parcelas = ERRO_PARCELAS;
-      else if (!inicialValida) achados.parcelaInicial = erroParcelaInicial(quantidadeParcelas);
-      if (parcelasValidas && valor != null && valor > 0 && valor < quantidadeParcelas) achados.valor = ERRO_PARCELA_ZERADA;
-    }
-    return Object.keys(achados).length > 0 ? achados : null;
-  }
-
-  async function criar() {
-    const achados = validar();
-    if (achados) {
-      setErros(achados);
-      return;
-    }
-    const item = itensForm.find((atual) => atual.id === itemId);
-    if (!item || valor == null) return;
-    setGravando(true);
-    const res = await criarLancamentoAction({
-      itemId: item.id,
-      descricao: descricao.trim() ? descricao : undefined,
-      valorBRL: centavosParaEntrada(valor),
-      dataISO: data,
-      pagamento: pagamento === "credito" ? (cartaoId ?? "") : pagamento,
-      parcelas: quantidadeParcelas,
-      parcelaInicial,
-    });
-    setGravando(false);
-    if (!res.ok) {
-      setErros({ acao: "Não foi possível salvar. Os campos continuam preenchidos." });
-      return;
-    }
-    focoPendente.current = "registrar";
-    setPainel(null);
-    mostrarSalvo();
-    router.refresh();
-  }
-
   async function gravar(scope: "one" | "future") {
-    const achados = validar();
-    if (achados || !linhaEdit || valor == null || !itemId) {
+    const achados = campos.validar();
+    if (achados || !linhaEdit || campos.valor == null || !campos.itemId) {
       if (achados) setErros(achados);
       setDialogo(null);
       return;
     }
     setGravando(true);
-    const res = await editarLancamentoAction({
-      id: linhaEdit.id,
-      itemId,
-      descricao: descricao.trim() ? descricao : undefined,
-      valorBRL: centavosParaEntrada(valor),
-      dataISO: data,
-      pagamento: pagamento === "credito" ? (cartaoId ?? "") : pagamento,
-      scope,
-    });
+    const { itemId, descricao, valorBRL, dataISO, pagamento } = campos.envio();
+    const res = await editarLancamentoAction({ id: linhaEdit.id, itemId, descricao, valorBRL, dataISO, pagamento, scope });
     setGravando(false);
     if (!res.ok) {
       // Com a pergunta aberta, ela fica: a pessoa tenta de novo sem escolher outra vez (051, R3).
@@ -455,22 +307,18 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
   }
 
   function aoSalvar() {
-    const achados = validar();
+    const achados = campos.validar();
     if (achados) {
       setErros(achados);
       return;
     }
-    if (painel?.modo === "editar" && grupo.length > 1) {
+    if (grupo.length > 1) {
       setErros({});
       setEscopoEditar(null);
       setDialogo("corrigir");
       return;
     }
-    if (painel?.modo === "editar") {
-      void gravar("one");
-      return;
-    }
-    void criar();
+    void gravar("one");
   }
 
   async function confirmarExclusao() {
@@ -517,51 +365,18 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
   const itensFiltro = opcoesDoFiltroDeItem(linhas, itemAtivo);
   const rodape = vazio === "mes" ? null : rodapeLista(visiveis.length, linhas.length);
 
-  const itemSelecionado = itensForm.find((item) => item.id === itemId) ?? null;
-  const cartaoSelecionado = cartoesForm.find((cartao) => cartao.id === cartaoId) ?? null;
-  const parcelando = novo && pagamento === "credito" && parcelar;
-  const quantidadeParcelas = parcelando ? lerInteiro(parcelasTexto) : 1;
-  const parcelaInicial = parcelando ? lerInteiro(inicialTexto) : 1;
-  const parcelasValidas = quantidadeParcelas >= 1 && quantidadeParcelas <= 60;
-  const inicialValida = parcelaInicial >= 1 && parcelaInicial <= quantidadeParcelas;
-  const draft = novo && itemSelecionado && valor != null && valor > 0 && dataValida(data) && parcelasValidas && inicialValida && (pagamento !== "credito" || cartaoId)
-    ? buildLancamentoDraft({
-        itemId: itemSelecionado.id,
-        itemNome: itemSelecionado.nome,
-        itemTipo: itemSelecionado.tipo,
-        descricao,
-        valorBRL: centavosParaEntrada(valor),
-        dataISO: data,
-        pagamento: pagamento === "credito" ? (cartaoId ?? "") : pagamento,
-        parcelas: quantidadeParcelas,
-        parcelaInicial,
-        diaFechamentoCartao: cartaoSelecionado?.diaFechamento ?? null,
-      })
-    : null;
-  const previa = draft && draft.ok
-    ? textoPrevia(draft.parcelas, {
-        cartao: pagamento === "credito",
-        diaFechamento: cartaoSelecionado?.diaFechamento ?? null,
-      })
-    : null;
-  const descricaoDialogo = descricao.trim() || itemSelecionado?.nome || linhaEdit?.descricao || "";
+  const descricaoDialogo = campos.descricao.trim() || campos.itemSelecionado?.nome || linhaEdit?.descricao || "";
   const planoExclusao = linhaEdit && escopoExcluir
     ? planDeleteLancamento(paraRow(linhaEdit), grupo, escopoExcluir)
     : null;
 
   return (
     <div className="mo-lancamentos">
-      <AcoesNoCabecalho>
-        <button id="registrar" type="button" className="mo-botao mo-botao--primario" onClick={() => abrirNovo("registrar")}>
-          Registrar
-        </button>
-      </AcoesNoCabecalho>
-
       {vazio === "mes" ? (
         <CartaoVazio
           titulo={`Nenhum lançamento em ${textoMes(competencia)}`}
           frase="Registre cada gasto ou receita para acompanhar o que já foi usado no mês."
-          acao={{ rotulo: "Registrar lançamento", onPress: () => abrirNovo("vazio") }}
+          acao={{ rotulo: "Registrar lançamento", onPress: () => registrar("vazio") }}
         />
       ) : (
         <div className="mo-lancamentos__filtros">
@@ -639,7 +454,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
 
       <FormularioContainer
         aberto={painel !== null}
-        titulo={novo ? "Registrar lançamento" : "Editar lançamento"}
+        titulo="Editar lançamento"
         apoio={linhaEdit ? textoApoio(linhaEdit) : undefined}
         textoSalvar="Salvar"
         salvarDesabilitado={gravando}
@@ -666,130 +481,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
           ),
         } : undefined}
       >
-        <div key={painel?.modo === "editar" ? painel.id : "novo"} className="mo-formulario__campos">
-          <Select
-            id="item"
-            rotulo="Item"
-            valor={itemId}
-            placeholder="Escolha"
-            erro={erros.item}
-            grupos={gruposDeItens(itensForm)}
-            onMudar={(valorEscolhido) => {
-              setItemId(valorEscolhido);
-              setErros((atual) => ({ ...atual, item: undefined, acao: undefined }));
-            }}
-          />
-          <LinhaCampos>
-            <CampoMoeda
-              id="valor"
-              rotulo="Valor (R$)"
-              valor={valor}
-              erro={erros.valor}
-              ajuda={parcelando && inicialValida && parcelaInicial > 1 ? "Valor total da compra, com as parcelas anteriores." : undefined}
-              onMudar={(centavos) => {
-                setValor(centavos);
-                setErros((atual) => ({ ...atual, valor: undefined, acao: undefined }));
-              }}
-            />
-            <CampoData
-              id="data"
-              rotulo="Data"
-              valor={data}
-              erro={erros.data}
-              onMudar={(valorEscolhido) => {
-                setData(valorEscolhido);
-                setErros((atual) => ({ ...atual, data: undefined, acao: undefined }));
-              }}
-            />
-          </LinhaCampos>
-          <Campo
-            id="descricao"
-            rotulo="Descrição"
-            valor={descricao}
-            onMudar={(valorEscolhido) => {
-              setDescricao(valorEscolhido);
-              setErros((atual) => ({ ...atual, acao: undefined }));
-            }}
-          />
-          <Select
-            id="pagamento"
-            rotulo="Pagamento"
-            valor={pagamento}
-            grupos={[{ rotulo: "Formas", opcoes: [...PAGAMENTOS] }]}
-            onMudar={(valorEscolhido) => {
-              const proximo = valorEscolhido === "pix" || valorEscolhido === "din" || valorEscolhido === "credito" ? valorEscolhido : "deb";
-              setPagamento(proximo);
-              if (proximo !== "credito") {
-                setCartaoId(null);
-                setParcelar(false);
-              }
-              setErros((atual) => ({ ...atual, cartao: undefined, parcelas: undefined, parcelaInicial: undefined, acao: undefined }));
-            }}
-          />
-          {pagamento === "credito" ? (
-            cartoesForm.length === 0 ? (
-              <p>Nenhum cartão ativo.</p>
-            ) : (
-              <Select
-                id="cartao"
-                rotulo="Cartão"
-                valor={cartaoId}
-                placeholder="Escolha"
-                erro={erros.cartao}
-                grupos={[{
-                  rotulo: "Cartões",
-                  opcoes: cartoesForm.map((cartao) => ({ valor: cartao.id, rotulo: cartao.apelido })),
-                }]}
-                onMudar={(valorEscolhido) => {
-                  setCartaoId(valorEscolhido);
-                  setErros((atual) => ({ ...atual, cartao: undefined, acao: undefined }));
-                }}
-              />
-            )
-          ) : null}
-          {novo && pagamento === "credito" ? (
-            <Switch id="parcelar" rotulo="Parcelar" marcado={parcelar} onMudar={(marcado) => {
-              setParcelar(marcado);
-              setParcelasTexto("2");
-              setInicialTexto("1");
-              setErros((atual) => ({ ...atual, parcelas: undefined, parcelaInicial: undefined, acao: undefined }));
-            }} />
-          ) : null}
-          {parcelando ? (
-            <Campo
-              id="parcelas"
-              rotulo="Parcelas"
-              valor={parcelasTexto}
-              teclado="numerico"
-              erro={erros.parcelas}
-              onMudar={(valorEscolhido) => {
-                setParcelasTexto(valorEscolhido);
-                setErros((atual) => ({ ...atual, valor: undefined, parcelas: undefined, parcelaInicial: undefined, acao: undefined }));
-              }}
-            />
-          ) : null}
-          {parcelando ? (
-            <Campo
-              id="parcela-inicial"
-              rotulo="Começa na parcela"
-              valor={inicialTexto}
-              teclado="numerico"
-              erro={erros.parcelaInicial}
-              onMudar={(valorEscolhido) => {
-                setInicialTexto(valorEscolhido);
-                setErros((atual) => ({ ...atual, parcelaInicial: undefined, acao: undefined }));
-              }}
-            />
-          ) : null}
-          {previa ? (
-            <div className="mo-lancamentos__previa">
-              {previa.titulo ? <p>{previa.titulo}</p> : null}
-              {previa.linhas.map((linha) => <p key={linha}>{linha}</p>)}
-              {previa.aviso ? <p>{previa.aviso}</p> : null}
-            </div>
-          ) : null}
-          {erros.acao ? <p role="alert">{erros.acao}</p> : null}
-          {painel?.modo === "editar" ? (
+        <CamposLancamento campos={campos} chave={painel ? painel.id : "fechado"}>
+          {painel ? (
             <button
               id="excluir-lancamento"
               type="button"
@@ -802,7 +495,7 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
               Excluir lançamento
             </button>
           ) : null}
-        </div>
+        </CamposLancamento>
       </FormularioContainer>
 
       {dialogo === "excluir" && linhaEdit ? (

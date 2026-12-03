@@ -155,6 +155,14 @@ export interface DialogoProps {
 export interface FabProps {
   readonly rotulo: string;
   readonly onPress: () => void;
+  /** Nome para o leitor de tela quando o texto visível é curto (ex.: "+ Registrar" / "Registrar lançamento", 067). */
+  readonly nomeAcessivel?: string;
+  readonly id?: string;
+}
+
+/** Botão de ação da navegação comum: topo da lateral ou flutuante (067). */
+export interface AcaoNavegacao extends FabProps {
+  readonly id: string;
 }
 
 export interface OpcaoSelect {
@@ -215,6 +223,8 @@ export interface NavegacaoPrincipalProps {
   readonly abas: ReadonlyArray<AbaNavegacao>;
   readonly ativa: string;
   readonly onNavegar: (id: string) => void;
+  /** Entre a marca e as abas, só a partir de 720 px (067, R1). */
+  readonly acao?: AcaoNavegacao;
 }
 
 export type ModoTema = 'light' | 'dark' | 'system';
@@ -376,6 +386,10 @@ export interface ShellAppProps {
   readonly cabecalho: ReactNode;
   /** As ações descem para a linha de baixo quando não cabem ao lado do título (053, R5). Só no web. */
   readonly quebraCabecalho?: boolean;
+  /** Ação no topo da lateral (067, R1). */
+  readonly acaoPrincipal?: AcaoNavegacao;
+  /** Botão flutuante, só abaixo de 720 px (067, R2). Com ele, o aviso e o fim do conteúdo sobem (R7). */
+  readonly flutuante?: AcaoNavegacao;
   readonly children: ReactNode;
 }
 

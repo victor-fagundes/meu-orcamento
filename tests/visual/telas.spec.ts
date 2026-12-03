@@ -82,7 +82,7 @@ const ESTADOS: Estado[] = [
   } },
   { nome: "orcamento-novo-item", rota: "/app/orcamento", preparar: async (page) => page.getByRole("button", { name: /Novo item/ }).first().click() },
   { nome: "lancamentos", rota: "/app/lancamentos" },
-  { nome: "lancamentos-registrar", rota: "/app/lancamentos", preparar: async (page) => page.locator("#registrar").click() },
+  { nome: "lancamentos-registrar", rota: "/app/lancamentos", preparar: async (page) => page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click() },
   // Menu do filtro a partir de 720 px; folha de opções abaixo disso (066, R5).
   { nome: "lancamentos-filtro-item", rota: "/app/lancamentos", preparar: async (page) => page.locator("#filtro-item").click() },
   { nome: "lancamentos-editar-parcela", rota: "/app/lancamentos", preparar: async (page) => {

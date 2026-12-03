@@ -5,16 +5,34 @@ import { CabecalhoTela, ShellApp } from "@meu-orcamento/design-system";
 import type { IconName } from "@meu-orcamento/design-system";
 import { AREAS, abaAtiva, caminhoComMes, navegacaoMesDaArea } from "@/components/casca-abas";
 import { useMesDaTela } from "@/components/mes-da-tela";
+import {
+  ID_REGISTRAR_FLUTUANTE,
+  ID_REGISTRAR_LATERAL,
+  ProvedorRegistrar,
+  useRegistrar,
+} from "@/components/registrar-lancamento";
 import { AncoraCabecalho, ProvedorSlotCabecalho } from "@/components/slot-cabecalho";
+
+/** Telas com o botão flutuante abaixo de 720 px (067, R2; D-28). Ajustes e subtelas, não. */
+const COM_FLUTUANTE = new Set(["resumo", "orcamento", "lancamentos", "ano"]);
+const ROTULO_REGISTRAR = "+ Registrar";
+const NOME_REGISTRAR = "Registrar lançamento";
 
 function mesDaQuery(raw: string | null): string | null {
   return raw && /^\d{4}-\d{2}$/.test(raw) ? raw : null;
 }
 
 export function CascaApp({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const mesDaTela = useMesDaTela();
+  const area = AREAS.find((item) => item.id === abaAtiva(pathname));
+  const competencia = mesDaQuery(params.get("mes")) ?? mesDaTela;
   return (
     <ProvedorSlotCabecalho>
-      <CascaMiolo>{children}</CascaMiolo>
+      <ProvedorRegistrar mesDaTela={area?.pedeMes ? competencia : null}>
+        <CascaMiolo>{children}</CascaMiolo>
+      </ProvedorRegistrar>
     </ProvedorSlotCabecalho>
   );
 }
@@ -23,6 +41,7 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
+  const registrar = useRegistrar();
   const ativa = abaAtiva(pathname);
   const area = AREAS.find((item) => item.id === ativa);
   const mesDaTela = useMesDaTela();
@@ -50,6 +69,12 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
           }
           router.push(destino.endereco);
         }}
+        acaoPrincipal={{ id: ID_REGISTRAR_LATERAL, rotulo: ROTULO_REGISTRAR, nomeAcessivel: NOME_REGISTRAR, onPress: () => registrar("lateral") }}
+        flutuante={
+          COM_FLUTUANTE.has(ativa)
+            ? { id: ID_REGISTRAR_FLUTUANTE, rotulo: ROTULO_REGISTRAR, nomeAcessivel: NOME_REGISTRAR, onPress: () => registrar("flutuante") }
+            : undefined
+        }
         quebraCabecalho={ativa === "orcamento" || ativa === "lancamentos"}
         cabecalho={
           ativa === "ano" || ativa === "ajustes" ? null : (

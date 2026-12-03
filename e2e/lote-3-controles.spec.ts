@@ -142,7 +142,7 @@ for (const t of TEMAS) {
       await cartao(page);
       for (const largura of [390, 1280]) {
         await abrir(page, "/app/lancamentos", largura);
-        await page.locator("#registrar").click();
+        await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
         const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
         // Valor e Data dividem uma linha (045, GAP-046): a linha conta como um bloco.
         const campos = painel.locator(".mo-formulario__campos > :is(.mo-campo, .mo-select, .mo-linha-campos)");
@@ -185,7 +185,7 @@ for (const t of TEMAS) {
       const itens = await novaConta(page);
       await abrir(page, "/app/lancamentos", 1280);
       for (const [digitado, centavos, descricao] of [["1800", 180000, "Sofá"], ["1.800,50", 180050, "Mesa"]] as const) {
-        await page.locator("#registrar").click();
+        await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
         const painel = page.getByRole("dialog", { name: "Registrar lançamento" });
         await painel.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
         const valor = painel.getByLabel("Valor (R$)");

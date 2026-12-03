@@ -86,11 +86,11 @@ async function parcelar(page: Page): Promise<{ descricao: string; apelido: strin
 
 async function irLancamentos(page: Page, mes = MES) {
   await ir(page, `/app/lancamentos?mes=${mes}`);
-  await expect(page.locator("#registrar")).toBeVisible();
+  await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeVisible();
 }
 
 async function preencherRegistro(page: Page, descricao: string, valor = "186,40"): Promise<Locator> {
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const p = dialogo(page, "Registrar lançamento");
   await p.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await p.getByLabel("Valor (R$)").fill(valor);
@@ -409,12 +409,13 @@ for (const width of [390, 719]) {
         await expect(aviso).toContainText("Lançamento excluído.");
         const c = await caixa(aviso);
         const barra = await caixa(page.locator(".mo-nav"));
-        expect(Math.round(barra.y - (c.y + c.height))).toBe(16);
+        // Acima do botão flutuante: 16 + 48 + 16 px da barra (067, R7).
+        expect(Math.round(barra.y - (c.y + c.height))).toBe(80);
         expect(await porCima(botao(aviso, "Desfazer"))).toBe(true);
         if (tema === "light") await foto(page, `ca6-aviso-${s}`);
 
         // Com formulário aberto, Salvar e Cancelar ficam acima do aviso.
-        await page.locator("#registrar").click();
+        await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
         const p = dialogo(page, "Registrar lançamento");
         await expect.poll(() => porCima(botao(p, "Salvar"))).toBe(true);
         await expect.poll(() => porCima(botao(p, "Cancelar"))).toBe(true);
@@ -491,7 +492,7 @@ for (const width of [720, 1280]) {
       return p;
     };
     await irLancamentos(page);
-    await page.locator("#registrar").click();
+    await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
     await fechar(await conferir("Registrar lançamento", "registrar"));
     await linha(page, descricao).click();
     await botao(await conferir("Editar lançamento", "editar"), "Salvar").click();
@@ -580,7 +581,7 @@ test.describe("CA9 em 390 px", () => {
     await irLancamentos(page);
     const p = dialogo(page, "Registrar lançamento");
     for (const sair of ["Cancelar", "fora", "voltar", "Esc"]) {
-      await page.locator("#registrar").click();
+      await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
       await expect(p.getByLabel("Item")).toBeFocused();
       await p.getByLabel("Descrição").fill("não grava");
       if (sair === "Cancelar") await botao(p, "Cancelar").click();
@@ -588,13 +589,13 @@ test.describe("CA9 em 390 px", () => {
       if (sair === "voltar") await page.goBack();
       if (sair === "Esc") await page.keyboard.press("Escape");
       await expect(p).toHaveCount(0);
-      await expect(page.locator("#registrar")).toBeFocused();
+      await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeFocused();
       await expect(page).toHaveURL(/lancamentos\?mes=2026-11/);
     }
     expect(await doMes(page, MES, "não grava")).toEqual([]);
 
     // Tab não sai do formulário.
-    await page.locator("#registrar").click();
+    await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
     for (let i = 0; i < 14; i += 1) {
       await page.keyboard.press("Tab");
       expect(await p.evaluate((el) => el.contains(document.activeElement))).toBe(true);
@@ -627,7 +628,7 @@ test.describe("CA9 em 390 px", () => {
     await page.waitForURL("**/app/lancamentos**");
     const p = dialogo(page, "Registrar lançamento");
     for (let i = 0; i < 3; i += 1) {
-      await page.locator("#registrar").click();
+      await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
       await expect(p).toBeVisible();
       await botao(p, "Cancelar").click();
       await expect(p).toHaveCount(0);
@@ -675,7 +676,7 @@ test.describe("CA9 em 390 px", () => {
 
   test("com menos movimento, a transição dura zero", async ({ page }) => {
     await irLancamentos(page);
-    await page.locator("#registrar").click();
+    await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
     const p = dialogo(page, "Registrar lançamento");
     expect(await p.evaluate((el) => getComputedStyle(el).animationDuration)).toBe("0.2s");
     await page.emulateMedia({ reducedMotion: "reduce" });

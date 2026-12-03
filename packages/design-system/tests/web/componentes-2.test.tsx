@@ -106,9 +106,20 @@ describe('Dialogo (web)', () => {
   });
 });
 
-describe('Fab (web)', () => {
-  it('não renderiza nada no web (FAB é só do celular)', () => {
-    const { container } = render(<Fab rotulo="+ Novo item" onPress={() => undefined} />);
-    expect(container.innerHTML).toBe('');
+describe('Fab (web, 067)', () => {
+  it('desenha o botão com o texto visível e o nome acessível próprio', () => {
+    const onPress = vi.fn();
+    render(<Fab id="registrar-flutuante" rotulo="+ Registrar" nomeAcessivel="Registrar lançamento" onPress={onPress} />);
+    const botao = screen.getByRole('button', { name: 'Registrar lançamento' });
+    expect(botao).toHaveTextContent('+ Registrar');
+    expect(botao).toHaveAttribute('id', 'registrar-flutuante');
+    expect(botao).toHaveClass('mo-fab');
+    fireEvent.click(botao);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem nome acessível, o texto é o nome', () => {
+    render(<Fab rotulo="+ Novo item" onPress={() => undefined} />);
+    expect(screen.getByRole('button', { name: '+ Novo item' })).toBeInTheDocument();
   });
 });

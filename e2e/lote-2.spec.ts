@@ -58,7 +58,7 @@ async function abrir(page: Page, rota: string, largura: number) {
   await page.setViewportSize({ width: largura, height: 800 });
   await page.goto(rota);
   await expect(page.locator(".mo-skeleton")).toHaveCount(0);
-  await expect(page.locator(".mo-cabecalho__acoes button").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('body[data-registrar="pronto"]')).toBeVisible({ timeout: 20_000 });
 }
 
 async function caixa(alvo: Locator) {

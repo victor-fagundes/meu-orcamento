@@ -43,7 +43,7 @@ async function preencher(page: Page, dados: { valor: string; parcelas: string; i
   const apelido = await criarCartao(page);
   const descricao = `ZETA ${Date.now()}`;
   await page.goto("/app/lancamentos?mes=2026-08");
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const p = painel(page);
   await p.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await p.getByLabel("Valor (R$)").fill(dados.valor);
@@ -98,7 +98,7 @@ test("CA2: cartão sem fechamento avisa e usa o mês da compra", async ({ page }
   await expect(novo).toHaveCount(0);
   cartoes.push(apelido);
   await page.goto("/app/lancamentos?mes=2026-08");
-  await page.locator("#registrar").click();
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
   const p = painel(page);
   await p.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await p.getByLabel("Valor (R$)").fill("1000,00");
@@ -150,8 +150,8 @@ for (const width of [1280, 390]) {
 
       await salvar(page);
       await expect(p).toHaveCount(0);
-      await expect(conteudo(page).getByText("Lançamento salvo.")).toBeVisible();
-      await expect(page.locator("#registrar")).toBeFocused();
+      await expect(page.getByText("Lançamento salvo.")).toBeVisible();
+      await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeFocused();
       await expect(linha(page, descricao)).toContainText("4/10");
       await foto(page, "lista-agosto");
       await linha(page, descricao).click();
