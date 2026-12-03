@@ -1,6 +1,6 @@
 # 067 · Lote 6, parte 2: navegação comum e Registrar de qualquer tela
 
-Status: implemented · Implementada: 2 dez; PR 30 juntado em 2 dez · Ready: PM, 2 dez · Conferida em 2 dez, 6 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-02 · Depende de: 042 (implemented), 051, 053, 061, 065, 066 (verified)
+Status: verified · Verified: PM, 2 dez · Implementada: 2 dez; PR 30 juntado em 2 dez · Ready: PM, 2 dez · Conferida em 2 dez, 6 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-02 · Depende de: 042 (implemented), 051, 053, 061, 065, 066 (verified)
 
 ## Objetivo
 A pessoa registra um gasto de onde estiver, sem ir antes a Lançamentos: no computador, pelo botão no topo da barra lateral; no celular, pelo botão flutuante. A barra lateral e a de baixo ficam iguais em todas as telas da área logada.
