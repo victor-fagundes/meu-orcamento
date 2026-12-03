@@ -37,8 +37,8 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - Fluxo SDD: `/nova-spec` cria → `/conferir-spec <n>` confere → PM marca `ready` → `/planejar-spec <n>` (histórias grandes) → PM aprova o plano → `/implementar-spec <n>` → `/revisar-tela <nome>` → PM marca `verified`.
 - Tarefa grande: mostre o plano antes de editar.
 - Commit que muda código, testes ou configuração vai por branch e PR, com os testes passando; direto na main, só documentos.
-- Todo PR roda os testes no GitHub (`.github/workflows/testes.yml`). Uma rodada completa por PR; três só quando o PR mexer na estrutura dos testes.
-- Junte o PR sem perguntar quando tudo passar, ou quando só falhar algo conhecido do GAP-029 que passa ao rodar sozinho (fluxo "Um arquivo sozinho").
+- PR é juntado com a rodada local passando (`npm run test:e2e:partes` ou os arquivos sozinhos); não esperar nem repetir os testes do GitHub. Uma rodada completa por PR; três só quando o PR mexer na estrutura dos testes.
+- Junte o PR sem perguntar quando a rodada local passar, ou quando só falhar algo conhecido do GAP-029 que passa ao rodar sozinho (fluxo "Um arquivo sozinho").
 - Pare e chame o PM só em: falha nova, mudança no banco de produção, escolha de produto, ou para o verified, que é do PM.
 - Relatórios e perguntas ao PM em português.
 
