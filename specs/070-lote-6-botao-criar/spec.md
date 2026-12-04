@@ -1,6 +1,6 @@
 # 070 · Lote 6, parte 5: um só botão de criar por tela
 
-Status: ready · Criada: 2026-12-04 · Depende de: 067, 066, 044, 047
+Status: implemented · Criada: 2026-12-04 · Depende de: 067, 066, 044, 047
 
 ## Objetivo
 Cada tela tem um único botão de criar, sempre no mesmo lugar: o botão da lateral (720 px ou mais) e o flutuante (abaixo de 720 px). Onde a tela tem ação própria, o botão vira "+ Novo" e abre um menu curto. O formulário já abre preenchido pelo contexto da tela.
@@ -18,18 +18,18 @@ Origem: D-31 e GAP-057 (PM, 3 dez); respostas às perguntas do GAP-057 (PM, 4 de
 - R8. Foco, aviso com Desfazer e espaço no fim do conteúdo seguem a 067 (R6, R7): ao fechar o formulário aberto pelo menu, o foco volta ao "+ Novo".
 
 ## Critérios de aceite
-- **CA1.** Em 1280 px, em Resumo, Lançamentos, Ano, Ajustes e na aba Arquivados de Categorias, o botão da lateral mostra "+ Registrar", tem nome acessível "Registrar lançamento" e abre o formulário direto (R1).
-- **CA2.** Em 1280 px, em Orçamento com Variáveis marcado, o botão da lateral mostra "+ Novo", tem nome acessível "Novo, abre opções"; ao clicar, abre o Menu do DS com "Lançamento" e "Item em Variáveis", nessa ordem. Trocar para Fixas muda para "Item em Fixas" (R2, R3).
-- **CA3.** Em 1280 px, em Cartões, o menu tem "Lançamento" e "Cartão"; em Categorias com Anuais marcado, "Lançamento" e "Categoria em Anuais". Cada opção abre o formulário certo (R2).
-- **CA4.** Em 390 px, em Orçamento, Cartões e Categorias, o botão flutuante mostra "+ Novo" e abre a Folha de opções do DS com título "Novo" e as mesmas opções do CA2 e CA3. Em Ajustes (página principal) e em Conta não há botão flutuante (R3, R6).
-- **CA5.** Em 1280 e 390 px, com o menu ou a folha aberta, Esc, toque fora e voltar do navegador fecham sem abrir formulário e devolvem o foco ao "+ Novo". Pelo teclado, Enter abre o menu, as setas percorrem as opções e Enter escolhe (R3, R8).
-- **CA6.** Em 1280 e 390 px, com dados, Orçamento não tem "Novo item em…", Categorias não tem "+ Nova categoria" e Cartões não tem "Adicionar cartão" no cabeçalho nem no conteúdo (R4).
-- **CA7.** Orçamento sem itens, Lançamentos sem lançamentos e Cartões sem cartão ativo mostram o botão do estado vazio, que abre o mesmo formulário da opção do menu (R5).
-- **CA8.** Em Lançamentos de outubro de 2026 (mês que não é o atual), com filtro de item "Mercado" e pagamento "Pix", "+ Registrar" abre o formulário com data 01/10/2026, item "Mercado" e pagamento "Pix". Salvar sem mudar grava assim (R7).
-- **CA9.** Em Lançamentos com filtro de item arquivado, o formulário abre sem item marcado; com busca "uber" e sem filtro, abre sem item e sem pagamento marcados (R7).
-- **CA10.** Ao salvar ou cancelar um formulário aberto pelo menu, o foco volta ao "+ Novo"; em 390 px, o aviso "Lançamento salvo." fica inteiro acima do botão flutuante (R8).
-- **CA11.** Sem sessão, `/app/orcamento` leva a Entrar, sem "+ Novo". O menu só cria na própria conta; item, categoria ou cartão de outra conta no envio responde 404, como hoje.
-- **CA12.** Capturas lado a lado (antes e depois) em 1280 e 390 px, claro, de Orçamento, Lançamentos, Cartões e Categorias, incluindo o menu aberto (1280) e a folha aberta (390), mostradas ao PM antes da junção.
+- [x] **CA1.** Em 1280 px, em Resumo, Lançamentos, Ano, Ajustes e na aba Arquivados de Categorias, o botão da lateral mostra "+ Registrar", tem nome acessível "Registrar lançamento" e abre o formulário direto (R1).
+- [x] **CA2.** Em 1280 px, em Orçamento com Variáveis marcado, o botão da lateral mostra "+ Novo", tem nome acessível "Novo, abre opções"; ao clicar, abre o Menu do DS com "Lançamento" e "Item em Variáveis", nessa ordem. Trocar para Fixas muda para "Item em Fixas" (R2, R3).
+- [x] **CA3.** Em 1280 px, em Cartões, o menu tem "Lançamento" e "Cartão"; em Categorias com Anuais marcado, "Lançamento" e "Categoria em Anuais". Cada opção abre o formulário certo (R2).
+- [x] **CA4.** Em 390 px, em Orçamento, Cartões e Categorias, o botão flutuante mostra "+ Novo" e abre a Folha de opções do DS com título "Novo" e as mesmas opções do CA2 e CA3. Em Ajustes (página principal) e em Conta não há botão flutuante (R3, R6).
+- [x] **CA5.** Em 1280 e 390 px, com o menu ou a folha aberta, Esc, toque fora e voltar do navegador fecham sem abrir formulário e devolvem o foco ao "+ Novo". Pelo teclado, Enter abre o menu, as setas percorrem as opções e Enter escolhe (R3, R8).
+- [x] **CA6.** Em 1280 e 390 px, com dados, Orçamento não tem "Novo item em…", Categorias não tem "+ Nova categoria" e Cartões não tem "Adicionar cartão" no cabeçalho nem no conteúdo (R4).
+- [x] **CA7.** Orçamento sem itens, Lançamentos sem lançamentos e Cartões sem cartão ativo mostram o botão do estado vazio, que abre o mesmo formulário da opção do menu (R5).
+- [x] **CA8.** Em Lançamentos de outubro de 2026 (mês que não é o atual), com filtro de item "Mercado" e pagamento "Pix", "+ Registrar" abre o formulário com data 01/10/2026, item "Mercado" e pagamento "Pix". Salvar sem mudar grava assim (R7).
+- [x] **CA9.** Em Lançamentos com filtro de item arquivado, o formulário abre sem item marcado; com busca "uber" e sem filtro, abre sem item e sem pagamento marcados (R7).
+- [x] **CA10.** Ao salvar ou cancelar um formulário aberto pelo menu, o foco volta ao "+ Novo"; em 390 px, o aviso "Lançamento salvo." fica inteiro acima do botão flutuante (R8).
+- [x] **CA11.** Sem sessão, `/app/orcamento` leva a Entrar, sem "+ Novo". O menu só cria na própria conta; item, categoria ou cartão de outra conta no envio responde 404, como hoje.
+- [ ] **CA12.** Capturas lado a lado (antes e depois) em 1280 e 390 px, claro, de Orçamento, Lançamentos, Cartões e Categorias, incluindo o menu aberto (1280) e a folha aberta (390), mostradas ao PM antes da junção.
 
 ## Telas
 - Artboards: os de cada tela (`web-orc-dados`, `web-lanc-lista`, Cartões e Categorias em `telas-web/` e `telas-app/`); menu pelo Menu de ações do DS; folha pela Folha de opções do DS (066).
@@ -59,11 +59,13 @@ Nenhuma. P1 (filtro Crédito), P2 ("Cartão") e P3 (Categoria sem tipo) respondi
 
 **Testes antes:** unidade de `preenchimento-registro` (item ativo, arquivado, Pix, Crédito com 1 e com 2 cartões, só busca: CA8, CA9); `e2e/botao-criar-070.spec.ts` com CA1 a CA11.
 
-**Tarefas:** T1 regra R7 com testes · T2 DS: ação com opções, lista com setas, folha (R2, R3; CA2–CA5) · T3 casca e telas, saem os botões, vazio de Cartões (R1, R4–R6; CA1, CA6, CA7) · T4 preenchimento em Lançamentos (R7; CA8, CA9) · T5 foco e aviso (R8; CA10, CA11) · T6 testes antigos e capturas (CA12).
+**Tarefas (T1–T6 feitas em 4 dez; CA12 espera o PM):** T1 regra R7 com testes · T2 DS: ação com opções, lista com setas, folha (R2, R3; CA2–CA5) · T3 casca e telas, saem os botões, vazio de Cartões (R1, R4–R6; CA1, CA6, CA7) · T4 preenchimento em Lançamentos (R7; CA8, CA9) · T5 foco e aviso (R8; CA10, CA11) · T6 testes antigos e capturas (CA12).
 
 **Riscos:** testes que clicam nos botões que saem (`ajustes`, `celular`, `orcamento`, `parcela-n`) e CA1/CA2 da 067 (`navegacao-067`); flutuante em Cartões e Categorias pode cobrir o fim da lista (067 R7).
 
 **Depende do PM:** só a aprovação das capturas (CA12).
+
+**Na implementação (4 dez):** testes em `e2e/botao-criar-070.spec.ts` (CA1–CA11) e `preenchimento-registro.test.ts`. A página principal de Ajustes mostra Categorias ao lado a partir de 960 px e fica com "+ Registrar" (R1). Categoria sem tipo marcado abre o formulário em Receitas, como já era (não em branco). Frase nova do vazio de Cartões: "Adicione um cartão para lançar compras no crédito." Nas telas com ação própria, o botão já abre como "+ Novo", sem piscar "+ Registrar".
 
 ## Verificação
 Preenchido pelo PM: data e resultado.
