@@ -1,4 +1,4 @@
-import { borda, brandBlue, brandInk, brandYellow, camadas, controle, darkColors, elevation, formulario, grafico, grid, larguras, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
+import { borda, brandBlue, brandInk, brandYellow, camadas, controle, darkColors, elevation, entrada, formulario, grafico, grid, larguras, lightColors, motion, radius, scrim, spacing, stateTokens, typography } from './tokens.ts';
 
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -95,6 +95,7 @@ export function buildCss(): string {
     `  --formulario-popover-largura: ${formulario.popoverLargura}px;`,
   ].join('\n');
   const controleVars = Object.entries(controle).map(([k, v]) => `  --controle-${kebab(k)}: ${v}px;`).join('\n');
+  const entradaVars = Object.entries(entrada).map(([k, v]) => `  --entrada-${kebab(k)}: ${v}px;`).join('\n');
   const graficoVars = [
     `  --grafico-altura: ${grafico.altura}px;`,
     `  --grafico-barra-largura: ${grafico.barraLargura}px;`,
@@ -118,6 +119,7 @@ ${gradeVars}
 ${camadaVars}
 ${formularioVars}
 ${controleVars}
+${entradaVars}
 ${graficoVars}
 ${bordaVars}
 ${larguraVars}

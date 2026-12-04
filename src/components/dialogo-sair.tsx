@@ -3,6 +3,7 @@
 import { Dialogo } from "@meu-orcamento/design-system";
 import { authClient } from "@/lib/auth-client";
 import { limparMarcaSessao } from "@/lib/marca-sessao";
+import { apagarUltimoEmail } from "@/lib/ultimo-email";
 
 export function DialogoSair({ aberto, onCancelar }: { aberto: boolean; onCancelar: () => void }) {
   return (
@@ -16,6 +17,7 @@ export function DialogoSair({ aberto, onCancelar }: { aberto: boolean; onCancela
       onCancelar={onCancelar}
       onConfirmar={() => {
         limparMarcaSessao();
+        apagarUltimoEmail();
         void authClient.signOut().then(() => {
           window.location.assign("/login");
         });

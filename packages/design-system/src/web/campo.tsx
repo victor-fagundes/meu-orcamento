@@ -26,8 +26,10 @@ export function Campo({
   teclado = 'texto',
   tipo = 'texto',
   completar,
+  ajuda,
 }: CampoProps) {
   const idErro = `${id}-erro`;
+  const idAjuda = `${id}-ajuda`;
   const temFrase = erro !== undefined && erro !== '';
   const marcado = invalido || temFrase;
   const inputMode = tipo === 'email' ? 'email' : tipo === 'senha' ? undefined : modoTeclado[teclado];
@@ -45,10 +47,11 @@ export function Campo({
         inputMode={inputMode}
         autoComplete={completar ? completarHtml[completar] : undefined}
         aria-invalid={marcado ? 'true' : undefined}
-        aria-describedby={temFrase ? idErro : undefined}
+        aria-describedby={temFrase ? idErro : ajuda ? idAjuda : undefined}
         onChange={(evento) => onMudar(evento.target.value)}
       />
       {temFrase ? <span id={idErro} className="mo-campo__erro" role="alert">{erro}</span> : null}
+      {!temFrase && ajuda ? <span id={idAjuda} className="mo-campo__ajuda">{ajuda}</span> : null}
     </div>
   );
 }

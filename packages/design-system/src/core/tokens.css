@@ -69,6 +69,7 @@
   --type-tracking-titulo: -0.02em;
   --type-tracking-display: -0.04em;
   --type-tracking-sobretitulo: 0.04em;
+  --type-tracking-entrada: -0.03em;
   --motion-fast: 150ms;
   --motion-base: 200ms;
   --motion-slow: 300ms;
@@ -120,6 +121,14 @@
   --controle-seta-fonte: 22px;
   --controle-campo-tabela: 40px;
   --controle-marca-nome-fonte: 18px;
+  --entrada-painel: 560px;
+  --entrada-marca-painel: 40px;
+  --entrada-marca-celular: 72px;
+  --entrada-nome-celular: 26px;
+  --entrada-frase-fonte: 44px;
+  --entrada-frase-linha: 48px;
+  --entrada-barra-fonte: 18px;
+  --entrada-link-fonte: 13px;
   --grafico-altura: 228px;
   --grafico-barra-largura: 140px;
   --borda-linha: 1px;

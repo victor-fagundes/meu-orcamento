@@ -112,6 +112,14 @@ const ESTADOS: Estado[] = [
 
 const PUBLICAS: Estado[] = [
   { nome: "entrar", rota: "/login" },
+  // Senha errada numa conta que não existe: banner de erro (069, CA11).
+  { nome: "entrar-erro", rota: "/login", preparar: async (page) => {
+    await page.locator('input[name="email"]').fill("ninguem@test.local");
+    await page.locator('input[name="password"]').fill("senha-errada");
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /incorretos/ })).toBeVisible();
+  } },
+  { nome: "sessao-expirada", rota: "/login?sessao=expirada" },
   { nome: "criar-conta", rota: "/cadastro" },
   { nome: "esqueci", rota: "/esqueci-senha" },
   { nome: "404", rota: "/nao-existe" },
@@ -143,7 +151,8 @@ for (const tema of TEMAS) {
   test(`telas públicas · ${tema}`, async ({ page }) => {
     mkdirSync(pasta, { recursive: true });
     await temaNoTeste(page, tema);
-    for (const estado of PUBLICAS) for (const largura of LARGURAS) await capturar(page, estado, largura, tema);
+    // Entrada também em 1920 px (069, CA2 e CA11).
+    for (const estado of PUBLICAS) for (const largura of [...LARGURAS, 1920]) await capturar(page, estado, largura, tema);
   });
 
   test(`telas da conta · ${tema}`, async ({ page }) => {

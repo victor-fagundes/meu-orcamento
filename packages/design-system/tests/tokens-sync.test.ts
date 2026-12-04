@@ -23,6 +23,14 @@ describe('tokens.css sincronizado com tokens.ts', () => {
     expect(css).toContain('--bottom-bar-height: 76px');
     expect(css).toContain('--content-max-width: 960px');
     expect(css).toContain('--entrada-largura: 400px');
+    // 069: painel da entrada, marca, frase e espaçamento da web-entrar e da telas-app/entrar.
+    expect(css).toContain('--entrada-painel: 560px');
+    expect(css).toContain('--entrada-marca-painel: 40px');
+    expect(css).toContain('--entrada-marca-celular: 72px');
+    expect(css).toContain('--entrada-nome-celular: 26px');
+    expect(css).toContain('--entrada-frase-fonte: 44px');
+    expect(css).toContain('--entrada-frase-linha: 48px');
+    expect(css).toContain('--type-tracking-entrada: -0.03em');
     expect(css).not.toContain('@font-face');
   });
 });

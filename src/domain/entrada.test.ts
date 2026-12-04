@@ -3,6 +3,7 @@ import {
   FRASE_CREDENCIAL,
   FRASE_EMAIL_USADO,
   FRASE_FALHA,
+  FRASE_FALHA_ENTRAR,
   FRASE_LINK_CONVITE,
   FRASE_LINK_INDISPONIVEL,
   FRASE_LINK_PRAZO,
@@ -41,7 +42,8 @@ describe("entrada", () => {
     expect(FRASE_CREDENCIAL).toBe("E-mail ou senha incorretos. Confira os dados e tente de novo.");
     expect(FRASE_EMAIL_USADO).toBe("Já existe uma conta com esse e-mail.");
     expect(FRASE_FALHA).toBe("Não foi possível salvar. Os campos continuam preenchidos.");
-    expect(FRASE_SESSAO).toBe("Sua sessão expirou. Entre de novo para continuar. Nada do que você digitou foi perdido.");
+    expect(FRASE_FALHA_ENTRAR).toBe("Não foi possível entrar. Verifique sua conexão e tente de novo.");
+    expect(FRASE_SESSAO).toBe("Sua sessão expirou. Entre novamente para continuar.");
     expect(FRASE_LINK_CONVITE).toBe("Enviaremos um link para você criar uma nova senha.");
     expect(FRASE_LINK_INDISPONIVEL).toBe("A recuperação de senha por e-mail ainda não está disponível.");
     expect(FRASE_LINK_PRAZO).toBe("O link vale por 30 minutos. Se não chegar, você pode pedir outro.");

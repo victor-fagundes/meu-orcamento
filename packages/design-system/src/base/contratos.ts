@@ -31,6 +31,8 @@ export interface CampoProps {
   /** Ausente continua texto visível. */
   readonly tipo?: 'texto' | 'email' | 'senha';
   readonly completar?: 'nome' | 'email' | 'senha-atual' | 'senha-nova';
+  /** Apoio fixo sob o campo; some quando há `erro` (069, R7). */
+  readonly ajuda?: string;
 }
 
 export interface MedidorProps {

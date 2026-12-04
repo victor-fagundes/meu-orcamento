@@ -1,6 +1,6 @@
 # 069 · Lote 6, parte 4: Entrada (Entrar, Criar conta, Esqueci a senha, Sessão expirada)
 
-Status: ready · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (R6: só a marca fica parada); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 048 (implemented), 064, 065, 068 (verified)
+Status: implemented · Implementada: 3 dez · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (R6: só a marca fica parada); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 048 (implemented), 064, 065, 068 (verified)
 
 ## Objetivo
 As telas de antes de entrar ficam como nos artboards: no computador, painel da marca com fundo próprio e formulário centrado na coluna da direita; no celular, conteúdo no topo, como no app.
@@ -18,27 +18,28 @@ Origem: auditoria visual, seção 3.1 (EN1 a EN10, EV1, CC2, CC3, ES2, ER2, ER3,
 - R6. **A marca fica parada quando aparece um aviso:** o banner de erro ou de sessão expirada entra acima do título do formulário, e o formulário se ajusta como no artboard (`web-entrar-erro`, `web-sessao-expirada`); a marca não muda de lugar (PM, 3 dez) (ER2).
 - R7. **Textos:**
   - Falha de conexão em Entrar: "Não foi possível entrar. Verifique sua conexão e tente de novo." (PM, 3 dez; hoje "Não foi possível salvar…", ER3).
+  - Sessão expirada: "Sua sessão expirou. Entre novamente para continuar." (PM, 3 dez; substitui a frase da FR-010 da 048 e do artboard).
   - Criar conta: "Use pelo menos 8 caracteres." sempre visível sob a Senha; com senha curta, vira o erro do campo (CC2).
 - R8. **Sessão expirada:** só E-mail, Senha e Entrar, sem "Esqueci a senha" nem "Criar conta"; e-mail já preenchido e foco na Senha (SE2). O e-mail vem de uma cópia guardada neste navegador ao entrar, usada só nesta tela e apagada ao Sair da conta (PM, 3 dez); sem cópia, o campo fica vazio e o foco vai para o E-mail.
 - R9. Claro e escuro com os tokens do DS; o painel usa `field` nos dois.
 
 ## Critérios de aceite
-- [ ] **CA1.** Em 1280 px, Entrar: o painel vai de x = 0 a 560, com fundo `field` em toda a altura; o formulário mede 400 px e seu centro fica a ±2 px do centro da coluna da direita (x = 920). O mesmo em Criar conta, Esqueci a senha e Sessão expirada (R1).
-- [ ] **CA2.** Em 1920 px, o painel continua com 560 px e o formulário, com 400 px, tem o centro a ±2 px de x = 1240 (R1).
-- [ ] **CA3.** Em 959 px não há painel e o conteúdo começa no topo; em 960 px há duas colunas e "Meu Orçamento" e a frase não quebram em mais linhas que no artboard de 1280 (R1, R3).
-- [ ] **CA4.** No painel, o símbolo mede 40 px e fica na mesma linha de "Meu Orçamento"; a frase usa 44/48 e −0,03em (R2).
-- [ ] **CA5.** Em 390 px, Entrar começa no topo (marca a no máximo 48 px do topo), com símbolo de 72 px e margem de 24 px; "Entrar" não aparece, mas é o `h1` para o leitor de tela. Criar conta e Esqueci a senha mostram "‹" e o título, sem a marca; "‹" leva a Entrar (R3, R5).
-- [ ] **CA6.** "Esqueci a senha" fica a no máximo 12 px abaixo do campo Senha, e "Criar conta" a no máximo 12 px abaixo do botão, cada um com alvo de pelo menos 48 px de altura, em 1280 e 390 px (R4).
-- [ ] **CA7.** Em cada tela, há um só `h1` e nenhum título antes dele (R5).
-- [ ] **CA8.** Com senha errada, o banner aparece acima do título "Entrar" e a marca não muda de posição (diferença de 0 px), em 1280 e 390 px (R6).
-- [ ] **CA9.** Com falha de rede simulada, Entrar mostra "Não foi possível entrar. Verifique sua conexão e tente de novo." e mantém os campos preenchidos. Criar conta mostra "Use pelo menos 8 caracteres." antes de enviar; com "1234", o mesmo texto vira o erro do campo (R7).
-- [ ] **CA10.** Em `/login?sessao=expirada` não há "Esqueci a senha" nem "Criar conta"; depois de entrar e a sessão expirar neste navegador, o e-mail vem preenchido e o foco está na Senha. Depois de Sair da conta, Entrar e a sessão expirada abrem com o e-mail vazio. Num navegador limpo, a sessão expirada abre com o e-mail vazio e o foco no E-mail (R8).
+- [x] **CA1.** Em 1280 px, Entrar: o painel vai de x = 0 a 560, com fundo `field` em toda a altura; o formulário mede 400 px e seu centro fica a ±2 px do centro da coluna da direita (x = 920). O mesmo em Criar conta, Esqueci a senha e Sessão expirada (R1).
+- [x] **CA2.** Em 1920 px, o painel continua com 560 px e o formulário, com 400 px, tem o centro a ±2 px de x = 1240 (R1).
+- [x] **CA3.** Em 959 px não há painel e o conteúdo começa no topo; em 960 px há duas colunas e "Meu Orçamento" e a frase não quebram em mais linhas que no artboard de 1280 (R1, R3).
+- [x] **CA4.** No painel, o símbolo mede 40 px e fica na mesma linha de "Meu Orçamento"; a frase usa 44/48 e −0,03em (R2).
+- [x] **CA5.** Em 390 px, Entrar começa no topo (marca a no máximo 48 px do topo), com símbolo de 72 px e margem de 24 px; "Entrar" não aparece, mas é o `h1` para o leitor de tela. Criar conta e Esqueci a senha mostram "‹" e o título, sem a marca; "‹" leva a Entrar (R3, R5).
+- [x] **CA6.** "Esqueci a senha" fica a no máximo 12 px abaixo do campo Senha, e "Criar conta" a no máximo 12 px abaixo do botão, cada um com alvo de pelo menos 48 px de altura, em 1280 e 390 px (R4).
+- [x] **CA7.** Em cada tela, há um só `h1` e nenhum título antes dele (R5).
+- [x] **CA8.** Com senha errada, o banner aparece acima do título "Entrar" e a marca não muda de posição (diferença de 0 px), em 1280 e 390 px (R6).
+- [x] **CA9.** Com falha de rede simulada, Entrar mostra "Não foi possível entrar. Verifique sua conexão e tente de novo." e mantém os campos preenchidos. A sessão expirada mostra "Sua sessão expirou. Entre novamente para continuar." Criar conta mostra "Use pelo menos 8 caracteres." antes de enviar; com "1234", o mesmo texto vira o erro do campo (R7).
+- [x] **CA10.** Em `/login?sessao=expirada` não há "Esqueci a senha" nem "Criar conta"; depois de entrar e a sessão expirar neste navegador, o e-mail vem preenchido e o foco está na Senha. Depois de Sair da conta, Entrar e a sessão expirada abrem com o e-mail vazio. Num navegador limpo, a sessão expirada abre com o e-mail vazio e o foco no E-mail (R8).
 - [ ] **CA11.** Capturas lado a lado (antes e depois) de Entrar, Entrar com erro, Sessão expirada, Criar conta e Esqueci a senha em 1280, 1920 e 390 px, claro e escuro, mostradas ao PM antes da junção; as telas da área logada não mudam (R1 a R9).
 
 ## Telas
 - Artboards: `telas-web/web-entrar`, `web-entrar-erro`, `web-criar-conta`, `web-esqueci`, `web-sessao-expirada`; em 390 px, `telas-app/entrar`, `entrar-erro`, `criar-conta`, `esqueci-senha` (D-13).
 - Estados: erro (banner com `role="alert"`), sessão expirada (banner de atenção), enviando (botão desativado, como hoje). Sem vazio nem carregando.
-- Diferenças intencionais em relação ao artboard: Esqueci a senha continua só com o aviso da D-12 até a 026, na moldura nova (PM, 3 dez); acima de 1280 px o painel fica com 560 px e o formulário centrado no resto (PM, 3 dez).
+- Diferenças intencionais em relação ao artboard: o aviso da sessão expirada usa a frase mais curta da R7 (PM, 3 dez); Esqueci a senha continua só com o aviso da D-12 até a 026, na moldura nova (PM, 3 dez); acima de 1280 px o painel fica com 560 px e o formulário centrado no resto (PM, 3 dez).
 
 ## Fora de escopo
 - Formulário de Esqueci a senha e a tela Link enviado: ficam na 026, que recebeu o EV1 como critério (CA15).

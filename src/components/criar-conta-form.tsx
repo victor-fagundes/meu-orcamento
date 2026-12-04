@@ -5,6 +5,7 @@ import { Banner, Botao, Campo } from "@meu-orcamento/design-system";
 import {
   FRASE_EMAIL_USADO,
   FRASE_FALHA,
+  FRASE_SENHA_CURTA,
   emailAparado,
   emailJaUsado,
   mensagemEmail,
@@ -64,9 +65,7 @@ export function CriarContaForm() {
   }
 
   return (
-    <EntradaMoldura>
-      {banner ? <Banner tipo="erro">{banner}</Banner> : null}
-      <h1>Criar conta</h1>
+    <EntradaMoldura titulo="Criar conta" voltar aviso={banner ? <Banner tipo="erro">{banner}</Banner> : null}>
       <Campo id="name" rotulo="Nome" completar="nome" valor={nome} onMudar={setNome} erro={erroNome} />
       <Campo
         id="email"
@@ -82,6 +81,7 @@ export function CriarContaForm() {
         rotulo="Senha"
         tipo="senha"
         completar="senha-nova"
+        ajuda={FRASE_SENHA_CURTA}
         valor={senha}
         onMudar={setSenha}
         erro={erroSenha}

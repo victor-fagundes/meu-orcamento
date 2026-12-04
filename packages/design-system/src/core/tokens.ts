@@ -82,7 +82,7 @@ export const typography = {
   caption: { size: 12, line: 16 },
   weights: { regular: 400, medium: 500, bold: 700, extrabold: 800 },
   /** Letter-spacing, em em (064, R9). */
-  tracking: { titulo: -0.02, display: -0.04, sobretitulo: 0.04 },
+  tracking: { titulo: -0.02, display: -0.04, sobretitulo: 0.04, entrada: -0.03 },
 } as const;
 
 /** Espessuras de borda, em px (064, R9). */
@@ -185,6 +185,13 @@ export const grafico = {
 
 /** Fundo escurecido atrás de painel, folha e diálogo, por tema (064, R3, D-27). */
 export const scrim = { claro: 'rgba(25, 28, 32, 0.32)', escuro: 'rgba(0, 0, 0, 0.6)' } as const;
+
+/**
+ * Telas de antes de entrar (069, web-entrar e telas-app/entrar). `painel`: coluna da marca a partir de 960 px;
+ * `marcaPainel`/`marcaCelular`: símbolo; `nomeCelular`: "Meu Orçamento" abaixo de 960 px (auditoria EN7);
+ * `fraseFonte`/`fraseLinha`: "O que ainda cabe neste mês." no painel; `barraFonte`: título ao lado do ‹; `linkFonte`: "Esqueci a senha".
+ */
+export const entrada = { painel: 560, marcaPainel: 40, marcaCelular: 72, nomeCelular: 26, fraseFonte: 44, fraseLinha: 48, barraFonte: 18, linkFonte: 13 } as const;
 
 /** Grid: celular até 719 px, desktop a partir de 720 px. */
 export const grid = {
