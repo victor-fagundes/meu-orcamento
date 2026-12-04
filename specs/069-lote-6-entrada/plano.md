@@ -54,4 +54,4 @@ Não há migração.
 - A cópia do e-mail fica no navegador até Sair ou Excluir: em computador compartilhado, quem abrir a sessão expirada vê o e-mail (decisão do PM, P3).
 
 ## O que depende do PM
-- Aprovar este plano e, na T9, as capturas.
+- Plano aprovado pelo PM em 3 dez ("siga com a 069"); falta, na T9, aprovar as capturas.
