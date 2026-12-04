@@ -125,7 +125,7 @@ Cinco testes estavam desatualizados ou dependiam de dados que não criavam, e fo
 ### Acrescentado aos lotes da correção visual (30 nov 2026)
 
 - **Lote 5 (acessibilidade):** título principal do Ano; setinha "›" de Categorias lida junto com o nome do tipo; identificador `conteudo` duplicado; região principal de Ano e Ajustes.
-- **Lote 6 (divisão, PM, 2 dez; ordem revista pelo PM no mesmo dia):** uma spec por tela, nesta ordem: Lançamentos no celular e no computador (GAP-054), navegação comum (com o botão de registrar lançamento, GAP-053 e D-28), troca de tema (parte 3, spec 068, GAP-051, D-30), Resumo (parte 4), Orçamento, Ano, Ajustes e Entrada. Tema antes do Resumo (PM, 3 dez).
+- **Lote 6 (divisão, PM, 2 dez; ordem revista pelo PM no mesmo dia):** uma spec por tela, nesta ordem: Lançamentos no celular e no computador (GAP-054), navegação comum (com o botão de registrar lançamento, GAP-053 e D-28), troca de tema (parte 3, spec 068, GAP-051, D-30), Entrada (parte 4, spec 069), Resumo (parte 5), Orçamento, Ano e Ajustes. Tema e Entrada antes do Resumo (PM, 3 dez).
 - **Lote 6, parte do Ano (D-29, PM, 2 dez):** filtro "Categorias ›" de seleção múltipla, pela D-12 (menu a partir de 720 px, folha de baixo abaixo disso); só esconde linhas, com totais de tipo e "Sobra no ano" calculados com tudo; aviso "Mostrando X de Y categorias"; lembrado no navegador; em Realizado e Planejado. Itens ficam de fora por enquanto. Entra junto do GAP-048 e do GAP-049.
 - **Lote 6 (montagem):** os testes do Resumo que usam o botão "Filtros" vão mudar, porque o botão sai (D-12).
 
