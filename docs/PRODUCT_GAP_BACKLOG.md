@@ -118,6 +118,16 @@ No gap in this backlog proposes skipping Spec-Driven Delivery or delivering API-
 | GAP-055 | Migração do banco feita à mão na publicação | P2 | Na 068 (3 dez), o PM rodou `npm run db:migrate` no próprio PowerShell, colando o endereço direto do Neon. Pedido do PM: aplicar as migrações automaticamente na publicação de produção da Vercel, só no ambiente de produção (prévias não), sem ninguém ver o endereço do banco (vem das variáveis da Vercel). Decidir como: passo de migração no build de produção ou na ação do GitHub antes da publicação; e o que acontece se a migração falhar (a publicação para). |
 | GAP-056 | Aviso de SSL do drizzle-kit no endereço do banco | P3 | Visto na migração da 068 (3 dez): o drizzle-kit avisa que `sslmode=require` vai mudar de comportamento numa versão futura do driver do Postgres. Texto do aviso (PM, 3 dez): "The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'. In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees. If you want the current behavior, explicitly use 'sslmode=verify-full'." Hoje `require` já age como `verify-full`; para manter isso, trocar para `sslmode=verify-full` na Vercel e no passo a passo da migração, e conferir que o site e a migração continuam conectando. |
 | GAP-057 | Um só botão de criar por tela | P2 | Lote 6, parte 5, depois da Entrada (D-31, PM, 3 dez). "+ Registrar" em Resumo, Lançamentos e Ano abre o formulário já preenchido (mês da tela; filtros de item e pagamento em Lançamentos). Em Orçamento, Cartões e Categorias vira "+ Novo" com menu curto: "Lançamento" primeiro e a ação da tela depois, acompanhando a aba. Saem os botões próprios de criar ("Novo item", "+ Nova categoria", "Adicionar cartão"). Celular e computador. A decidir na spec: botões de criar dos estados vazios (044 FR-025, `orcamento-vazio`, `web-orc-vazio`, Lançamentos vazio da 045); menu como folha de baixo no celular (D-12); o que o botão faz na aba Itens arquivados; nome de "+ Novo" para o leitor de tela. |
+| GAP-058 | Open Finance pelo Meu Pluggy | P2 | D-32 (PM, 4 dez). Trazer os lançamentos do banco pelo plano pessoal gratuito do Meu Pluggy. Depois de "Vai sobrar / Vai faltar" (GAP-024) e antes do app. A spec começa conferindo os termos atuais do plano pessoal. Planejar junto com o GAP-063. |
+| GAP-059 | Categorização automática por regras | P2 | D-32 (PM, 4 dez). Sugerir o item do lançamento por regras (ex.: descrição contém um texto → item), sem IA. Depois do GAP-024 e antes do app, junto do GAP-058. |
+| GAP-060 | Tipo "Guardar" | P3 | Protótipo do appim (D-32). Quinto tipo no Orçamento, "Guardar" (reserva, investimentos): não conta como gasto, sai da sobra do mês e aparece como "Guarda" na previsão e como "Guardado" no Ano. Demais melhorias do appim. |
+| GAP-061 | Pago / a pagar e a receber | P3 | Protótipo do appim (D-32). Situação "Já paguei / Ainda não paguei" (e receber) em lançamentos fora do cartão, cartão "A pagar e a receber" no Resumo, filtro em Lançamentos e "Repetir todo mês". Fica na lista "só depois de uma conversa própria do PM". |
+| GAP-062 | Tela da fatura do cartão | P3 | Protótipo do appim (D-32). Fatura por cartão e mês com total e situação (Aberta, Fechada, Paga, Paga em parte); pagar total ou parcial, com o restante na fatura seguinte; "Fechar hoje"; datas só desta fatura; ajuste ao valor do banco fora do orçamento; débito automático. Reúne três linhas das demais melhorias do appim. |
+| GAP-063 | Importar e conciliar | P3 | Protótipo do appim (D-32). Extrato ou fatura em OFX, CSV ou PDF comparados com o mês: "Já lançado", "Valor diferente", "Novo" e "Para você decidir", com Aplicar por linha e Desfazer da importação inteira. Planejar junto com o Open Finance (GAP-058). |
+| GAP-064 | Avisos | P3 | Protótipo do appim (D-32). Ajustes › Avisos: aviso a 80% do planejado, vencimentos do dia às 9h num aviso só e débito automático da fatura. Demais melhorias do appim. |
+| GAP-065 | Saúde financeira | P3 | Protótipo do appim (D-32). Nota de 0 a 100 por mês com cinco critérios e pesos (poupança, reserva, aderência ao plano, estabilidade, consistência), limitada se o mês previsto ficar negativo, e ajustes de plano sugeridos. Fica na lista "só depois de uma conversa própria do PM". |
+| GAP-066 | Arquivados com restaurar | P3 | Protótipo do appim (D-32). Ajustes › Arquivados com itens e cartões arquivados e o botão "Restaurar"; hoje a aba Arquivados de Categorias é só leitura. Demais melhorias do appim. |
+| GAP-067 | Sobra no ano com previsão | P3 | Protótipo do appim (D-32). No Ano, "Sobra no ano" até hoje e com a previsão dos meses que faltam, barra prevista tracejada e "Guardado no ano". Depende do GAP-024 e do GAP-060. |
 
 ### GAP-015 corrigido em 30 nov 2026
 
@@ -132,18 +142,19 @@ Cinco testes estavam desatualizados ou dependiam de dados que não criavam, e fo
 
 ## Depois do app: demais melhorias do benchmark appim
 
-Fonte: análise do appim no Projeto do claude.ai, fora do repositório (PM, 30 nov 2026).
+Fonte: análise do appim no Projeto do claude.ai, fora do repositório (PM, 30 nov 2026). Referência: o protótipo do appim, artifact do claude.ai (D-32, PM, 4 dez). Open Finance (GAP-058) e categorização por regras (GAP-059) vêm antes do app (D-32).
 
-- Mudar fechamento ou vencimento de uma só fatura e "fechar hoje".
-- Ajuste de fatura para bater com o banco.
-- Tela de fatura do cartão.
-- Aviso diário de vencimentos.
-- Importação OFX com conciliação.
+- Mudar fechamento ou vencimento de uma só fatura e "fechar hoje" (GAP-062).
+- Ajuste de fatura para bater com o banco (GAP-062).
+- Tela de fatura do cartão (GAP-062).
+- Aviso diário de vencimentos (GAP-064).
+- Importação OFX com conciliação (GAP-063; planejar junto com o Open Finance, GAP-058).
+- Tipo "Guardar" (GAP-060), Arquivados com restaurar (GAP-066) e sobra no ano com previsão (GAP-067).
 
 Só depois de uma conversa própria do PM:
 
-- Contas a pagar (pago/não pago).
-- Nota de saúde financeira.
+- Contas a pagar (pago/não pago) (GAP-061).
+- Nota de saúde financeira (GAP-065).
 - Espaço familiar.
 - Leitura de notificações do banco.
 

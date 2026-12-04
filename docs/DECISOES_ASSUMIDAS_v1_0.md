@@ -284,6 +284,15 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 
 *03/12/2026*
 
+### D-32 · Open Finance e categorização automática
+- Integrar o Open Finance pelo plano pessoal gratuito do Meu Pluggy (GAP-058). A spec da integração começa conferindo os termos atuais do plano pessoal do Meu Pluggy.
+- Categorização automática sem IA, por regras (GAP-059).
+- As duas entram depois de "Vai sobrar / Vai faltar" (GAP-024) e antes do app mobile.
+- Open Finance sai da lista de fora do escopo do ARCHITECTURE.
+- O protótipo do appim (artifact do claude.ai, fora do repositório) é a referência das melhorias do appim (GAP-060 a GAP-067). "Importar e conciliar" (GAP-063) é planejado junto com o Open Finance. A ordem das demais melhorias não muda.
+
+*04/12/2026*
+
 ### D-33 · Resumo pelos artboards v2 (lote 6, parte 6)
 - O Resumo passa a seguir `telas-web/web-resumo-v2.dc.html` (computador) e `telas-app/resumo-v2.dc.html` (celular), no lugar de `web-resumo-dados` e `telas-app/resumo`. A organização vem do protótipo do appim (artifact do claude.ai, fora do repositório).
 - No lote 6 entra só o que já existe: "Disponível neste mês", os quatro cartões por tipo, "Gasto por semana", alertas, ocultar valores e setas de mês.

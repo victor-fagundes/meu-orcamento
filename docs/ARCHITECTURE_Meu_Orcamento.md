@@ -142,7 +142,6 @@ meu-orcamento/                  # .cursor/projects/meu-orcamento
 ## 7. Non-goals técnicos (Release A)
 
 - Offline / service worker avançado
-- Open Finance / sync bancário
 - Microserviços
 - OCR de imagem
 - App store / binário nativo
