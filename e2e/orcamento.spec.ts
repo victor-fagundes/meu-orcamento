@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { criarPeloNovo } from "./apoio/novo";
 
 test.describe.configure({ mode: "default", timeout: 120_000 });
 
@@ -38,8 +39,8 @@ test("criar categoria e item no tipo, cancelar não grava", async ({ page }) => 
   await page.goto("/app/orcamento");
   await page.getByRole("radiogroup", { name: "Tipo" }).getByText("Variáveis").click();
   await expect(page).toHaveURL(/tipo=V/);
-  const novo = page.locator(".mo-cabecalho__acoes").getByRole("button", { name: /Novo item/ });
-  expect(await novo.evaluate((el) => getComputedStyle(el).position)).not.toBe("fixed");
+  // O item novo nasce pelo "+ Novo" da casca, que não flutua a partir de 720 px (070, R2).
+  const novo = { click: () => criarPeloNovo(page, /^Item em/) };
 
   await novo.click();
   const cancelar = page.getByRole("dialog", { name: "Novo item" });
@@ -115,7 +116,9 @@ test("teclado alcança a tela, sem intervalo e sem flutuante, no escuro", async 
   await page.keyboard.press("ArrowRight");
   await expect(page).toHaveURL(/tipo=V/);
   await expect(grupo.getByRole("radio", { name: "Variáveis" })).toBeChecked();
-  await expect(page.locator(".mo-cabecalho__acoes").getByRole("button", { name: /Novo item em / })).toBeVisible();
+  // O criar da tela saiu do cabeçalho para o "+ Novo" da lateral (070, R4).
+  await expect(page.locator(".mo-cabecalho__acoes").getByRole("button", { name: /Novo item em / })).toHaveCount(0);
+  await expect(page.locator("#registrar-lateral")).toHaveAccessibleName("Novo, abre opções");
   await expect(page.locator('input[type="date"]')).toHaveCount(0);
   await expect(page.locator(".mo-fab", { hasText: "Novo item" })).toHaveCount(0);
 

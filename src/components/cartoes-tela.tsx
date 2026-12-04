@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Botao, Campo, Dialogo, FormularioContainer } from "@meu-orcamento/design-system";
+import { Botao, Campo, CartaoVazio, Dialogo, FormularioContainer } from "@meu-orcamento/design-system";
 import { atualizarCartaoAction, criarCartaoAction, inativarCartaoAction } from "@/app/actions/cartoes";
 import { focarLinha } from "@/components/focar-linha";
+import { useAcaoDaTela } from "@/components/registrar-lancamento";
 import { textoLinhaCartao } from "@/domain/cartoes";
 
 export type CartaoLinha = {
@@ -119,11 +120,20 @@ export function CartoesTela({ cartoes }: { cartoes: CartaoLinha[] }) {
     router.refresh();
   }
 
+  // "+ Novo" da casca: "Cartão" abre o mesmo formulário (070, R2; D-31).
+  useAcaoDaTela("Cartão", abrirNovo);
+
   return (
     <section>
       <h1>Cartões</h1>
       <p className="mo-ajustes__apoio">Use o dia de fechamento para definir em qual fatura cada compra entra.</p>
-      {ativos.length === 0 ? <p>Nenhum cartão ativo.</p> : null}
+      {ativos.length === 0 ? (
+        <CartaoVazio
+          titulo="Nenhum cartão ativo."
+          frase="Adicione um cartão para lançar compras no crédito."
+          acao={{ rotulo: "Adicionar cartão", onPress: abrirNovo }}
+        />
+      ) : null}
       <ul className="mo-ajustes__lista">
         {ativos.map((cartao) => (
           <li key={cartao.id} className="mo-ajustes__linha">
@@ -140,9 +150,6 @@ export function CartoesTela({ cartoes }: { cartoes: CartaoLinha[] }) {
           </li>
         ))}
       </ul>
-      <Botao variante="secundario" onPress={abrirNovo}>
-        Adicionar cartão
-      </Botao>
       {inativos.length > 0 ? (
         <section>
           <h2>Inativos</h2>

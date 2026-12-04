@@ -41,6 +41,14 @@ async function abrir(page: Page, largura: number, rota: string): Promise<void> {
   await expect(page.locator(".mo-skeleton")).toHaveCount(0, { timeout: 30_000 });
 }
 
+/** Abre "Registrar lançamento": direto no "+ Registrar"; pelo "Lançamento" do "+ Novo" onde a tela tem ação própria (070, R2). */
+async function registrarPor(page: Page, botao: Locator): Promise<void> {
+  await botao.click();
+  const tipo = await botao.getAttribute("aria-haspopup");
+  if (tipo === "menu") await page.getByRole("menuitem", { name: "Lançamento" }).click();
+  else if (tipo === "dialog") await page.getByRole("dialog", { name: "Novo" }).getByRole("button", { name: "Lançamento" }).click();
+}
+
 async function caixa(alvo: Locator) {
   const c = await alvo.boundingBox();
   if (!c) throw new Error("sem caixa");
@@ -61,9 +69,11 @@ test("CA1: em 1280, o botão do topo da lateral em todas as telas, e Lançamento
   for (const rota of ["/app/resumo", "/app/orcamento", "/app/lancamentos", "/app/ano", "/app/ajustes", "/app/ajustes/cartoes"]) {
     await abrir(page, 1280, rota);
     const botao = lateral(page);
+    // Orçamento e Cartões têm ação própria: "+ Novo" com "Lançamento" primeiro (070, R2).
+    const comNovo = rota === "/app/orcamento" || rota === "/app/ajustes/cartoes";
     await expect(botao, rota).toBeVisible();
-    await expect(botao).toHaveAccessibleName("Registrar lançamento");
-    await expect(botao).toHaveText("+ Registrar");
+    await expect(botao).toHaveAccessibleName(comNovo ? "Novo, abre opções" : "Registrar lançamento");
+    await expect(botao).toHaveText(comNovo ? "+ Novo" : "+ Registrar");
     const nav = page.getByRole("navigation", { name: "Principal" });
     const [b, n, resumo, marca] = await Promise.all([
       caixa(botao), caixa(nav), caixa(nav.getByRole("button", { name: "Resumo" })), caixa(nav.locator(".mo-nav__marca")),
@@ -73,6 +83,7 @@ test("CA1: em 1280, o botão do topo da lateral em todas as telas, e Lançamento
     expect(Math.abs(b.width - (n.width - 32))).toBeLessThanOrEqual(1);
     await expect(flutuante(page)).toBeHidden();
     await botao.click();
+    if (comNovo) await page.getByRole("menuitem", { name: "Lançamento" }).click();
     await expect(painel(page)).toBeVisible();
     await painel(page).getByRole("button", { name: "Cancelar" }).click();
     await expect(painel(page)).toHaveCount(0);
@@ -81,19 +92,21 @@ test("CA1: em 1280, o botão do topo da lateral em todas as telas, e Lançamento
   await expect(page.locator(".mo-shell__cabecalho").getByRole("button", { name: /Registrar/ })).toHaveCount(0);
 });
 
-test("CA2: em 390, o flutuante em 4 telas e ausente em Ajustes, Cartões e Entrar", async ({ page }) => {
+test("CA2: em 390, o flutuante em 4 telas e ausente em Ajustes e Entrar", async ({ page }) => {
   await novaConta(page);
   for (const rota of ["/app/resumo", "/app/orcamento", "/app/lancamentos", "/app/ano"]) {
     await abrir(page, 390, rota);
     const botao = flutuante(page);
+    const comNovo = rota === "/app/orcamento"; // 070, R2
     await expect(botao, rota).toBeVisible();
-    await expect(botao).toHaveAccessibleName("Registrar lançamento");
-    await expect(botao).toHaveText("+ Registrar");
+    await expect(botao).toHaveAccessibleName(comNovo ? "Novo, abre opções" : "Registrar lançamento");
+    await expect(botao).toHaveText(comNovo ? "+ Novo" : "+ Registrar");
     expect(Math.round((await caixa(botao)).height)).toBe(48);
     await expect(lateral(page)).toBeHidden();
   }
   await expect(page.locator(".mo-shell__cabecalho").getByRole("button", { name: /Registrar/ })).toHaveCount(0);
-  for (const rota of ["/app/ajustes", "/app/ajustes/cartoes"]) {
+  // Cartões passou a ter o flutuante (070, R6).
+  for (const rota of ["/app/ajustes", "/app/ajustes/conta"]) {
     await abrir(page, 390, rota);
     await expect(flutuante(page), rota).toHaveCount(0);
   }
@@ -113,7 +126,7 @@ test("CA3: a data abre no mês da tela", async ({ page }) => {
   ];
   for (const [largura, rota, data] of casos) {
     await abrir(page, largura, rota);
-    await (largura < 720 ? flutuante(page) : lateral(page)).click();
+    await registrarPor(page, largura < 720 ? flutuante(page) : lateral(page));
     await expect(painel(page).getByLabel("Data"), rota).toHaveValue(data);
     await page.keyboard.press("Escape");
     await expect(painel(page)).toHaveCount(0);
@@ -136,7 +149,7 @@ test("CA4: registrar a partir de outras telas atualiza a tela sem recarregar", a
     await page.evaluate(() => {
       (window as unknown as { marcaSemRecarregar: boolean }).marcaSemRecarregar = true;
     });
-    await lateral(page).click();
+    await registrarPor(page, lateral(page));
     await preencherDebito(page, "12,34", `Café ${n}`);
     await painel(page).getByRole("button", { name: "Salvar" }).click();
     await expect(painel(page)).toHaveCount(0);
@@ -153,7 +166,7 @@ test("CA5: parcelado aberto pelo Orçamento grava 3334, 3333 e 3333 centavos", a
     data: { apelido: "Cartão 067", diaFechamento: 20, diaVencimento: 28, instituicao: "Teste", ultimos4: "6707" },
   })).ok()).toBeTruthy();
   await abrir(page, 390, "/app/orcamento");
-  await flutuante(page).click();
+  await registrarPor(page, flutuante(page));
   const p = painel(page);
   await p.getByLabel("Item").selectOption({ label: "Supermercado · Alimentação" });
   await p.getByLabel("Valor (R$)").fill("100,00");

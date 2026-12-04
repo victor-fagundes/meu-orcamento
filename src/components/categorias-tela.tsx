@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  Botao,
   Campo,
   SeletorSegmentado,
   Dialogo,
@@ -16,6 +15,10 @@ import {
   renomearCategoriaAction,
 } from "@/app/actions/categorias";
 import { focarLinha } from "@/components/focar-linha";
+import { useAcaoDaTela } from "@/components/registrar-lancamento";
+
+/** Nome do tipo na opção do "+ Novo", igual ao do Orçamento ("Item em Variáveis") (070, R2). */
+const NOME_CURTO: Record<string, string> = { R: "Receitas", F: "Fixas", V: "Variáveis", E: "Anuais" };
 
 const TIPOS = [
   { valor: "R", rotulo: "Receitas" },
@@ -114,6 +117,20 @@ export function CategoriasTela({
     router.refresh();
   }
 
+  function abrirNovaCategoria() {
+    setNome("");
+    setErro(null);
+    setTipoNovo((tipoMarcado as Tipo) || "R");
+    setCriar(true);
+  }
+
+  // "+ Novo" da casca: "Categoria em {Tipo}" na aba Categorias da subtela. Em Arquivados e na página
+  // principal de Ajustes (que mostra Categorias ao lado a partir de 960 px), só "+ Registrar" (070, R1, R2).
+  const naSubtela = usePathname().startsWith("/app/ajustes/categorias");
+  const rotuloTipo = tipoMarcado ? NOME_CURTO[tipoMarcado] : undefined;
+  const acaoPropria = !naSubtela || aba === "arquivados" ? null : rotuloTipo ? `Categoria em ${rotuloTipo}` : "Categoria";
+  useAcaoDaTela(acaoPropria, abrirNovaCategoria);
+
   return (
     <section>
       <h1>Categorias e itens</h1>
@@ -183,17 +200,6 @@ export function CategoriasTela({
               </section>
             );
           })}
-          <Botao
-            variante="secundario"
-            onPress={() => {
-              setNome("");
-              setErro(null);
-              setTipoNovo((tipoMarcado as Tipo) || "R");
-              setCriar(true);
-            }}
-          >
-            + Nova categoria
-          </Botao>
         </>
       )}
       <FormularioContainer

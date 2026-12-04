@@ -26,7 +26,7 @@ import {
   type CartaoTela,
   type ItemTela,
 } from "@/components/formulario-lancamento";
-import { focarBotaoRegistrar, useAvisoRegistrar, useRegistrar } from "@/components/registrar-lancamento";
+import { focarBotaoRegistrar, useAvisoRegistrar, useFiltroRegistro, useRegistrar } from "@/components/registrar-lancamento";
 import { planDeleteLancamento, type DeleteScope } from "@/domain/delete-lancamento";
 import type { LancamentoRow } from "@/domain/edit-lancamento";
 import {
@@ -188,6 +188,8 @@ export function LancamentosTela({ competencia, linhas, irmas, itemFiltrado, iten
   const itemAtivo = itemDoFiltro(linhas, params.get("item") ?? "", itemFiltrado);
   const itemFiltro = itemAtivo?.id ?? "";
   const pagamentoFiltro = params.get("pagamento") ?? "";
+  // "+ Registrar" abre com o item e o pagamento dos filtros (070, R7).
+  useFiltroRegistro(itemFiltro, pagamentoFiltro);
   const [textoBusca, setTextoBusca] = useState(q);
 
   const [ocultar, setOcultar] = useState(false);

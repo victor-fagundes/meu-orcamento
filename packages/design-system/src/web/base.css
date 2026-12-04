@@ -882,6 +882,13 @@ div.mo-linha { cursor: default; }
 /* 067: Registrar de qualquer tela. Flutuante só abaixo de 720 px (R2); ação no topo da lateral a partir daí (R1). */
 .mo-fab:focus-visible { outline: var(--state-focus-width) solid var(--md-action); outline-offset: var(--state-focus-offset); }
 .mo-nav__acao { display: none; }
+/* 070, R3: o "+ Novo" da lateral abre o menu logo abaixo, na largura do botão. */
+.mo-acao-navegacao { position: relative; }
+.mo-nav > .mo-acao-navegacao { display: none; }
+@media (min-width: 720px) {
+  .mo-nav > .mo-acao-navegacao { display: block; }
+}
+.mo-acao-navegacao__menu { top: calc(100% - var(--space-4)); right: 0; }
 @media (min-width: 720px) {
   .mo-fab { display: none; }
   .mo-shell__nav .mo-nav__acao { display: flex; width: 100%; margin-bottom: var(--space-4); }

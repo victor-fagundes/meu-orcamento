@@ -167,6 +167,11 @@ export interface FabProps {
 /** Botão de ação da navegação comum: topo da lateral ou flutuante (067). */
 export interface AcaoNavegacao extends FabProps {
   readonly id: string;
+  /** Com opções, o botão vira "+ Novo" e abre uma lista em vez de fazer a ação (070, R2, R3). */
+  readonly opcoes?: ReadonlyArray<OpcaoFiltro>;
+  /** Título da lista: nome do menu e título da folha ("Novo"). */
+  readonly tituloOpcoes?: string;
+  readonly onEscolher?: (valor: string) => void;
 }
 
 export interface OpcaoSelect {

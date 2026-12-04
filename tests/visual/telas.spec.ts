@@ -21,6 +21,12 @@ const MES = hoje.slice(0, 7);
 type Item = { id: string; tipo: string; grupo: string; nome: string };
 type Estado = { nome: string; rota: string; preparar?: (page: Page) => Promise<void> };
 
+/** "+ Novo" aberto: menu da lateral a partir de 720 px, folha do flutuante abaixo (070, CA12). */
+async function abrirNovo(page: Page): Promise<void> {
+  await page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click();
+  await expect(page.getByRole("menu", { name: "Novo" }).or(page.getByRole("dialog", { name: "Novo" }))).toBeVisible();
+}
+
 const conteudo = (page: Page) => page.locator("main#conteudo");
 
 async function criarConta(page: Page): Promise<void> {
@@ -81,7 +87,11 @@ const ESTADOS: Estado[] = [
     await abrirPrimeiraCategoria(page);
     await conteudo(page).locator(".mo-linha-item, .mo-linha").first().click();
   } },
-  { nome: "orcamento-novo-item", rota: "/app/orcamento", preparar: async (page) => page.getByRole("button", { name: /Novo item/ }).first().click() },
+  { nome: "orcamento-novo", rota: "/app/orcamento?tipo=V", preparar: abrirNovo },
+  { nome: "orcamento-novo-item", rota: "/app/orcamento", preparar: async (page) => {
+    await abrirNovo(page);
+    await page.getByRole("menuitem", { name: /^Item em/ }).or(page.getByRole("dialog", { name: "Novo" }).getByRole("button", { name: /^Item em/ })).click();
+  } },
   { nome: "lancamentos", rota: "/app/lancamentos" },
   { nome: "lancamentos-registrar", rota: "/app/lancamentos", preparar: async (page) => page.locator("#registrar-lateral:visible, #registrar-flutuante:visible").click() },
   // Menu do filtro a partir de 720 px; folha de opções abaixo disso (066, R5).
@@ -105,6 +115,8 @@ const ESTADOS: Estado[] = [
   { nome: "ano", rota: "/app/ano" },
   { nome: "ano-planejado", rota: "/app/ano", preparar: async (page) => page.getByRole("radiogroup").getByText("Planejado", { exact: true }).click() },
   { nome: "ajustes", rota: "/app/ajustes" },
+  { nome: "ajustes-cartoes-novo", rota: "/app/ajustes/cartoes", preparar: abrirNovo },
+  { nome: "ajustes-categorias-novo", rota: "/app/ajustes/categorias?tipo=V", preparar: abrirNovo },
   ...["cartoes", "categorias", "conta", "limites", "exportar", "importar-planilha", "importar-fatura", "exemplo", "excluir"].map(
     (sub) => ({ nome: `ajustes-${sub}`, rota: `/app/ajustes/${sub}` }),
   ),
