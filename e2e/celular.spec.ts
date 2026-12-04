@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { criarPeloNovo } from "./apoio/novo";
 import { apagarLancamentos, desativarCartao } from "./apoio/dados";
 import { temaNoTeste } from "./apoio/tema";
 
@@ -179,7 +180,7 @@ for (const width of [390, 719]) {
 
         const nome = unico("Item 051");
         const novo = dialogo(page, "Novo item");
-        const abrirNovo = () => page.getByRole("button", { name: /^Novo item em/ }).click();
+        const abrirNovo = () => criarPeloNovo(page, /^Item em/);
         await abrirNovo();
         await novo.getByLabel("Nome").fill(nome);
         await novo.getByLabel("Categoria").fill("Alimentação");
@@ -211,13 +212,13 @@ for (const width of [390, 719]) {
           if ((await tipo.getAttribute("aria-expanded")) !== "true") await tipo.click();
         };
         const nova = dialogo(page, "Nova categoria");
-        await page.getByRole("button", { name: "+ Nova categoria" }).click();
+        await criarPeloNovo(page, /^Categoria/);
         await nova.getByLabel("Nome").fill(nome);
         await botao(nova, "Cancelar").click();
         await expect(nova).toHaveCount(0);
         await abrirTipo();
         await expect(page.getByText(nome)).toHaveCount(0);
-        await page.getByRole("button", { name: "+ Nova categoria" }).click();
+        await criarPeloNovo(page, /^Categoria/);
         await nova.getByLabel("Nome").fill(nome);
         await botao(nova, "Salvar").click();
         await expect(nova).toHaveCount(0);
@@ -243,12 +244,12 @@ for (const width of [390, 719]) {
         cartoes.push(apelido, `${apelido} B`);
         await ir(page, "/app/ajustes/cartoes");
         const novo = dialogo(page, "Adicionar cartão");
-        await page.getByRole("button", { name: "Adicionar cartão" }).click();
+        await criarPeloNovo(page, "Cartão");
         await novo.getByLabel("Apelido").fill(apelido);
         await botao(novo, "Cancelar").click();
         await expect(novo).toHaveCount(0);
         await expect(item(apelido)).toHaveCount(0);
-        await page.getByRole("button", { name: "Adicionar cartão" }).click();
+        await criarPeloNovo(page, "Cartão");
         await novo.getByLabel("Apelido").fill(apelido);
         await novo.getByLabel("Dia de fechamento").fill("20");
         if (tema === "light") await foto(page, `ca1-cartao-${s}`);
@@ -508,18 +509,18 @@ for (const width of [720, 1280]) {
     await ir(page, `/app/orcamento?mes=${MES}&tipo=V&aberta=Alimenta%C3%A7%C3%A3o`);
     await conteudo(page).getByRole("button", { name: /^Supermercado/ }).first().click();
     await fechar(await conferir("Supermercado", "plano"));
-    await page.getByRole("button", { name: /^Novo item em/ }).click();
+    await criarPeloNovo(page, /^Item em/);
     await fechar(await conferir("Novo item", "novo-item"));
 
     await ir(page, "/app/ajustes/categorias?tipo=V");
-    await page.getByRole("button", { name: "+ Nova categoria" }).click();
+    await criarPeloNovo(page, /^Categoria/);
     await fechar(await conferir("Nova categoria", "nova-categoria"));
     const tipo = page.getByRole("button", { name: "Despesas variáveis" });
     if ((await tipo.getAttribute("aria-expanded")) !== "true") await tipo.click();
     await botao(page, "Renomear").first().click();
     await fechar(await conferir("Renomear", "renomear"));
     await ir(page, "/app/ajustes/cartoes");
-    await page.getByRole("button", { name: "Adicionar cartão" }).click();
+    await criarPeloNovo(page, "Cartão");
     await fechar(await conferir("Adicionar cartão", "cartao"));
     await page.locator(".mo-ajustes__linha").getByRole("button", { name: "Editar" }).first().click();
     await fechar(await conferir("Editar cartão", "editar-cartao"));
@@ -649,7 +650,7 @@ test.describe("CA9 em 390 px", () => {
     await ir(page, "/app/resumo");
     await ir(page, `/app/orcamento?mes=${MES}&tipo=V`);
     const nome = unico("Item 051 V");
-    await page.getByRole("button", { name: /^Novo item em/ }).click();
+    await criarPeloNovo(page, /^Item em/);
     const novo = dialogo(page, "Novo item");
     await novo.getByLabel("Nome").fill(nome);
     await novo.getByLabel("Categoria").fill("Alimentação");

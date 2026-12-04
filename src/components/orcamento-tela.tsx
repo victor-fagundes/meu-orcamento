@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Banner,
-  Botao,
   CampoMoeda,
   Cartao,
   CartaoVazio,
@@ -27,7 +26,7 @@ import {
 } from "@/components/orcamento-query";
 import { indiceMesAberto } from "@/components/arquivar-rotulo";
 import { bannerFromAlertas, fraseDoBannerDoOrcamento, tipoDoBanner, type AlertaMes, type LimitesConfig } from "@/domain/alertas";
-import { AcoesNoCabecalho } from "@/components/slot-cabecalho";
+import { useAcaoDaTela } from "@/components/registrar-lancamento";
 import { validarNomeCategoria } from "@/domain/categorias";
 import { textoMes } from "@/domain/lancamentos-lista";
 import { anoDaCompetencia } from "@/lib/competencia-nav";
@@ -282,16 +281,14 @@ export function OrcamentoTela({
     setPainel("item");
   }
 
+  // O "+ Novo" da casca cria o item no tipo marcado (070, R2; D-31).
+  useAcaoDaTela(`Item em ${ROTULO_TIPO[tipo]}`, abrirNovoItem);
+
   const realizadoVisivel = ocultado ? "R$ •••••" : total.realizado;
   const planejadoVisivel = ocultado ? "de R$ ••••• planejados" : total.planejado;
 
   return (
     <div>
-      <AcoesNoCabecalho>
-        <Botao variante="primario" onPress={abrirNovoItem}>
-          {`Novo item em ${ROTULO_TIPO[tipo]}`}
-        </Botao>
-      </AcoesNoCabecalho>
       <SeletorSegmentado
         rotuloGrupo="Tipo"
         opcoes={TIPOS_ORCAMENTO.map((valor) => ({ valor, rotulo: ROTULO_TIPO[valor] }))}

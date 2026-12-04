@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { criarPeloNovo } from "./apoio/novo";
 import { apagarLancamentos, desativarCartao } from "./apoio/dados";
 
 /** 060: compra parcelada em andamento. */
@@ -91,7 +92,7 @@ test("CA2: cartão sem fechamento avisa e usa o mês da compra", async ({ page }
   // Pela tela: a API grava dia 1 quando o fechamento falta (GAP-027).
   const apelido = `Parcela 060 ${Date.now()}`;
   await page.goto("/app/ajustes/cartoes");
-  await page.getByRole("button", { name: "Adicionar cartão" }).click();
+  await criarPeloNovo(page, "Cartão");
   const novo = page.getByRole("dialog", { name: "Adicionar cartão" });
   await novo.getByLabel("Apelido").fill(apelido);
   await novo.getByRole("button", { name: "Salvar" }).click();

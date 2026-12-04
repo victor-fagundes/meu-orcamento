@@ -138,7 +138,8 @@ describe('NavegacaoPrincipal (web)', () => {
     expect(botao).toHaveTextContent('+ Registrar');
     expect(botao).toHaveClass('mo-nav__acao');
     const filhos = Array.from(nav.children);
-    expect(filhos.indexOf(botao)).toBe(1);
+    // O botão fica num invólucro que também guarda o menu do "+ Novo" (070, R3).
+    expect(filhos.indexOf(botao.parentElement as Element)).toBe(1);
     expect(filhos[0]).toHaveClass('mo-nav__marca');
     fireEvent.click(botao);
     expect(onPress).toHaveBeenCalledTimes(1);

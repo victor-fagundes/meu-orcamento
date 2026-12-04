@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { criarPeloNovo } from "./apoio/novo";
 
 test.describe.configure({ mode: "serial", timeout: 90_000 });
 
@@ -109,7 +110,7 @@ test("vencimento 32 não grava e o formulário continua aberto", async ({ page }
   await entrar(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await abrir(page, "/app/ajustes/cartoes");
-  await page.getByRole("button", { name: "Adicionar cartão" }).click();
+  await criarPeloNovo(page, "Cartão");
   const dialogo = page.getByRole("dialog", { name: "Adicionar cartão" });
   await dialogo.getByLabel("Apelido").fill("Teste");
   await dialogo.getByLabel("Dia de vencimento").fill("32");

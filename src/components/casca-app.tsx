@@ -2,21 +2,57 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CabecalhoTela, ShellApp } from "@meu-orcamento/design-system";
-import type { IconName } from "@meu-orcamento/design-system";
+import type { AcaoNavegacao, IconName } from "@meu-orcamento/design-system";
 import { AREAS, abaAtiva, caminhoComMes, navegacaoMesDaArea } from "@/components/casca-abas";
 import { useMesDaTela } from "@/components/mes-da-tela";
 import {
   ID_REGISTRAR_FLUTUANTE,
   ID_REGISTRAR_LATERAL,
   ProvedorRegistrar,
+  useAcaoTelaAtual,
   useRegistrar,
+  type AcaoTela,
+  type OrigemRegistro,
 } from "@/components/registrar-lancamento";
 import { AncoraCabecalho, ProvedorSlotCabecalho } from "@/components/slot-cabecalho";
 
 /** Telas com o botão flutuante abaixo de 720 px (067, R2; D-28). Ajustes e subtelas, não. */
 const COM_FLUTUANTE = new Set(["resumo", "orcamento", "lancamentos", "ano"]);
+/** Subtelas de Ajustes com ação própria também têm o flutuante (070, R6; D-31). */
+const SUBTELAS_COM_FLUTUANTE = ["/app/ajustes/cartoes", "/app/ajustes/categorias"];
 const ROTULO_REGISTRAR = "+ Registrar";
 const NOME_REGISTRAR = "Registrar lançamento";
+
+/** Telas com ação própria (070, R2): já abrem com "+ Novo", antes de a tela dizer qual é a ação, sem piscar "+ Registrar". */
+function temAcaoPropria(pathname: string, aba: string | null): boolean {
+  if (pathname.startsWith("/app/ajustes/categorias")) return aba !== "arquivados";
+  return pathname.startsWith("/app/orcamento") || pathname.startsWith("/app/ajustes/cartoes");
+}
+
+/** "+ Registrar" direto, ou "+ Novo" com "Lançamento" e a ação da tela quando ela tem uma (070, R1, R2). */
+function acaoDeCriar(
+  id: string,
+  origem: OrigemRegistro,
+  registrar: (origem: OrigemRegistro) => void,
+  acaoTela: AcaoTela | null,
+  esperaAcao: boolean,
+): AcaoNavegacao {
+  if (!acaoTela && !esperaAcao) return { id, rotulo: ROTULO_REGISTRAR, nomeAcessivel: NOME_REGISTRAR, onPress: () => registrar(origem) };
+  const opcoes = [{ valor: "lancamento", rotulo: "Lançamento" }];
+  if (acaoTela) opcoes.push({ valor: "tela", rotulo: acaoTela.rotulo });
+  return {
+    id,
+    rotulo: "+ Novo",
+    nomeAcessivel: "Novo, abre opções",
+    onPress: () => undefined,
+    tituloOpcoes: "Novo",
+    opcoes,
+    onEscolher: (valor) => {
+      if (valor === "lancamento") registrar(origem);
+      else acaoTela?.abrir();
+    },
+  };
+}
 
 function mesDaQuery(raw: string | null): string | null {
   return raw && /^\d{4}-\d{2}$/.test(raw) ? raw : null;
@@ -42,6 +78,9 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const params = useSearchParams();
   const registrar = useRegistrar();
+  const acaoTela = useAcaoTelaAtual();
+  const esperaAcao = temAcaoPropria(pathname, params.get("aba"));
+  const comFlutuante = COM_FLUTUANTE.has(abaAtiva(pathname)) || SUBTELAS_COM_FLUTUANTE.some((caminho) => pathname.startsWith(caminho));
   const ativa = abaAtiva(pathname);
   const area = AREAS.find((item) => item.id === ativa);
   const mesDaTela = useMesDaTela();
@@ -69,12 +108,8 @@ function CascaMiolo({ children }: { children: React.ReactNode }) {
           }
           router.push(destino.endereco);
         }}
-        acaoPrincipal={{ id: ID_REGISTRAR_LATERAL, rotulo: ROTULO_REGISTRAR, nomeAcessivel: NOME_REGISTRAR, onPress: () => registrar("lateral") }}
-        flutuante={
-          COM_FLUTUANTE.has(ativa)
-            ? { id: ID_REGISTRAR_FLUTUANTE, rotulo: ROTULO_REGISTRAR, nomeAcessivel: NOME_REGISTRAR, onPress: () => registrar("flutuante") }
-            : undefined
-        }
+        acaoPrincipal={acaoDeCriar(ID_REGISTRAR_LATERAL, "lateral", registrar, acaoTela, esperaAcao)}
+        flutuante={comFlutuante ? acaoDeCriar(ID_REGISTRAR_FLUTUANTE, "flutuante", registrar, acaoTela, esperaAcao) : undefined}
         quebraCabecalho={ativa === "orcamento" || ativa === "lancamentos"}
         cabecalho={
           ativa === "ano" || ativa === "ajustes" ? null : (

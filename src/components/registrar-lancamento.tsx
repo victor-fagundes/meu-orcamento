@@ -6,6 +6,7 @@ import { FormularioContainer, Snackbar } from "@meu-orcamento/design-system";
 import { criarLancamentoAction } from "@/app/actions/lancamentos";
 import { CamposLancamento, useCamposLancamento, type CartaoTela, type ItemTela } from "@/components/formulario-lancamento";
 import { hojeDeBrasilia } from "@/domain/hoje";
+import { preenchimentoDoFiltro, type FiltroRegistro } from "@/domain/preenchimento-registro";
 import { dataInicialRegistro } from "@/domain/registro-data";
 
 /** "Registrar lançamento" de qualquer tela (067, D-28): o botão da lateral, o flutuante e o vazio de Lançamentos abrem o mesmo formulário. */
@@ -17,8 +18,15 @@ export const ID_REGISTRAR_FLUTUANTE = "registrar-flutuante";
 
 type Carga = "carregando" | "erro" | "pronto";
 
+/** Ação própria da tela, a segunda opção do "+ Novo" (070, R2): ex. "Item em Variáveis". */
+export type AcaoTela = { rotulo: string; abrir: () => void };
+
 type Contexto = {
   abrir: (origem: OrigemRegistro) => void;
+  acaoTela: AcaoTela | null;
+  definirAcaoTela: (acao: AcaoTela | null) => void;
+  /** Filtros ativos de Lançamentos, que preenchem o formulário (070, R7). */
+  definirFiltro: (filtro: FiltroRegistro | null) => void;
   /** Lançamentos mostra o próprio aviso: o "salvo" da casca sai, para não haver dois no mesmo lugar. */
   limparSalvo: () => void;
   /** Com Desfazer na tela, o "salvo" da casca não aparece por cima (051, CA6). */
@@ -26,10 +34,42 @@ type Contexto = {
 };
 
 const nada = () => undefined;
-const ContextoRegistrar = createContext<Contexto>({ abrir: nada, limparSalvo: nada, marcarDesfazer: nada });
+const ContextoRegistrar = createContext<Contexto>({
+  abrir: nada,
+  acaoTela: null,
+  definirAcaoTela: nada,
+  definirFiltro: nada,
+  limparSalvo: nada,
+  marcarDesfazer: nada,
+});
 
 export function useRegistrar(): (origem: OrigemRegistro) => void {
   return useContext(ContextoRegistrar).abrir;
+}
+
+/** A ação da tela, para a casca montar o "+ Novo" (070, R2). */
+export function useAcaoTelaAtual(): AcaoTela | null {
+  return useContext(ContextoRegistrar).acaoTela;
+}
+
+/** A tela declara a sua ação própria enquanto está aberta; null, nenhuma (070, R1, R2). */
+export function useAcaoDaTela(rotulo: string | null, abrir: () => void): void {
+  const { definirAcaoTela } = useContext(ContextoRegistrar);
+  const funcao = useRef(abrir);
+  funcao.current = abrir;
+  useEffect(() => {
+    definirAcaoTela(rotulo === null ? null : { rotulo, abrir: () => funcao.current() });
+    return () => definirAcaoTela(null);
+  }, [rotulo, definirAcaoTela]);
+}
+
+/** Lançamentos informa os filtros ativos de item e pagamento (070, R7). */
+export function useFiltroRegistro(itemId: string, pagamento: string): void {
+  const { definirFiltro } = useContext(ContextoRegistrar);
+  useEffect(() => {
+    definirFiltro({ itemId, pagamento });
+    return () => definirFiltro(null);
+  }, [itemId, pagamento, definirFiltro]);
 }
 
 export function useAvisoRegistrar(): Pick<Contexto, "limparSalvo" | "marcarDesfazer"> {
@@ -73,6 +113,10 @@ export function ProvedorRegistrar({ mesDaTela, children }: { mesDaTela: string |
   const [gravando, setGravando] = useState(false);
   const [salvoAte, setSalvoAte] = useState<number | null>(null);
   const [abertura, setAbertura] = useState(0);
+  const [acaoTela, setAcaoTela] = useState<AcaoTela | null>(null);
+  const filtro = useRef<FiltroRegistro | null>(null);
+  /** Abriu antes de os itens chegarem: o preenchimento pelo filtro entra quando chegam (070, R7). */
+  const filtroPendente = useRef(false);
   const origem = useRef<OrigemRegistro>("lateral");
   const focoPendente = useRef(false);
   const focoNoCampo = useRef(false);
@@ -106,21 +150,37 @@ export function ProvedorRegistrar({ mesDaTela, children }: { mesDaTela: string |
     }
   }, []);
 
-  const abrir = useCallback((de: OrigemRegistro) => {
-    origem.current = de;
+  const listas = useRef({ itens, cartoes, carga });
+  listas.current = { itens, cartoes, carga };
+
+  const preencherPeloContexto = useCallback(() => {
+    const { itens: ativos, cartoes: ativosCartao } = listas.current;
+    const inicio = preenchimentoDoFiltro(filtro.current, ativos.map((i) => i.id), ativosCartao.map((c) => c.id));
     preencher.current({
-      itemId: null,
+      itemId: inicio.itemId,
       valor: null,
       data: dataInicialRegistro(mes.current, hojeDeBrasilia()),
       descricao: "",
-      pagamento: "deb",
-      cartaoId: null,
+      pagamento: inicio.pagamento,
+      cartaoId: inicio.cartaoId,
     });
+  }, []);
+
+  const abrir = useCallback((de: OrigemRegistro) => {
+    origem.current = de;
+    preencherPeloContexto();
+    filtroPendente.current = filtro.current !== null && listas.current.carga !== "pronto";
     focoNoCampo.current = true;
     setAbertura((n) => n + 1);
     setAberto(true);
     void carregar();
-  }, [carregar]);
+  }, [carregar, preencherPeloContexto]);
+
+  useEffect(() => {
+    if (!aberto || carga !== "pronto" || !filtroPendente.current) return;
+    filtroPendente.current = false;
+    preencherPeloContexto();
+  }, [aberto, carga, itens, cartoes, preencherPeloContexto]);
 
   // Montado no navegador, o botão de registrar já responde: a página fica marcada (os testes esperam por isso).
   useEffect(() => {
@@ -181,11 +241,16 @@ export function ProvedorRegistrar({ mesDaTela, children }: { mesDaTela: string |
 
   const contexto = useMemo<Contexto>(() => ({
     abrir,
+    acaoTela,
+    definirAcaoTela: setAcaoTela,
+    definirFiltro: (novo) => {
+      filtro.current = novo;
+    },
     limparSalvo: () => setSalvoAte(null),
     marcarDesfazer: (ativo) => {
       desfazerAtivo.current = ativo;
     },
-  }), [abrir]);
+  }), [abrir, acaoTela]);
 
   const semItens = carga === "pronto" && itens.length === 0;
 
