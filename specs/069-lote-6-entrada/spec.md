@@ -1,6 +1,6 @@
 # 069 · Lote 6, parte 4: Entrada (Entrar, Criar conta, Esqueci a senha, Sessão expirada)
 
-Status: implemented · Implementada: 3 dez · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (R6: só a marca fica parada); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 048 (implemented), 064, 065, 068 (verified)
+Status: verified · Verified: PM, 3 dez · Implementada: 3 dez (PR 33) · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (R6: só a marca fica parada); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 048 (implemented), 064, 065, 068 (verified)
 
 ## Objetivo
 As telas de antes de entrar ficam como nos artboards: no computador, painel da marca com fundo próprio e formulário centrado na coluna da direita; no celular, conteúdo no topo, como no app.
@@ -34,7 +34,7 @@ Origem: auditoria visual, seção 3.1 (EN1 a EN10, EV1, CC2, CC3, ES2, ER2, ER3,
 - [x] **CA8.** Com senha errada, o banner aparece acima do título "Entrar" e a marca não muda de posição (diferença de 0 px), em 1280 e 390 px (R6).
 - [x] **CA9.** Com falha de rede simulada, Entrar mostra "Não foi possível entrar. Verifique sua conexão e tente de novo." e mantém os campos preenchidos. A sessão expirada mostra "Sua sessão expirou. Entre novamente para continuar." Criar conta mostra "Use pelo menos 8 caracteres." antes de enviar; com "1234", o mesmo texto vira o erro do campo (R7).
 - [x] **CA10.** Em `/login?sessao=expirada` não há "Esqueci a senha" nem "Criar conta"; depois de entrar e a sessão expirar neste navegador, o e-mail vem preenchido e o foco está na Senha. Depois de Sair da conta, Entrar e a sessão expirada abrem com o e-mail vazio. Num navegador limpo, a sessão expirada abre com o e-mail vazio e o foco no E-mail (R8).
-- [ ] **CA11.** Capturas lado a lado (antes e depois) de Entrar, Entrar com erro, Sessão expirada, Criar conta e Esqueci a senha em 1280, 1920 e 390 px, claro e escuro, mostradas ao PM antes da junção; as telas da área logada não mudam (R1 a R9).
+- [x] **CA11.** Capturas lado a lado (antes e depois) de Entrar, Entrar com erro, Sessão expirada, Criar conta e Esqueci a senha em 1280, 1920 e 390 px, claro e escuro, mostradas ao PM antes da junção; as telas da área logada não mudam (R1 a R9).
 
 ## Telas
 - Artboards: `telas-web/web-entrar`, `web-entrar-erro`, `web-criar-conta`, `web-esqueci`, `web-sessao-expirada`; em 390 px, `telas-app/entrar`, `entrar-erro`, `criar-conta`, `esqueci-senha` (D-13).
@@ -54,4 +54,4 @@ Respondidas pelo PM em 3 dez:
 - P4. Esqueci a senha só com a moldura nova no aviso; o EV1 passa a ser critério da 026 (CA15 da 026).
 
 ## Verificação
-Preenchido pelo PM: data e resultado.
+3 dez 2026, PM: verified. Capturas lado a lado aprovadas e conferência em produção.
