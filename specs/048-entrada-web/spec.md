@@ -6,6 +6,8 @@
 
 **Status**: implemented (reaberta em 2026-11-29 pelo PM: a tela não está fiel à identidade visual. Ver `docs/auditoria-visual-2026-11/RELATORIO.md`. Volta a `verified` depois do lote de correção visual e da revisão do PM)
 
+**Substituído pela 069 (3 dez)**: FR-001 e FR-002 (duas colunas a partir de 960 px, painel de 560 px; abaixo, conteúdo no topo e título de Entrar só para o leitor de tela), FR-010 (aviso "Sua sessão expirou. Entre novamente para continuar.") e FR-013 em Entrar ("Não foi possível entrar. Verifique sua conexão e tente de novo."). Vale o texto da 069.
+
 **Input**: User description: "/speckit-specify 048"
 
 **Related**: Quem ainda não entrou vê a marca e um formulário: Entrar, Criar conta, Esqueci a senha, a confirmação de link enviado e o aviso de sessão expirada. Depois de sair, a mesma entrada volta. No largo são duas colunas. No estreito, uma. A aparência vem da história 040. A casca das cinco áreas é a história 042 e não aparece aqui. A confirmação de Sair da conta é a história 047.

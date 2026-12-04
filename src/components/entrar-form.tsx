@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Banner, Botao, Campo } from "@meu-orcamento/design-system";
 import {
   FRASE_CREDENCIAL,
-  FRASE_FALHA,
+  FRASE_FALHA_ENTRAR,
   FRASE_SESSAO,
   emailAparado,
   mensagemEmail,
@@ -12,6 +12,7 @@ import {
   respostaIncompleta,
 } from "@/domain/entrada";
 import { authClient } from "@/lib/auth-client";
+import { gravarUltimoEmail, lerUltimoEmail } from "@/lib/ultimo-email";
 import { EntradaMoldura } from "@/components/entrada-moldura";
 
 function destino(next: string | null): string {
@@ -27,6 +28,14 @@ export function EntrarForm({ sessaoExpirada, next }: { sessaoExpirada: boolean; 
   const [invalido, setInvalido] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [pendente, setPendente] = useState(false);
+
+  // 069, R8: na sessão expirada, o e-mail vem da cópia deste navegador e o foco vai para a Senha.
+  useEffect(() => {
+    if (!sessaoExpirada) return;
+    const copia = lerUltimoEmail();
+    if (copia) setEmail(copia);
+    document.getElementById(copia ? "password" : "email")?.focus();
+  }, [sessaoExpirada]);
 
   async function entrar() {
     if (pendente) return;
@@ -47,25 +56,30 @@ export function EntrarForm({ sessaoExpirada, next }: { sessaoExpirada: boolean; 
       if (error) {
         setPendente(false);
         if (respostaIncompleta(error.status)) {
-          setBanner(FRASE_FALHA);
+          setBanner(FRASE_FALHA_ENTRAR);
           return;
         }
         setInvalido(true);
         setBanner(FRASE_CREDENCIAL);
         return;
       }
+      gravarUltimoEmail(emailAparado(email));
       window.location.assign(destino(next));
     } catch {
       setPendente(false);
-      setBanner(FRASE_FALHA);
+      setBanner(FRASE_FALHA_ENTRAR);
     }
   }
 
-  return (
-    <EntradaMoldura>
+  const aviso = (
+    <>
       {sessaoExpirada ? <Banner tipo="atencao">{FRASE_SESSAO}</Banner> : null}
       {banner ? <Banner tipo="erro">{banner}</Banner> : null}
-      <h1>Entrar</h1>
+    </>
+  );
+
+  return (
+    <EntradaMoldura titulo="Entrar" aviso={aviso}>
       <Campo
         id="email"
         rotulo="E-mail"
@@ -86,15 +100,19 @@ export function EntrarForm({ sessaoExpirada, next }: { sessaoExpirada: boolean; 
         erro={erroSenha}
         invalido={invalido}
       />
-      <a className="mo-entrada__link mo-entrada__esqueci" href="/esqueci-senha">
-        Esqueci a senha
-      </a>
+      {sessaoExpirada ? null : (
+        <a className="mo-entrada__link mo-entrada__esqueci" href="/esqueci-senha">
+          Esqueci a senha
+        </a>
+      )}
       <Botao variante="primario" largura="total" onPress={() => void entrar()} disabled={pendente}>
         Entrar
       </Botao>
-      <a className="mo-entrada__link mo-entrada__centro" href="/cadastro">
-        Criar conta
-      </a>
+      {sessaoExpirada ? null : (
+        <a className="mo-entrada__link mo-entrada__centro" href="/cadastro">
+          Criar conta
+        </a>
+      )}
     </EntradaMoldura>
   );
 }

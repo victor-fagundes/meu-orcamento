@@ -6,13 +6,13 @@ async function largura(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
 }
 
-test("marca em duas colunas no largo e uma no estreito", async ({ page }) => {
+test("marca em duas colunas a partir de 960 e uma abaixo (069, D-13)", async ({ page }) => {
   await page.goto("/login");
   const frase = page.getByText("O que ainda cabe neste mês.", { exact: true });
   const titulo = page.getByRole("heading", { name: "Entrar" });
   const apoio = page.getByText("Entre para ver o que ainda cabe no mês.");
 
-  for (const width of [1280, 720]) {
+  for (const width of [1280, 960]) {
     await largura(page, width);
     await expect(frase).toBeVisible();
     await expect(apoio).toBeVisible();
@@ -22,14 +22,15 @@ test("marca em duas colunas no largo e uma no estreito", async ({ page }) => {
     expect(marca && form && marca.x < form.x).toBe(true);
   }
 
-  for (const width of [719, 390]) {
+  for (const width of [959, 390]) {
     await largura(page, width);
     await expect(page.getByText("Meu Orçamento")).toBeVisible();
-    await expect(titulo).toBeVisible();
+    // 069, R3: abaixo de 960 o título fica só para o leitor de tela.
+    await expect(titulo).toHaveCount(1);
     await expect(apoio).toBeHidden();
     await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
     const marca = await frase.boundingBox();
-    const form = await titulo.boundingBox();
+    const form = await page.locator("#email").boundingBox();
     expect(marca && form && marca.y < form.y).toBe(true);
   }
 });
@@ -114,7 +115,7 @@ test("sessão expirada só aparece com a query", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByText("Sua sessão expirou")).toHaveCount(0);
   await page.goto("/login?sessao=expirada");
-  await expect(page.getByText("Sua sessão expirou. Entre de novo para continuar. Nada do que você digitou foi perdido.")).toBeVisible();
+  await expect(page.getByText("Sua sessão expirou. Entre novamente para continuar.")).toBeVisible();
   await expect(page.locator('input[name="password"]')).toHaveValue("");
 });
 

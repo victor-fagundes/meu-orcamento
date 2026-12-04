@@ -10,8 +10,7 @@ export function EsqueciSenhaForm() {
   const router = useRouter();
 
   return (
-    <EntradaMoldura>
-      <h1>Esqueci a senha</h1>
+    <EntradaMoldura titulo="Esqueci a senha" voltar>
       <Banner tipo="atencao">{FRASE_LINK_INDISPONIVEL}</Banner>
       <Botao variante="primario" largura="total" onPress={() => router.push("/login")}>
         Voltar para entrar

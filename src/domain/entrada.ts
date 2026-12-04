@@ -1,7 +1,11 @@
 export const FRASE_CREDENCIAL = "E-mail ou senha incorretos. Confira os dados e tente de novo.";
 export const FRASE_EMAIL_USADO = "Já existe uma conta com esse e-mail.";
 export const FRASE_FALHA = "Não foi possível salvar. Os campos continuam preenchidos.";
-export const FRASE_SESSAO = "Sua sessão expirou. Entre de novo para continuar. Nada do que você digitou foi perdido.";
+/** Apoio fixo da senha nova e erro quando é curta (069, R7). */
+export const FRASE_SENHA_CURTA = "Use pelo menos 8 caracteres.";
+/** Falha de conexão ou do servidor em Entrar (069, R7). */
+export const FRASE_FALHA_ENTRAR = "Não foi possível entrar. Verifique sua conexão e tente de novo.";
+export const FRASE_SESSAO = "Sua sessão expirou. Entre novamente para continuar.";
 export const FRASE_LINK_CONVITE = "Enviaremos um link para você criar uma nova senha.";
 /** Até a spec 026. Igual para todos, com ou sem conta. */
 export const FRASE_LINK_INDISPONIVEL = "A recuperação de senha por e-mail ainda não está disponível.";
@@ -38,7 +42,7 @@ export function mensagemSenhaEntrada(valor: string): string | null {
 }
 
 export function mensagemSenhaNova(valor: string): string | null {
-  if (valor.length < 8) return "Use pelo menos 8 caracteres.";
+  if (valor.length < 8) return FRASE_SENHA_CURTA;
   return null;
 }
 
