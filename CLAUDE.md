@@ -28,6 +28,14 @@ Specs antigas e já verified não precisam ser lidas, salvo se a tarefa mexer ne
 - O repositório é público: nunca envie dados reais do PM (faturas, planilhas, valores, nomes de estabelecimentos), nem em testes, relatórios ou registros.
 - Nunca envie dados reais do PM ao repositório (faturas, planilhas, valores, capturas com dados reais).
 
+## Modo econômico (PM, 4 dez)
+Vale por cima das regras de testes e capturas abaixo.
+- Rodada completa de navegador só no GitHub. No computador: testes de unidade e os de navegador da tela mexida.
+- Saída de testes só com as falhas e o total.
+- Capturas: use o comparador e abra só as que mudaram, sem descrevê-las.
+- Spec pequena: uma conferência só e plano curto dentro da própria spec.
+- Nada de verificações em segundo plano. Relatórios curtos.
+
 ## Processo
 - Uma spec por vez. Status: draft → ready → implemented → verified. **Só o PM marca verified.**
 - Fatia vertical: banco, domínio, API e tela da mesma spec juntos.

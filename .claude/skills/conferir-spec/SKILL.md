@@ -2,6 +2,7 @@
 name: conferir-spec
 description: Confere uma spec antes de passar a ready — contradições com o resumo do produto, as decisões e outras specs, tamanho, e se cada critério é testável. Use com o número da spec.
 argument-hint: <numero da spec>
+model: opus
 ---
 1. Leia `specs/$ARGUMENTS*/spec.md`, `docs/RESUMO_PRD.md`, `docs/SPEC_INVENTORY.md` e, em `docs/DECISOES_ASSUMIDAS_v1_0.md`, só as decisões que tocam o tema da spec.
 2. Abra outra spec só quando esta a citar, ou quando o resumo apontar a mesma área. Leia apenas a seção relevante.

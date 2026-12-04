@@ -2,6 +2,7 @@
 name: planejar-spec
 description: Escreve o plano técnico e a lista de tarefas de uma spec ready em plano.md, ao lado da spec, para o PM aprovar antes de programar. Use com o número da spec.
 argument-hint: <numero da spec>
+model: opus
 ---
 1. Abra só `specs/$ARGUMENTS*/spec.md`. Se o status não for `ready`, pare e avise.
 2. Leia apenas o código que a spec toca. Para localizar, use um subagente de busca e traga só a conclusão.

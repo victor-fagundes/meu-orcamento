@@ -2,6 +2,7 @@
 name: implementar-spec
 description: Implementa uma spec com status ready, em fatia vertical, com testes. Use com o número da spec.
 argument-hint: <numero da spec>
+model: sonnet
 ---
 1. Abra só `specs/$ARGUMENTS*/spec.md`. Se o status não for `ready` (ou `implemented`, em correção), pare e avise.
 2. Se existir `plano.md` aprovado na pasta da spec, siga as tarefas dele, na ordem. Se não existir, mostre o plano (arquivos, testes, telas) e espere a aprovação antes de editar.

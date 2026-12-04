@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Celular · Resumo v2 (proposta)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:390px;height:1560px;box-sizing:border-box;background:#f8f9ff;font-family:Manrope,sans-serif;color:#191c20;position:relative;overflow:hidden">
+<div style="padding:16px 16px 120px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<h1 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em">Resumo</h1>
+<div style="display:flex;gap:8px">
+<button aria-label="Ocultar valores" style="width:44px;height:44px;border:0;border-radius:22px;background:#eceef6;color:#43474e;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+<button aria-label="Alertas, 2 novos" style="width:44px;height:44px;border:0;border-radius:22px;background:#eceef6;color:#43474e;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg></button>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:12px">
+<button aria-label="Mês anterior" style="width:44px;height:44px;border:0;border-radius:22px;background:#eceef6;font-size:20px">‹</button>
+<b style="font-size:16px;min-width:96px;text-align:center">nov 2026</b>
+<button aria-label="Próximo mês" style="width:44px;height:44px;border:0;border-radius:22px;background:#eceef6;font-size:20px">›</button>
+</div>
+<div role="status" style="background:#fff3c4;color:#6b4b00;border-radius:14px;padding:12px 14px;font-size:14px">Alimentação passou de 80% do planejado.</div>
+
+<section style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(25,28,32,.06)">
+<div style="font-size:13px;font-weight:700;color:#43474e">Disponível neste mês</div>
+<div style="font-size:44px;font-weight:800;letter-spacing:-0.04em;line-height:48px;margin-top:6px">R$ 698,20</div>
+<div style="font-size:14px;color:#43474e;margin-top:6px">Usou 87% do planejado · Faltam 13 dias</div>
+<div style="height:8px;border-radius:99px;background:#e3e6ef;overflow:hidden;margin-top:14px"><i style="display:block;height:100%;width:87%;background:#9a6b00"></i></div>
+</section>
+
+<section style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(25,28,32,.06)">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:700;color:#43474e">Previsão do fim do mês</div><span style="font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e8ddff;color:#2b0b6b">Em breve</span></div>
+<div style="font-size:28px;font-weight:800;margin-top:8px">Vai sobrar <span style="color:#2e7d32">R$ 1.840</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+<div style="background:#eceef6;border-radius:12px;padding:8px 10px"><div style="font-size:12px;font-weight:700;color:#43474e">Entra</div><div style="font-weight:800;font-size:14px">R$ 8.200</div></div>
+<div style="background:#eceef6;border-radius:12px;padding:8px 10px"><div style="font-size:12px;font-weight:700;color:#43474e">Sai</div><div style="font-weight:800;font-size:14px">R$ 5.560</div></div>
+<div style="background:#eceef6;border-radius:12px;padding:8px 10px"><div style="font-size:12px;font-weight:700;color:#43474e">Guarda</div><div style="font-weight:800;font-size:14px">R$ 800</div></div>
+</div>
+<label style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:700;color:#43474e;min-height:44px">Previsão inteligente<span style="width:44px;height:26px;border-radius:13px;background:#0058be;position:relative;display:inline-block"><i style="position:absolute;top:3px;left:21px;width:20px;height:20px;border-radius:10px;background:#fff"></i></span></label>
+</section>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<a href="#" style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(25,28,32,.06);color:inherit;text-decoration:none"><div style="font-size:12px;font-weight:700;color:#43474e">Receitas</div><div style="font-size:22px;font-weight:800;margin-top:2px">R$ 8.200</div><div style="font-size:12px;color:#43474e">de R$ 8.200</div></a>
+<a href="#" style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(25,28,32,.06);color:inherit;text-decoration:none"><div style="font-size:12px;font-weight:700;color:#43474e">Fixas</div><div style="font-size:22px;font-weight:800;margin-top:2px">R$ 3.590</div><div style="font-size:12px;color:#43474e">de R$ 3.610</div></a>
+<a href="#" style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(25,28,32,.06);color:inherit;text-decoration:none"><div style="font-size:12px;font-weight:700;color:#43474e">Variáveis</div><div style="font-size:22px;font-weight:800;margin-top:2px">R$ 1.221</div><div style="font-size:12px;color:#43474e">de R$ 1.400</div></a>
+<a href="#" style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(25,28,32,.06);color:inherit;text-decoration:none"><div style="font-size:12px;font-weight:700;color:#43474e">Anuais</div><div style="font-size:22px;font-weight:800;margin-top:2px">R$ 0</div><div style="font-size:12px;color:#43474e">de R$ 500</div></a>
+</div>
+
+<section style="background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 1px 2px rgba(25,28,32,.06)">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">A pagar e a receber</b><span style="font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e8ddff;color:#2b0b6b">Em breve</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e3e6ef"><div><div style="font-weight:700">Mensalidade do inglês</div><div style="font-size:12px;color:#43474e">Vence 30/11 · R$ 220,00</div></div><button style="border:0;font:inherit;font-size:12px;font-weight:800;padding:4px 12px;border-radius:99px;background:#fff3c4;color:#6b4b00;min-height:36px">Já paguei</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0"><div><div style="font-weight:700">Trabalho extra</div><div style="font-size:12px;color:#43474e">Recebe 30/11 · <span style="color:#2e7d32">+R$ 700,00</span></div></div><button style="border:0;font:inherit;font-size:12px;font-weight:800;padding:4px 12px;border-radius:99px;background:#fff3c4;color:#6b4b00;min-height:36px">Já recebi</button></div>
+<a href="#" style="display:block;font-size:13px;font-weight:800;color:#0058be;padding-top:4px">Ver todos</a>
+</section>
+
+<section style="background:#fff;border-radius:20px;padding:16px 20px;box-shadow:0 1px 2px rgba(25,28,32,.06)">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">Gasto por semana</b><span style="font-size:12px;color:#43474e">Média R$ 283/dia</span></div>
+<svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Gasto por semana: semana 1 R$ 3.652,90; semana 2 R$ 1.158,90; semana 3 R$ 0" style="margin-top:8px">
+<line x1="0" y1="122" x2="300" y2="122" stroke="#e3e6ef"></line>
+<text x="30" y="14" font-size="12" font-weight="700" text-anchor="middle" fill="#191c20">3.653</text>
+<rect x="10" y="20" width="40" height="102" rx="6" fill="#0058be"></rect>
+<text x="90" y="84" font-size="12" font-weight="700" text-anchor="middle" fill="#191c20">1.159</text>
+<rect x="70" y="90" width="40" height="32" rx="6" fill="#0058be"></rect>
+<text x="150" y="114" font-size="12" font-weight="700" text-anchor="middle" fill="#191c20">0</text>
+<text x="210" y="114" font-size="12" text-anchor="middle" fill="#43474e">—</text>
+<text x="270" y="114" font-size="12" text-anchor="middle" fill="#43474e">—</text>
+<text x="30" y="142" font-size="12" text-anchor="middle" fill="#43474e">Sem 1</text>
+<text x="90" y="142" font-size="12" text-anchor="middle" fill="#43474e">Sem 2</text>
+<text x="150" y="142" font-size="12" text-anchor="middle" fill="#43474e">Sem 3</text>
+<text x="210" y="142" font-size="12" text-anchor="middle" fill="#43474e">Sem 4</text>
+<text x="270" y="142" font-size="12" text-anchor="middle" fill="#43474e">Sem 5</text>
+</svg>
+</section>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<a href="#" style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(25,28,32,.06);color:inherit;text-decoration:none"><div style="font-size:12px;font-weight:700;color:#43474e">Fatura de dez</div><div style="font-size:20px;font-weight:800;margin-top:2px">R$ 1.245,30</div><div style="font-size:12px;color:#43474e">Vence 10/12</div><span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e8ddff;color:#2b0b6b">Em breve</span></a>
+<a href="#" style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(25,28,32,.06);color:inherit;text-decoration:none"><div style="font-size:12px;font-weight:700;color:#43474e">Saúde financeira</div><div style="font-size:20px;font-weight:800;margin-top:2px">72 <span style="font-size:13px;font-weight:500;color:#43474e">de 100</span></div><div style="font-size:12px;color:#43474e">Boa</div><span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#e8ddff;color:#2b0b6b">Em breve</span></a>
+</div>
+</div>
+
+<button style="position:absolute;right:16px;bottom:92px;height:48px;padding:0 18px;border:0;border-radius:16px;background:#0058be;color:#fff;font:inherit;font-weight:800;box-shadow:0 4px 12px rgba(0,88,190,.3)" aria-label="Registrar lançamento">+ Registrar</button>
+<nav aria-label="Navegação" style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e6ef;display:flex;padding:6px 4px 14px">
+<a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#191c20;text-decoration:none"><span style="width:56px;height:30px;border-radius:15px;background:#d7e3ff;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#001b3f" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></span>Resumo</a>
+<a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#43474e;text-decoration:none"><span style="width:56px;height:30px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span>Orçamento</a>
+<a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#43474e;text-decoration:none"><span style="width:56px;height:30px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></span>Lançamentos</a>
+<a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#43474e;text-decoration:none"><span style="width:56px;height:30px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>Ano</a>
+<a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#43474e;text-decoration:none"><span style="width:56px;height:30px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>Ajustes</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

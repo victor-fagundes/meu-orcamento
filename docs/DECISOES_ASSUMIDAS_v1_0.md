@@ -283,3 +283,11 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Substitui na D-28 e na 067 o "Novo item" no cabeçalho do Orçamento e a falta do botão flutuante nas subtelas de Ajustes com ação própria; na 044, "Novo item" no topo do conteúdo; na 047, "+ Nova categoria" e "Adicionar cartão" no conteúdo. A Entrada continua na parte 4; o Resumo passa a ser a parte 6.
 
 *03/12/2026*
+
+### D-33 · Resumo pelos artboards v2 (lote 6, parte 6)
+- O Resumo passa a seguir `telas-web/web-resumo-v2.dc.html` (computador) e `telas-app/resumo-v2.dc.html` (celular), no lugar de `web-resumo-dados` e `telas-app/resumo`. A organização vem do protótipo do appim (artifact do claude.ai, fora do repositório).
+- No lote 6 entra só o que já existe: "Disponível neste mês", os quatro cartões por tipo, "Gasto por semana", alertas, ocultar valores e setas de mês.
+- Os blocos "Em breve" dos artboards não aparecem até a função existir. Enquanto isso, o Disponível ocupa a largura toda e o "Gasto por semana" fica maior.
+- O Resumo continua como parte 6 do lote 6.
+
+*04/12/2026*

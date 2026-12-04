@@ -2,6 +2,7 @@
 name: revisar-tela
 description: Audita uma tela implementada contra a identidade visual e o design system. Use com o nome da tela.
 argument-hint: <nome da tela>
+model: sonnet
 ---
 1. Localize só o artboard da tela em `docs/identidade-visual/` e o código correspondente.
 2. Delegue ao subagente `revisor-ds` a checagem do `packages/design-system/CHECKLIST.md`.
