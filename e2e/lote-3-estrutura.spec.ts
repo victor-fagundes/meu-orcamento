@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { temaNoTeste } from "./apoio/tema";
 
 /** 063, PR 2: cartão, tabelas e telas. Cada teste cria a própria conta, com dados inventados. */
 test.describe.configure({ mode: "default", timeout: 180_000 });
@@ -73,7 +74,7 @@ const raio = (alvo: Locator) => alvo.evaluate((el) => getComputedStyle(el).borde
 
 for (const t of TEMAS) {
   test.describe(t === "light" ? "claro" : "escuro", () => {
-    test.beforeEach(async ({ page }) => page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), t));
+    test.beforeEach(async ({ page }) => temaNoTeste(page, t));
 
     test("CA2: Ajustes, Lançamentos e Orçamento dentro de cartões de raio 16", async ({ page }) => {
       const conta = await novaConta(page);

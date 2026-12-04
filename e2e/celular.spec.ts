@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { apagarLancamentos, desativarCartao } from "./apoio/dados";
+import { temaNoTeste } from "./apoio/tema";
 
 /** 051: celular utilizável. Todo botão recebe toque de verdade: se algo o cobre, o teste falha. */
 
@@ -39,7 +40,7 @@ const botao = (alvo: Locator | Page, nome: string | RegExp) => alvo.getByRole("b
 const unico = (texto: string) => `${texto} ${Date.now()}`;
 
 async function escurecer(page: Page, tema: "light" | "dark") {
-  await page.addInitScript((t) => localStorage.setItem("mo-tema", t), tema);
+  await temaNoTeste(page, tema);
 }
 
 async function doMes(page: Page, mes: string, descricao: string): Promise<Linha[]> {

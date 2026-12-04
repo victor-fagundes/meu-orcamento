@@ -34,7 +34,7 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 - **Cartões:** desativado pode ser reativado pela lista de inativos. [D-12]
 - **Entrada:** Entrar, Criar conta, Esqueci a senha, sessão expirada (com o e-mail já preenchido). Duas colunas a partir de 960 px. [048, D-12, D-13]
 - **Mês:** setas "Mês anterior" e "Próximo mês" em Resumo, Orçamento e Lançamentos; trocar de mês mantém tipo e filtros. Em Lançamentos, item filtrado sem lançamento no mês diz o motivo e oferece "Limpar filtro". [053, D-23] No Resumo, filtro de pagamento mostra "—" no disponível e no planejado. [042, 043, 045, D-12]
-- **Tema:** Claro (padrão), Escuro ou Sistema, guardado no navegador. O escuro é proposta, a validar depois do claro. [047, D-13]
+- **Tema:** Claro (padrão até o fim do lote 6), Escuro ou Automático (igual ao aparelho), em Ajustes › Conta, guardado na conta e aplicado já na abertura. O escuro é proposta, a validar depois do claro. [047, 068, D-13, D-30]
 
 ## Alertas
 - Limite global inteiro de 1 a 100, padrão 80%. Compara centavos: atenção ao chegar no limite ("chegou a" ou "passou de 80% do planejado"); igual ao plano, "no limite" em azul, depois dos outros; acima, "estourou em R$ x". O tipo entra na frase só quando duas categorias com o mesmo nome estão juntas nos alertas. [011, 047, 062, D-25]

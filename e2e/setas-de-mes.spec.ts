@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { temaNoTeste } from "./apoio/tema";
 
 /** 053: setas de mês em Orçamento e Lançamentos. Cada teste cria a própria conta. */
 
@@ -223,8 +224,8 @@ for (const width of [390, 1280]) {
     });
 
     test("CA11: teclado, foco na seta e foco visível", async ({ page }) => {
-      for (const tema of ["light", "dark"]) {
-        await page.evaluate((t) => localStorage.setItem("mo-tema", t), tema);
+      for (const tema of ["light", "dark"] as const) {
+        await temaNoTeste(page, tema);
         for (const [area, nome] of [["orcamento", "Orçamento"], ["lancamentos", "Lançamentos"]]) {
           await abrir(page, `/app/${area}?mes=2026-10`);
           const proximo = seta(page, "Próximo mês");

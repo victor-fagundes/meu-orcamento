@@ -38,17 +38,33 @@ function gravarModo(modo: ModoTema): void {
   }
 }
 
-/** Aplica o tema no elemento raiz via data-theme. "system" segue o aparelho. */
-export function ThemeProvider({ modoInicial = 'light', children }: { readonly modoInicial?: ModoTema; readonly children: ReactNode }) {
-  const [modo, setModo] = useState<ModoTema>(modoInicial);
+/**
+ * Aplica o tema no elemento raiz via data-theme. "system" segue o aparelho.
+ * Com `modoConta` (tema guardado na conta, 068), a conta vence a cópia do navegador e a cópia é atualizada.
+ */
+export function ThemeProvider({
+  modoInicial = 'light',
+  modoConta,
+  children,
+}: {
+  readonly modoInicial?: ModoTema;
+  readonly modoConta?: ModoTema;
+  readonly children: ReactNode;
+}) {
+  const [modo, setModo] = useState<ModoTema>(modoConta ?? modoInicial);
   const [temaSistema, setTemaSistema] = useState<TemaEfetivo>('light');
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    setModo(lerModoGuardado());
+    if (modoConta) {
+      gravarModo(modoConta);
+      setModo(modoConta);
+    } else {
+      setModo(lerModoGuardado());
+    }
     setTemaSistema(temaDoSistema());
     setPronto(true);
-  }, []);
+  }, [modoConta]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
