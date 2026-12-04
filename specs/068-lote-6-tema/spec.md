@@ -1,6 +1,6 @@
 # 068 · Lote 6, parte 3: troca de tema em Ajustes › Conta
 
-Status: implemented · Implementada: 3 dez, PR aberto, sem juntar (falta a migração em produção) · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (posição da linha); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 047 (implemented), 064, 065, 067 (verified)
+Status: implemented · Implementada: 3 dez; migração 0003 aplicada pelo PM e PR 32 juntado em 3 dez · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (posição da linha); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 047 (implemented), 064, 065, 067 (verified)
 
 ## Objetivo
 A pessoa escolhe em Ajustes › Conta se o site fica claro, escuro ou igual ao aparelho. A escolha fica na conta, vale em qualquer aparelho e a tela já abre no tema certo.
