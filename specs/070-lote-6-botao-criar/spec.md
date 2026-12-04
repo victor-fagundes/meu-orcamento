@@ -52,5 +52,18 @@ Origem: D-31 e GAP-057 (PM, 3 dez); respostas às perguntas do GAP-057 (PM, 4 de
 ## Perguntas abertas
 Nenhuma. P1 (filtro Crédito), P2 ("Cartão") e P3 (Categoria sem tipo) respondidas pelo PM em 4 dez, com as recomendações, em R7 e R2.
 
+## Plano (curto, modo econômico)
+**Para o PM:** o botão da lateral e o flutuante passam a saber o que cada tela cria. Onde há mais de uma coisa a criar, ele abre uma lista curta. Sem mudança no banco.
+
+**Arquivos:** DS `base/contratos.ts`, `web/navegacao-principal.tsx`, `web/shell-app.tsx` (a ação ganha `opcoes`: com elas vira "+ Novo", abre lista a partir de 720 px ou `FolhaOpcoes` abaixo); `web/menu-acoes.tsx` (lista com setas, Home e End, reaproveitada). `src/components/casca-app.tsx` (a tela registra a sua ação; flutuante também em Cartões e Categorias); `registrar-lancamento.tsx` (`abrir` aceita item, pagamento e cartão); `src/domain/preenchimento-registro.ts` (novo, R7); `lancamentos-tela.tsx`, `orcamento-tela.tsx`, `categorias-tela.tsx`, `cartoes-tela.tsx` (saem os botões próprios; vazio de Cartões ganha botão).
+
+**Testes antes:** unidade de `preenchimento-registro` (item ativo, arquivado, Pix, Crédito com 1 e com 2 cartões, só busca: CA8, CA9); `e2e/botao-criar-070.spec.ts` com CA1 a CA11.
+
+**Tarefas:** T1 regra R7 com testes · T2 DS: ação com opções, lista com setas, folha (R2, R3; CA2–CA5) · T3 casca e telas, saem os botões, vazio de Cartões (R1, R4–R6; CA1, CA6, CA7) · T4 preenchimento em Lançamentos (R7; CA8, CA9) · T5 foco e aviso (R8; CA10, CA11) · T6 testes antigos e capturas (CA12).
+
+**Riscos:** testes que clicam nos botões que saem (`ajustes`, `celular`, `orcamento`, `parcela-n`) e CA1/CA2 da 067 (`navegacao-067`); flutuante em Cartões e Categorias pode cobrir o fim da lista (067 R7).
+
+**Depende do PM:** só a aprovação das capturas (CA12).
+
 ## Verificação
 Preenchido pelo PM: data e resultado.
