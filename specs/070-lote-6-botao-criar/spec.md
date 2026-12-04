@@ -9,12 +9,12 @@ Origem: D-31 e GAP-057 (PM, 3 dez); respostas às perguntas do GAP-057 (PM, 4 de
 
 ## Regras de negócio
 - R1. **"+ Registrar"** em Resumo, Lançamentos, Ano, Ajustes (página principal e subtelas sem ação própria) e na aba Arquivados de Categorias: abre direto o formulário "Registrar lançamento". O leitor de tela lê "Registrar lançamento".
-- R2. **"+ Novo"** em Orçamento, Cartões e Categorias (aba Categorias): abre um menu com "Lançamento" em primeiro e a ação da tela em segundo, acompanhando o tipo marcado: Orçamento "Item em {Tipo}" (ex.: "Item em Variáveis"); Categorias "Categoria em {Tipo}" (sem tipo marcado, "Categoria"); Cartões "Cartão". O leitor de tela lê "Novo, abre opções". Cada opção abre o formulário de hoje dessa ação (044, 047), com as mesmas regras e textos.
+- R2. **"+ Novo"** em Orçamento, Cartões e Categorias (aba Categorias): abre um menu com "Lançamento" em primeiro e a ação da tela em segundo, acompanhando o tipo marcado: Orçamento "Item em {Tipo}" (ex.: "Item em Variáveis"); Categorias "Categoria em {Tipo}" (sem tipo marcado, "Categoria", que abre o formulário com Tipo em branco, como hoje); Cartões "Cartão" (PM, 4 dez). O leitor de tela lê "Novo, abre opções". Cada opção abre o formulário de hoje dessa ação (044, 047), com as mesmas regras e textos.
 - R3. **Onde aparece o menu:** a partir de 720 px, o Menu de ações do DS, preso ao botão da lateral; abaixo de 720 px, a Folha de opções do DS (066), com o título "Novo". Esc, toque fora e voltar do navegador fecham só o menu ou a folha, sem abrir nada; o foco volta ao botão.
 - R4. **Saem os botões próprios de criar** do cabeçalho e do conteúdo: "Novo item em {Tipo}" (Orçamento), "+ Nova categoria" (Categorias) e "Adicionar cartão" (Cartões), em todas as larguras.
 - R5. **Estados vazios mantêm o seu botão** (PM, 4 dez): Orçamento vazio (044 FR-025, `web-orc-vazio`, `orcamento-vazio`), Lançamentos vazio (045) e "Nenhum cartão ativo." (047), que ganha o botão "Adicionar cartão" do vazio. O botão do vazio faz o mesmo que a opção correspondente do menu.
 - R6. **Botão flutuante no celular** passa a aparecer também em Cartões e Categorias (R2); continua fora da página principal de Ajustes, das demais subtelas de Ajustes e da Entrada (067 R2).
-- R7. **Preenchimento pelo contexto:** a data segue a 067 R4 (mês da tela). Em Lançamentos, com filtro de item ativo, o item vem marcado; com filtro de pagamento ativo, o pagamento vem marcado (Débito, Pix ou Dinheiro; Crédito ver P1). Item arquivado no filtro não vem marcado, porque o formulário só oferece itens ativos. A busca por texto não preenche nada. Tudo continua editável antes de salvar.
+- R7. **Preenchimento pelo contexto:** a data segue a 067 R4 (mês da tela). Em Lançamentos, com filtro de item ativo, o item vem marcado; com filtro de pagamento ativo, o pagamento vem marcado (Débito, Pix ou Dinheiro). Com filtro "Crédito", que junta todos os cartões: com um só cartão ativo, ele vem marcado; com mais de um, o pagamento vem em Crédito com o cartão em branco para a pessoa escolher (PM, 4 dez). Item arquivado no filtro não vem marcado, porque o formulário só oferece itens ativos. A busca por texto não preenche nada. Tudo continua editável antes de salvar.
 - R8. Foco, aviso com Desfazer e espaço no fim do conteúdo seguem a 067 (R6, R7): ao fechar o formulário aberto pelo menu, o foco volta ao "+ Novo".
 
 ## Critérios de aceite
@@ -50,9 +50,7 @@ Origem: D-31 e GAP-057 (PM, 3 dez); respostas às perguntas do GAP-057 (PM, 4 de
 - Android nativo e RN.
 
 ## Perguntas abertas
-- **P1. Filtro "Crédito" em Lançamentos:** o filtro junta todos os cartões, mas o formulário pede um cartão. Recomendação: com um só cartão ativo, ele vem marcado; com mais de um, o pagamento vem em Crédito com o cartão em branco para a pessoa escolher.
-- **P2. Nome da opção em Cartões:** "Cartão" ou "Cartão de crédito"? Recomendação: "Cartão", curto como "Lançamento".
-- **P3. Categorias sem tipo marcado:** a opção "Categoria" abre o formulário com Tipo em branco (como hoje). Recomendação: manter assim.
+Nenhuma. P1 (filtro Crédito), P2 ("Cartão") e P3 (Categoria sem tipo) respondidas pelo PM em 4 dez, com as recomendações, em R7 e R2.
 
 ## Verificação
 Preenchido pelo PM: data e resultado.
