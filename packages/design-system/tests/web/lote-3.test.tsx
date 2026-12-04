@@ -72,6 +72,16 @@ describe('CA3 · SeletorSegmentado e ChipFiltro', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Anuais' }));
     expect(onSelecionar).toHaveBeenLastCalledWith('E');
   });
+  it('opção pode ter nome para o leitor de tela diferente do texto visível (068, R1)', () => {
+    const TEMAS = [
+      { valor: 'light', rotulo: 'Claro' },
+      { valor: 'system', rotulo: 'Automático', rotuloAcessivel: 'Automático, igual ao aparelho' },
+    ] as const;
+    render(<SeletorSegmentado rotuloGrupo="Tema" opcoes={TEMAS} selecionado="light" onSelecionar={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: 'Automático, igual ao aparelho' })).toBeInTheDocument();
+    expect(screen.getByText('Automático')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Claro' })).toBeChecked();
+  });
   it('seletor em colunas iguais, 48 px e raio 12', () => {
     expect(regra('.mo-segmentado')).toContain('grid-auto-columns: minmax(0, 1fr)');
     expect(regra('.mo-segmentado__opcao')).toContain('min-height: var(--controle-altura)');

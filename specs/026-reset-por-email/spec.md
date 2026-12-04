@@ -45,6 +45,7 @@ O envio é substituído nos testes, sem rede.
 - **CA12.** Erro forçado na rota de login: resposta "Não foi possível concluir.", sem pilha; o log não traz pilha, e-mail nem link (R11).
 - **CA13.** Com o link da conta A, a senha de A muda e a de B continua entrando.
 - **CA14.** Nova senha em 390 e 1280 px, nos temas claro e escuro, só pelo teclado, com os estados "enviando" e "conferindo o link", como na 048 (FR-015).
+- **CA15.** Link enviado, em 390 e 1280 px, claro e escuro: "Voltar para entrar" é o botão principal, com a largura toda, e "Reenviar link" é botão de texto, abaixo dele, como em `web-esqueci-enviado` (auditoria EV1; PM, 3 dez, pela 069).
 
 ## Telas
 - Esqueci a senha e link enviado: `web-esqueci`, `web-esqueci-enviado` e, em 390 px, `esqueci-senha` do app (D-13).

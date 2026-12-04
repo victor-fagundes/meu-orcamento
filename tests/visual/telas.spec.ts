@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { temaNoTeste } from "../../e2e/apoio/tema";
 
 /**
  * Capturas de todas as telas, para comparar antes e depois de uma mudança visual.
@@ -141,13 +142,13 @@ async function capturar(page: Page, estado: Estado, largura: number, tema: strin
 for (const tema of TEMAS) {
   test(`telas públicas · ${tema}`, async ({ page }) => {
     mkdirSync(pasta, { recursive: true });
-    await page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), tema);
+    await temaNoTeste(page, tema);
     for (const estado of PUBLICAS) for (const largura of LARGURAS) await capturar(page, estado, largura, tema);
   });
 
   test(`telas da conta · ${tema}`, async ({ page }) => {
     mkdirSync(pasta, { recursive: true });
-    await page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), tema);
+    await temaNoTeste(page, tema);
     await criarConta(page);
     for (const estado of ESTADOS) for (const largura of LARGURAS) await capturar(page, estado, largura, tema);
     // Conteúdo limitado a 960 px em telas largas (064, R7).

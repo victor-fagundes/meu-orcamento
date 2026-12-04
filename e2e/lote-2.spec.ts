@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { CABECALHO } from "./apoio/fatura-f";
 import { pdfComLinhas } from "./apoio/pdf";
+import { temaNoTeste } from "./apoio/tema";
 
 /** 062: causas raiz no design system. Cada teste cria a própria conta, com dados inventados. */
 test.describe.configure({ mode: "default", timeout: 180_000 });
@@ -51,7 +52,7 @@ async function novaConta(page: Page): Promise<Conta> {
 }
 
 async function tema(page: Page, t: (typeof TEMAS)[number]) {
-  await page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), t);
+  await temaNoTeste(page, t);
 }
 
 async function abrir(page: Page, rota: string, largura: number) {

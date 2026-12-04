@@ -15,15 +15,21 @@ import {
  * Tabelas `user` / `session` / `account` / `verification` = Better Auth.
  */
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  image: text("image"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text("image"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Tema da conta (068, D-30): light, dark ou system (Automático). */
+    tema: text("tema").notNull().default("light"),
+  },
+  (t) => [check("user_tema_check", sql`${t.tema} in ('light', 'dark', 'system')`)],
+);
 
 export const session = pgTable("session", {
   id: text("id").primaryKey(),

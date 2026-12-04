@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { temaNoTeste } from "./apoio/tema";
 
 /** 063, PR 1: controles do design system nas telas. Cada teste cria a própria conta, com dados inventados. */
 test.describe.configure({ mode: "default", timeout: 180_000 });
@@ -59,7 +60,7 @@ async function semEstouro(page: Page) {
 
 for (const t of TEMAS) {
   test.describe(t === "light" ? "claro" : "escuro", () => {
-    test.beforeEach(async ({ page }) => page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), t));
+    test.beforeEach(async ({ page }) => temaNoTeste(page, t));
 
     test("CA1: Corrigir e Excluir parcelamento com opção única", async ({ page }) => {
       await parcelado(page, await novaConta(page));

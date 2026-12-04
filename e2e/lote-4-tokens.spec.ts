@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { temaNoTeste } from "./apoio/tema";
 
 /** 064: tokens. Cada teste cria a própria conta, com dados inventados. */
 test.describe.configure({ mode: "default", timeout: 180_000 });
@@ -34,7 +35,7 @@ async function novaConta(page: Page): Promise<void> {
 }
 
 async function abrir(page: Page, rota: string, largura: number, tema: Tema = "light"): Promise<void> {
-  await page.addInitScript((valor) => localStorage.setItem("mo-tema", valor), tema);
+  await temaNoTeste(page, tema);
   await page.setViewportSize({ width: largura, height: 900 });
   await page.goto(rota);
   await expect(page.locator(".mo-skeleton")).toHaveCount(0, { timeout: 30_000 });

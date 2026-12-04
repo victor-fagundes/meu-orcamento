@@ -174,6 +174,8 @@ async function bootstrapSchema(client: PGlite) {
   }
   try {
     await client.exec(`ALTER TABLE itens ADD COLUMN IF NOT EXISTS divida integer NOT NULL DEFAULT 0;`);
+    // 068: tema da conta (a mesma coluna de drizzle/0003_tema.sql).
+    await client.exec(`ALTER TABLE "user" ADD COLUMN IF NOT EXISTS tema text NOT NULL DEFAULT 'light';`);
   } catch {
     /* ignore */
   }

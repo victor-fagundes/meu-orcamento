@@ -72,6 +72,8 @@ export interface CampoMoedaProps {
 export interface OpcaoChip<T extends string> {
   readonly valor: T;
   readonly rotulo: string;
+  /** Nome lido pelo leitor de tela quando difere do texto visível (068). */
+  readonly rotuloAcessivel?: string;
 }
 
 export interface ChipsProps<T extends string> {

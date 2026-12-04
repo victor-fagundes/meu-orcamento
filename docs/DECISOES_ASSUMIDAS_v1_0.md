@@ -264,3 +264,22 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - Vale para Realizado e Planejado.
 
 *02/12/2026*
+
+### D-30 · Troca de tema guardada na conta (lote 6, parte 3)
+- Ajustes › Conta ganha "Tema": Claro, Escuro e Automático (igual ao aparelho; o leitor de tela lê "Automático, igual ao aparelho"), no fim da página Conta, abaixo dos dados da conta (spec 068, GAP-051).
+- Coluna nova do tema no banco de produção aprovada, com ponto de restauração no Neon antes de aplicar.
+- Padrão Claro até o fim do lote 6, porque o escuro ainda tem contraste pendente (GAP-052).
+- A escolha fica guardada na conta e vale em qualquer aparelho; a tela abre já no tema escolhido, sem piscar o claro. Substitui "guardado no navegador" do resumo (047, D-13).
+- A troca de tema é a parte 3 do lote 6; o Resumo passa a ser a parte 4.
+
+*03/12/2026*
+
+### D-31 · Um só botão de criar por tela (lote 6, parte 5)
+- O botão de registrar passa a ser o único botão de criar em cada tela. Saem os botões próprios do cabeçalho e do conteúdo (ex.: "Novo item" no Orçamento, "+ Nova categoria" em Categorias, "Adicionar cartão" em Cartões).
+- Resumo, Lançamentos e Ano: "+ Registrar" abre direto o formulário de lançamento, já preenchido pelo contexto: o mês da tela (data pela regra da 067, R4) e, em Lançamentos, os filtros ativos de item e pagamento.
+- Telas com ação própria (Orçamento; Cartões e Categorias em Ajustes): o botão vira "+ Novo" e abre um menu curto, com "Lançamento" sempre em primeiro e a ação da tela em segundo, acompanhando a aba (ex.: "Item em Variáveis").
+- Vale no celular (botão flutuante) e no computador (botão da barra lateral). No celular, o botão passa a aparecer também em Cartões e Categorias.
+- Muda os artboards do Orçamento (botão no cabeçalho), de Cartões e de Categorias: decisão do PM.
+- Substitui na D-28 e na 067 o "Novo item" no cabeçalho do Orçamento e a falta do botão flutuante nas subtelas de Ajustes com ação própria; na 044, "Novo item" no topo do conteúdo; na 047, "+ Nova categoria" e "Adicionar cartão" no conteúdo. A Entrada continua na parte 4; o Resumo passa a ser a parte 6.
+
+*03/12/2026*

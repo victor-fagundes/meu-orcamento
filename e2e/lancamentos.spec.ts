@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { apagarLancamentos, desativarCartao } from "./apoio/dados";
+import { temaNoTeste } from "./apoio/tema";
 
 test.describe.configure({ mode: "default", timeout: 120_000 });
 
@@ -223,12 +224,12 @@ test("mês vazio, claro e escuro", async ({ page }) => {
   expect(caixa?.width).toBe(460);
 
   await page.emulateMedia({ colorScheme: "light" });
-  await page.evaluate(() => window.localStorage.setItem("mo-tema", "light"));
+  await temaNoTeste(page, "light");
   await page.reload();
   await page.screenshot({ path: "tests/visual/out/lancamentos-claro.png", fullPage: true });
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.evaluate(() => window.localStorage.setItem("mo-tema", "dark"));
+  await temaNoTeste(page, "dark");
   await page.reload();
   await expect(page.locator("#registrar-lateral:visible, #registrar-flutuante:visible")).toBeVisible();
   await page.screenshot({ path: "tests/visual/out/lancamentos-escuro.png", fullPage: true });

@@ -16,6 +16,7 @@ export function SeletorSegmentado<T extends string>({ rotuloGrupo, opcoes, selec
               className="mo-segmentado__entrada"
               name={nome}
               value={opcao.valor}
+              aria-label={opcao.rotuloAcessivel}
               checked={escolhida}
               onChange={() => onSelecionar(opcao.valor)}
             />
