@@ -1,6 +1,6 @@
 # 068 · Lote 6, parte 3: troca de tema em Ajustes › Conta
 
-Status: ready · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (posição da linha); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 047 (implemented), 064, 065, 067 (verified)
+Status: implemented · Implementada: 3 dez, PR aberto, sem juntar (falta a migração em produção) · Ready: PM, 3 dez · Conferida em 3 dez, 1 ajuste (posição da linha); 5 pontos para o plano (aceitos pelo PM) · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 047 (implemented), 064, 065, 067 (verified)
 
 ## Objetivo
 A pessoa escolhe em Ajustes › Conta se o site fica claro, escuro ou igual ao aparelho. A escolha fica na conta, vale em qualquer aparelho e a tela já abre no tema certo.
@@ -17,21 +17,21 @@ Origem: GAP-051 (achado AJ10 da auditoria) e pedido do PM de 3 dez (D-30). O res
 - R7. **Falha ao gravar:** o seletor e a tela voltam à escolha anterior e aparece o aviso de erro do DS "Não foi possível salvar o tema. Tente de novo."
 
 ## Critérios de aceite
-- [ ] **CA1.** Em 1280 px e 390 px, Conta mostra "Tema" no fim da página, abaixo dos dados da conta, com as três opções na ordem do R1, cabendo na largura sem corte e sem quebra de linha; a terceira tem o nome acessível "Automático, igual ao aparelho"; numa conta nova, "Claro" vem escolhido. Pelo teclado, Tab chega ao grupo com o anel de foco e as setas trocam a opção (R1, R2).
-- [ ] **CA2.** Ao escolher "Escuro", a tela fica escura sem recarregar. Recarregando, continua escura. Num segundo navegador (outro contexto), entrando com a mesma conta, Resumo abre escuro (R3).
-- [ ] **CA3.** Com "Escuro" salvo, o HTML que o servidor entrega para `/app/resumo` já vem marcado como escuro antes de qualquer script rodar, e a primeira captura da página já é escura (R4).
-- [ ] **CA4.** Com "Automático" e o aparelho simulado no escuro, a tela abre escura; trocando a simulação para claro com a página aberta, a tela fica clara sem recarregar (R4).
-- [ ] **CA5.** Conta sem escolha, num navegador com `mo-tema` = escuro guardado: Resumo abre claro (R2, R5).
-- [ ] **CA6.** Depois de escolher "Escuro" e sair, Entrar abre escuro neste navegador; num navegador limpo, Entrar abre claro (R6).
-- [ ] **CA7.** Com falha simulada ao gravar, ao escolher "Escuro" a tela e o seletor voltam a "Claro" e aparece o aviso de erro; recarregando, continua claro (R7).
-- [ ] **CA8.** Um valor fora dos três enviado direto ao servidor é recusado e nada muda; sem sessão, o pedido responde "não autorizado" (401). A escolhe "Escuro" e B continua no Claro (R3).
+- [x] **CA1.** Em 1280 px e 390 px, Conta mostra "Tema" no fim da página, abaixo dos dados da conta, com as três opções na ordem do R1, cabendo na largura sem corte e sem quebra de linha; a terceira tem o nome acessível "Automático, igual ao aparelho"; numa conta nova, "Claro" vem escolhido. Pelo teclado, Tab chega ao grupo com o anel de foco e as setas trocam a opção (R1, R2).
+- [x] **CA2.** Ao escolher "Escuro", a tela fica escura sem recarregar. Recarregando, continua escura. Num segundo navegador (outro contexto), entrando com a mesma conta, Resumo abre escuro (R3).
+- [x] **CA3.** Com "Escuro" salvo, o HTML que o servidor entrega para `/app/resumo` já vem marcado como escuro antes de qualquer script rodar, e a primeira captura da página já é escura (R4).
+- [x] **CA4.** Com "Automático" e o aparelho simulado no escuro, a tela abre escura; trocando a simulação para claro com a página aberta, a tela fica clara sem recarregar (R4).
+- [x] **CA5.** Conta sem escolha, num navegador com `mo-tema` = escuro guardado: Resumo abre claro (R2, R5).
+- [x] **CA6.** Depois de escolher "Escuro" e sair, Entrar abre escuro neste navegador; num navegador limpo, Entrar abre claro (R6).
+- [x] **CA7.** Com falha simulada ao gravar, ao escolher "Escuro" a tela e o seletor voltam a "Claro" e aparece o aviso de erro; recarregando, continua claro (R7).
+- [x] **CA8.** Um valor fora dos três enviado direto ao servidor é recusado e nada muda; sem sessão, o pedido responde "não autorizado" (401). A escolhe "Escuro" e B continua no Claro (R3).
 - [ ] **CA9.** Capturas lado a lado (antes e depois) de Conta em 1280 e 390 px, claro e escuro, mostradas ao PM antes da junção. As demais telas no Claro não mudam (`comparar.mjs` sem diferença fora de Conta) (R1, R2).
 
 ## Telas
 - Artboards: `docs/identidade-visual/telas-web/web-ajustes-conta.dc.html` e `telas-app/ajustes.dc.html`. Nenhum dos dois mostra o tema.
 - Peça do DS: `SeletorSegmentado` (`packages/design-system/src/web/seletor-segmentado.tsx`), o mesmo de Realizado/Planejado no Ano. Nada novo no DS.
 - Estados: sucesso sem aviso (a própria tela muda); erro pelo R7. Sem carregando: a escolha vem com a página.
-- Diferenças intencionais em relação ao artboard: a linha "Tema", nova, na posição do R1.
+- Diferenças intencionais em relação ao artboard: a linha "Tema", nova, na posição do R1, numa seção com título e espaço acima (`mo-ajustes__secao`, nova no DS).
 - Banco: coluna nova do tema na tabela de usuários, com padrão Claro; só acrescenta (PM, 3 dez). Antes de aplicar em produção, criar um ponto de restauração no Neon e informar ao PM como desfazer.
 
 ## Fora de escopo

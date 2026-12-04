@@ -58,9 +58,11 @@ export function ContaTela({ nome, email, tema }: { nome: string; email: string; 
       <Botao variante="destrutivo" onPress={() => router.push("/app/ajustes/excluir")}>
         Excluir conta
       </Botao>
-      <h2>Tema</h2>
-      <SeletorSegmentado rotuloGrupo="Tema" opcoes={OPCOES_TEMA} selecionado={escolhido} onSelecionar={escolherTema} />
-      {erroTema ? <Banner tipo="erro">Não foi possível salvar o tema. Tente de novo.</Banner> : null}
+      <section className="mo-ajustes__secao" aria-labelledby="titulo-tema">
+        <h2 id="titulo-tema">Tema</h2>
+        <SeletorSegmentado rotuloGrupo="Tema" opcoes={OPCOES_TEMA} selecionado={escolhido} onSelecionar={escolherTema} />
+        {erroTema ? <Banner tipo="erro">Não foi possível salvar o tema. Tente de novo.</Banner> : null}
+      </section>
       <DialogoSair aberto={sair} onCancelar={() => setSair(false)} />
     </section>
   );
