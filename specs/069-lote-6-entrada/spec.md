@@ -1,6 +1,6 @@
 # 069 · Lote 6, parte 4: Entrada (Entrar, Criar conta, Esqueci a senha, Sessão expirada)
 
-Status: draft · Criada: 2026-12-03 · Depende de: 048 (implemented), 064, 065, 068 (verified)
+Status: draft · Criada: 2026-12-03 · Perguntas respondidas pelo PM: 3 dez · Depende de: 048 (implemented), 064, 065, 068 (verified)
 
 ## Objetivo
 As telas de antes de entrar ficam como nos artboards: no computador, painel da marca com fundo próprio e formulário centrado na coluna da direita; no celular, conteúdo no topo, como no app.
@@ -8,7 +8,7 @@ As telas de antes de entrar ficam como nos artboards: no computador, painel da m
 Origem: auditoria visual, seção 3.1 (EN1 a EN10, EV1, CC2, CC3, ES2, ER2, ER3, SE2), e medida do PM em produção (3 dez): em 1920 px o formulário encosta na borda direita (40 px) e a marca ocupa 1392 px sem fundo. A variável de largura existe e vale 400 px (`entradaLargura`); os cerca de 500 px vistos vêm da escala de 125% do Windows.
 
 ## Regras de negócio
-- R1. **Duas colunas a partir de 960 px** (D-13; hoje entram em 720, EN8): à esquerda, painel da marca com fundo `field` e a largura do artboard (560 px), ocupando a altura toda; à direita, o formulário com `--entrada-largura` (400 px), centrado na coluna na horizontal e na vertical (EN1, EN2). Acima de 1280 px, ver P1.
+- R1. **Duas colunas a partir de 960 px** (D-13; hoje entram em 720, EN8): à esquerda, painel da marca com fundo `field` e a largura do artboard (560 px), ocupando a altura toda; à direita, o formulário com `--entrada-largura` (400 px), centrado na horizontal e na vertical no espaço que sobra à direita, em qualquer largura; o painel continua com 560 px também acima de 1280 px (PM, 3 dez) (EN1, EN2).
 - R2. **Marca no painel:** símbolo de 40 px ao lado de "Meu Orçamento", na mesma linha; abaixo, a frase "O que ainda cabe neste mês." no tamanho e espaçamento do artboard (44/48, −0,03em; token novo) e o apoio "Entre para ver o que ainda cabe no mês." (EN3, EN4).
 - R3. **Abaixo de 960 px:** coluna única, conteúdo a partir do topo (não centrado na altura), margem lateral de 24 px e formulário com até 400 px, centrado na horizontal.
   - Entrar e Sessão expirada: símbolo de 72 px, "Meu Orçamento" em 26 px e a frase pequena, como `telas-app/entrar`; o título "Entrar" fica só para o leitor de tela (EN7).
@@ -17,39 +17,40 @@ Origem: auditoria visual, seção 3.1 (EN1 a EN10, EV1, CC2, CC3, ES2, ER2, ER3,
 - R5. **Títulos:** um `h1` por tela, com o nome da tela; "Meu Orçamento" e a frase não são títulos e vêm depois do `h1` na leitura (EN10).
 - R6. **Nada pula quando aparece um aviso:** o banner de erro ou de sessão expirada entra acima do formulário sem mover a marca nem o título da tela (ER2).
 - R7. **Textos:**
-  - Falha de conexão em Entrar: ver P2 (hoje "Não foi possível salvar…", ER3).
+  - Falha de conexão em Entrar: "Não foi possível entrar. Verifique sua conexão e tente de novo." (PM, 3 dez; hoje "Não foi possível salvar…", ER3).
   - Criar conta: "Use pelo menos 8 caracteres." sempre visível sob a Senha; com senha curta, vira o erro do campo (CC2).
-- R8. **Sessão expirada:** só E-mail, Senha e Entrar, sem "Esqueci a senha" nem "Criar conta"; e-mail já preenchido (ver P3) e foco na Senha (SE2).
+- R8. **Sessão expirada:** só E-mail, Senha e Entrar, sem "Esqueci a senha" nem "Criar conta"; e-mail já preenchido e foco na Senha (SE2). O e-mail vem de uma cópia guardada neste navegador ao entrar, usada só nesta tela e apagada ao Sair da conta (PM, 3 dez); sem cópia, o campo fica vazio e o foco vai para o E-mail.
 - R9. Claro e escuro com os tokens do DS; o painel usa `field` nos dois.
 
 ## Critérios de aceite
 - [ ] **CA1.** Em 1280 px, Entrar: o painel vai de x = 0 a 560, com fundo `field` em toda a altura; o formulário mede 400 px e seu centro fica a ±2 px do centro da coluna da direita (x = 920). O mesmo em Criar conta, Esqueci a senha e Sessão expirada (R1).
-- [ ] **CA2.** Em 1920 px, o formulário não encosta na borda: obedece à resposta da P1, com 400 px de largura (R1).
+- [ ] **CA2.** Em 1920 px, o painel continua com 560 px e o formulário, com 400 px, tem o centro a ±2 px de x = 1240 (R1).
 - [ ] **CA3.** Em 959 px não há painel e o conteúdo começa no topo; em 960 px há duas colunas e "Meu Orçamento" e a frase não quebram em mais linhas que no artboard de 1280 (R1, R3).
 - [ ] **CA4.** No painel, o símbolo mede 40 px e fica na mesma linha de "Meu Orçamento"; a frase usa 44/48 e −0,03em (R2).
 - [ ] **CA5.** Em 390 px, Entrar começa no topo (marca a no máximo 48 px do topo), com símbolo de 72 px e margem de 24 px; "Entrar" não aparece, mas é o `h1` para o leitor de tela. Criar conta e Esqueci a senha mostram "‹" e o título, sem a marca; "‹" leva a Entrar (R3, R5).
 - [ ] **CA6.** "Esqueci a senha" fica a no máximo 12 px abaixo do campo Senha, e "Criar conta" a no máximo 12 px abaixo do botão, cada um com alvo de pelo menos 48 px de altura, em 1280 e 390 px (R4).
 - [ ] **CA7.** Em cada tela, há um só `h1` e nenhum título antes dele (R5).
 - [ ] **CA8.** Com senha errada, o banner aparece e a marca e o título "Entrar" não mudam de posição (diferença de 0 px), em 1280 e 390 px (R6).
-- [ ] **CA9.** Com falha de rede simulada, Entrar mostra o texto da P2. Criar conta mostra "Use pelo menos 8 caracteres." antes de enviar; com "1234", o mesmo texto vira o erro do campo (R7).
-- [ ] **CA10.** Em `/login?sessao=expirada` não há "Esqueci a senha" nem "Criar conta"; o e-mail vem preenchido conforme a P3 e o foco está na Senha (R8).
+- [ ] **CA9.** Com falha de rede simulada, Entrar mostra "Não foi possível entrar. Verifique sua conexão e tente de novo." e mantém os campos preenchidos. Criar conta mostra "Use pelo menos 8 caracteres." antes de enviar; com "1234", o mesmo texto vira o erro do campo (R7).
+- [ ] **CA10.** Em `/login?sessao=expirada` não há "Esqueci a senha" nem "Criar conta"; depois de entrar e a sessão expirar neste navegador, o e-mail vem preenchido e o foco está na Senha. Depois de Sair da conta, Entrar e a sessão expirada abrem com o e-mail vazio. Num navegador limpo, a sessão expirada abre com o e-mail vazio e o foco no E-mail (R8).
 - [ ] **CA11.** Capturas lado a lado (antes e depois) de Entrar, Entrar com erro, Sessão expirada, Criar conta e Esqueci a senha em 1280, 1920 e 390 px, claro e escuro, mostradas ao PM antes da junção; as telas da área logada não mudam (R1 a R9).
 
 ## Telas
 - Artboards: `telas-web/web-entrar`, `web-entrar-erro`, `web-criar-conta`, `web-esqueci`, `web-sessao-expirada`; em 390 px, `telas-app/entrar`, `entrar-erro`, `criar-conta`, `esqueci-senha` (D-13).
 - Estados: erro (banner com `role="alert"`), sessão expirada (banner de atenção), enviando (botão desativado, como hoje). Sem vazio nem carregando.
-- Diferenças intencionais em relação ao artboard: Esqueci a senha continua só com o aviso da D-12 até a 026 (ver P4); o artboard de 1280 vale também em 1920, conforme a P1.
+- Diferenças intencionais em relação ao artboard: Esqueci a senha continua só com o aviso da D-12 até a 026, na moldura nova (PM, 3 dez); acima de 1280 px o painel fica com 560 px e o formulário centrado no resto (PM, 3 dez).
 
 ## Fora de escopo
-- Formulário de Esqueci a senha e a tela Link enviado (EV1): ver P4.
+- Formulário de Esqueci a senha e a tela Link enviado: ficam na 026, que recebeu o EV1 como critério (CA15).
 - Página 404 (065) e os demais textos da auditoria (T02 a T06).
 - O app em React Native.
 
 ## Perguntas abertas
-- P1. **1920 px:** o artboard só mostra 1280. **Recomendação:** painel fixo de 560 px e formulário centrado no resto da tela (em 1920, centro em x = 1240). Alternativa: o painel cresce na mesma proporção (44%).
-- P2. **Texto da falha de conexão em Entrar.** **Recomendação:** "Não foi possível entrar. Verifique sua conexão e tente de novo."
-- P3. **E-mail na sessão expirada:** hoje o site não tem de onde tirá-lo. **Recomendação:** guardar o e-mail neste navegador ao entrar, usar só na sessão expirada e apagar ao Sair da conta. Alternativa: deixar o campo vazio.
-- P4. **Esqueci a senha e Link enviado:** hoje a página só avisa que o envio não existe (D-12), e o Link enviado só aparece com a 026. **Recomendação:** nesta spec, só a moldura nova na página do aviso; o "Voltar para entrar" como botão principal e o "Reenviar link" como texto (EV1) passam a ser critério da 026.
+Respondidas pelo PM em 3 dez:
+- P1. 1920 px: painel fixo de 560 px e formulário centrado no resto (R1, CA2).
+- P2. Falha de conexão em Entrar: "Não foi possível entrar. Verifique sua conexão e tente de novo." (R7, CA9).
+- P3. E-mail guardado neste navegador só para a sessão expirada, apagado ao Sair (R8, CA10).
+- P4. Esqueci a senha só com a moldura nova no aviso; o EV1 passa a ser critério da 026 (CA15 da 026).
 
 ## Verificação
 Preenchido pelo PM: data e resultado.
