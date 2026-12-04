@@ -64,5 +64,5 @@ Fonte: PRD v1.0 (`docs/PRD_Meu_Orcamento_v1_0.txt`), specs até a 055 e da 057 �
 - Specs 052, 054, 055 e 058 verified com fatura real do Inter (30 nov).
 - Editar sem mudar a data (GAP-026): spec 057 verified (30 nov). Compra sem ano na data (GAP-018): spec 056 verified (1 dez); a fatura do Inter traz o ano (D-20).
 - Mês e ano atuais no horário de Brasília (GAP-040; D-24): spec 061 verified (1 dez).
-- Ordem (PM, 1 dez): 056, lotes 2 a 8, auditoria visual final, 026, Vai sobrar/Vai faltar, app, demais melhorias do appim. Por último, Open Finance pela Pluggy (spec 068, draft; PM, 3 dez), que deixa de estar fora do produto.
+- Ordem (PM, 1 dez): 056, lotes 2 a 8, auditoria visual final, 026, Vai sobrar/Vai faltar, app, demais melhorias do appim. Por último, Open Finance pela Pluggy (spec 070, draft; PM, 3 dez), que deixa de estar fora do produto.
 - Prévia da Vercel sem banco (GAP-011).

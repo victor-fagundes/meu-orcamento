@@ -1,4 +1,4 @@
-# 068 · Trazer transações do banco pelo Open Finance (Pluggy)
+# 070 · Trazer transações do banco pelo Open Finance (Pluggy)
 
 Status: draft · Criada: 2026-12-03 · Depende de: 005, 006, 016, 054, 055, 058, 061
 Prioridade: última da fila (PM, 3 dez).
