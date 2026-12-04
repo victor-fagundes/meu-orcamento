@@ -1,6 +1,6 @@
 # 070 · Lote 6, parte 5: um só botão de criar por tela
 
-Status: draft · Criada: 2026-12-04 · Depende de: 067, 066, 044, 047
+Status: ready · Criada: 2026-12-04 · Depende de: 067, 066, 044, 047
 
 ## Objetivo
 Cada tela tem um único botão de criar, sempre no mesmo lugar: o botão da lateral (720 px ou mais) e o flutuante (abaixo de 720 px). Onde a tela tem ação própria, o botão vira "+ Novo" e abre um menu curto. O formulário já abre preenchido pelo contexto da tela.
