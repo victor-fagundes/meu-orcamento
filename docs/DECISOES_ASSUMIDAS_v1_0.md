@@ -273,3 +273,13 @@ Mês de competência, pelas setas. Intervalo livre de datas fica fora desta vers
 - A troca de tema é a parte 3 do lote 6; o Resumo passa a ser a parte 4.
 
 *03/12/2026*
+
+### D-31 · Um só botão de criar por tela (lote 6, parte 5)
+- O botão de registrar passa a ser o único botão de criar em cada tela. Saem os botões próprios do cabeçalho e do conteúdo (ex.: "Novo item" no Orçamento, "+ Nova categoria" em Categorias, "Adicionar cartão" em Cartões).
+- Resumo, Lançamentos e Ano: "+ Registrar" abre direto o formulário de lançamento, já preenchido pelo contexto: o mês da tela (data pela regra da 067, R4) e, em Lançamentos, os filtros ativos de item e pagamento.
+- Telas com ação própria (Orçamento; Cartões e Categorias em Ajustes): o botão vira "+ Novo" e abre um menu curto, com "Lançamento" sempre em primeiro e a ação da tela em segundo, acompanhando a aba (ex.: "Item em Variáveis").
+- Vale no celular (botão flutuante) e no computador (botão da barra lateral). No celular, o botão passa a aparecer também em Cartões e Categorias.
+- Muda os artboards do Orçamento (botão no cabeçalho), de Cartões e de Categorias: decisão do PM.
+- Substitui na D-28 e na 067 o "Novo item" no cabeçalho do Orçamento e a falta do botão flutuante nas subtelas de Ajustes com ação própria; na 044, "Novo item" no topo do conteúdo; na 047, "+ Nova categoria" e "Adicionar cartão" no conteúdo. A Entrada continua na parte 4; o Resumo passa a ser a parte 6.
+
+*03/12/2026*
