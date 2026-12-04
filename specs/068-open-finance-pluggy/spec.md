@@ -17,9 +17,10 @@ R7 — Parcela: a parcela k/N entra sozinha, no mês da fatura em que é cobrada
 R8 — Conta corrente: `DEBIT` é despesa e `CREDIT` é receita. Movimentos entre as próprias contas e aplicações vêm ignorados: `TRANSFERENCIA_MESMA_INSTITUICAO`, `RESGATE_APLIC_FINANCEIRA` e `RENDIMENTO_APLIC_FINANCEIRA`. Pagamento de fatura de cartão cadastrado também vem ignorado. Pendente com data futura (agendamento) não entra.
 R9 — Duplicidade: cada lançamento trazido guarda o identificador da transação na Pluggy. A mesma transação nunca é gravada duas vezes.
 R10 — Prévia: a mesma da fatura (016, 058), com escolha de item por linha e linhas ignoradas visíveis. Confirmar grava tudo ou nada. Nada é gravado sem confirmação.
-R11 — Autorização: o Meu Pluggy vence 1 ano depois de concedido. Faltando 30 dias, a seção avisa. Depois de vencido, a busca para e explica como renovar, sem gravar nada.
-R12 — Lançamento gravado não muda sozinho. Se a Pluggy alterar ou excluir a transação depois, o lançamento continua como está.
+R11 — Autorização: vence 1 ano após concedida. Faltando 30 dias, a seção avisa; vencida, a busca não roda e explica como renovar.
+R12 — Lançamento gravado não muda sozinho, mesmo que a Pluggy altere ou exclua a transação depois.
 R13 — O banco vence o lançamento manual (PM, 3 dez). Uma transação que corresponde a um lançamento manual (mesmo pagamento, mesma data e mesmo valor, critério da 054) vem marcada na prévia como "Substitui lançamento manual". Ao confirmar, o lançamento manual é trocado pela transação: valor, data, descrição e mês passam a ser os do banco, e o item escolhido pela pessoa fica. A pessoa pode desmarcar a troca na prévia, e então nada muda. Numa compra parcelada lançada à mão, só a parcela correspondente é trocada; as outras continuam até a parcela delas chegar do banco.
+R14 — Datas: a Pluggy manda a data em UTC; o app a converte para o horário de Brasília (061) antes de comparar ou gravar.
 
 ## Critérios de aceite
 CA1 — Dado servidor sem as chaves da Pluggy, quando a pessoa abre Ajustes, então "Bancos conectados" não aparece e a API responde 404 (R1).
@@ -35,13 +36,14 @@ CA10 — Dado transação já trazida antes, quando o mês é buscado de novo, e
 CA11 — Dado lançamento manual de R$ 52,90 no Supermercado, no mesmo cartão e data de uma transação do banco de R$ 52,90 com outra descrição, quando a prévia é confirmada, então fica um lançamento só, com a descrição do banco e o item Supermercado (R13).
 CA18 — Dado a troca desmarcada na prévia, quando confirma, então o lançamento manual fica como estava e a transação não é gravada (R13).
 CA19 — Dado compra manual em 10 parcelas e a parcela 3/10 vinda do banco, quando confirmada, então só a parcela 3 é trocada e as outras 9 ficam iguais (R13).
-CA20 — Dado falha ao gravar a troca, quando acontece, então o lançamento manual continua intacto (R10, R13).
+CA20 — Dado falha ao gravar a troca, então o lançamento manual continua intacto (R10, R13).
+CA21 — Dado compra às 22h30 de 9 de novembro (2026-11-10T01:30Z), então a data gravada é 9 de novembro (R14).
 CA12 — Dado mais de 500 transações no mês, quando busca, então todas as páginas são lidas (R4).
 CA13 — Dado falha da Pluggy no meio da busca ou ao confirmar, quando acontece, então aparece erro e nada é gravado (R10).
-CA14 — Dado autorização vencida ou a 30 dias de vencer, quando abre a seção, então aparece o aviso correspondente; vencida, a busca não roda (R11).
+CA14 — Dado autorização vencida ou a 30 dias de vencer, então aparece o aviso; vencida, a busca não roda (R11).
 CA15 — Dado lançamento importado que a Pluggy excluiu depois, quando o mês é buscado de novo, então o lançamento continua (R12).
-CA16 — Dado excluir a conta (047), quando confirmado, então os `itemId` guardados também são apagados.
-CA17 — Dado qualquer teste automático, quando roda, então usa dados inventados ou o ambiente de teste da Pluggy, nunca dados reais.
+CA16 — Excluir a conta (047) apaga também os `itemId` guardados.
+CA17 — Testes automáticos usam dados inventados ou o ambiente de teste da Pluggy, nunca dados reais.
 
 ## Telas
 - Artboard: ainda não existe. Ajustes → Dados e arquivos → "Bancos conectados" (lista de conexões, colar `itemId`, ligar cartões, escolher o mês, aviso de vencimento). A prévia reaproveita a da fatura em PDF.
@@ -58,7 +60,7 @@ P3 — Conta corrente: entra junto com os cartões ou fica para depois? Recomend
 P4 — Pagamento de fatura na conta corrente: recomendo ignorar, porque as compras já vêm pelo cartão e o gasto contaria duas vezes (R8).
 P5 — Compras pendentes do cartão: recomendo trazer, pela regra do fechamento (R6). A alternativa é esperar a fatura fechar, mais seguro e mais lento.
 P6 — Busca: manual, por mês (R4), ou automática uma vez por dia? Recomendo manual, porque a automática exige webhook e fica fora desta spec.
-P7 — Diferença de data: muitas vezes a compra entra no banco um dia depois do lançado à mão. Recomendo aceitar até 3 dias de diferença com o mesmo valor, em vez de exigir a mesma data.
+P7 — Respondida (PM, 4 dez): no Inter a compra aparece com a data certa; a troca exige a mesma data, sem tolerância.
 P8 — Lançamento vindo do PDF da fatura também perde para o banco? Recomendo que sim, pela mesma regra do manual.
 
 ## Verificação
